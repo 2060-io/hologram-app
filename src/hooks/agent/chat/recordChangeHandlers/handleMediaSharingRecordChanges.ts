@@ -46,8 +46,8 @@ export const handleMediaSharingRecordChanges = async (options: {
   const connection = await agent.didcomm.connections.getById(record.connectionId)
   const thread = findOrCreateChatThread(realm, connection)
 
-  const [item] = record.items ?? []
-  if (item?.mimeType === INVITATION_MIME_TYPE) {
+  const item = record.items?.find((candidate) => candidate.mimeType === INVITATION_MIME_TYPE)
+  if (item) {
     const messageId = record.threadId ?? record.id
     const isNew = findAllByAssociatedMessageId(realm, messageId).length === 0
     if (record.role !== DidCommMediaSharingRole.Receiver || !isNew) return
@@ -75,7 +75,7 @@ export const handleMediaSharingRecordChanges = async (options: {
 
   const data = getChatEntrySpecificData(record)
   if (!data) {
-    logWarn(`Media sharing record ${record.id} has no supported item: ${item?.mimeType ?? 'no item'}`)
+    logWarn(`Media sharing record ${record.id} has no supported item: ${record.items?.[0]?.mimeType ?? 'no item'}`)
     return
   }
   const { type, metadata } = data
