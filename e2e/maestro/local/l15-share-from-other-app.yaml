@@ -23,7 +23,7 @@ tags: [local, android-only]
 - runFlow:
     file: ../subflows/unlock.yaml
     when:
-      visible: "Hologram Locked|Authenticate to open .*"
+      visible: "Hologram Locked|Authenticate to open .*|Face ID"
 - extendedWaitUntil:
     visible: "Share with"
     timeout: 20000
@@ -43,7 +43,7 @@ tags: [local, android-only]
 - runFlow:
     file: ../subflows/unlock.yaml
     when:
-      visible: "Hologram Locked|Authenticate to open .*"
+      visible: "Hologram Locked|Authenticate to open .*|Face ID"
 - extendedWaitUntil:
     visible: "Share with"
     timeout: 20000

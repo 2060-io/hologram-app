@@ -22,25 +22,33 @@ appId: ${APP_A}
       platform: iOS
     commands:
       - repeat:
-          times: 3
+          times: 4
           while:
-            visible: { id: "auth-screen" }
+            visible: "Hologram Locked|Authenticate to open .*|Face ID"
           commands:
             - runFlow:
                 when:
                   visible: "Do you want to allow .* to use Face ID\\?"
                 commands:
                   - tapOn: "OK"
-            - runScript: ../scripts/face-id.js
-            - extendedWaitUntil:
-                notVisible: { id: "auth-screen" }
-                timeout: 5000
-                optional: true
+            - runFlow:
+                when:
+                  visible: "Face ID"
+                commands:
+                  - runScript: ../scripts/face-id.js
+                  - extendedWaitUntil:
+                      notVisible: "Face ID"
+                      timeout: 5000
+                      optional: true
             - runFlow:
                 when:
                   visible: { id: "auth-unlock" }
                 commands:
                   - tapOn: { id: "auth-unlock" }
+                  - extendedWaitUntil:
+                      visible: "Face ID"
+                      timeout: 5000
+                      optional: true
 - extendedWaitUntil:
-    notVisible: { id: "auth-screen" }
+    notVisible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 20000

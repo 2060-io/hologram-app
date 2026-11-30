@@ -45,7 +45,7 @@ tags: [local]
 - launchApp:
     appId: ${APP_A}
 - extendedWaitUntil:
-    visible: "Hologram Locked|Authenticate to open .*"
+    visible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 60000
 - runFlow: ../subflows/unlock.yaml
 - extendedWaitUntil:
