@@ -32,6 +32,8 @@ import {
 import { addUnread, findOrCreateChatThread } from '../services/ChatThreadService'
 import { getChatEntryByDidcommThreadId, getChatEntryTypeFromMimeType } from './utils'
 
+// On a DIDComm v2 connection, a VS Agent shares an invitation as a media item of this type, with the Out-of-Band
+// 2.0 invitation in json, the label in metadata.title and the image in metadata.icon ([VSA-ADM-DC-INV-CREATE])
 const INVITATION_MIME_TYPE = 'application/didcomm-plain+json'
 
 export const handleMediaSharingRecordChanges = async (options: {
