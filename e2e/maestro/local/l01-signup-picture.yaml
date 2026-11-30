@@ -9,6 +9,7 @@ tags: [local]
       APP_ID: ${APP_A}
 
 - tapOn: { id: "profile-photo" }
+- runFlow: ../subflows/ios-recents.yaml
 - extendedWaitUntil:
     visible: "Photo taken on .*"
     timeout: 30000
@@ -22,6 +23,7 @@ tags: [local]
 - tapOn: { id: "profile-name-input" }
 - inputText: Alice
 - tapOn: "Welcome to Hologram!"
+- waitForAnimationToEnd
 - tapOn: { id: "signup-get-started" }
 - extendedWaitUntil:
     visible: "Add a connection to start chatting"
