@@ -379,6 +379,9 @@ export function subscribeToAgentChatEvents(
               did,
             }
 
+      // No await between this check and createChatEntry, or a concurrent Received event for the same message passes it too
+      if (event.payload.messageId && findAllByAssociatedMessageId(realm, event.payload.messageId).length) return
+
       // New Invitation Received ChatEntry
       createChatEntry(realm, {
         associatedRecordId: outOfBandRecord.id,
