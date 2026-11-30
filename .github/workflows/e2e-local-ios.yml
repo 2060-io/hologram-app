@@ -25,11 +25,12 @@ env:
   HOLOGRAM_E2E: '1'
 
 jobs:
-  build:
-    name: Build the simulator apps
+  e2e:
+    name: Build the apps and run the flows
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 210
     env:
+      E2E_OUT: ${{ github.workspace }}/e2e-out
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_MAXSIZE: 1500M
@@ -46,14 +47,12 @@ jobs:
         if: steps.app-cache.outputs.cache-hit != 'true'
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
       - name: Setup Node.js v22
-        if: steps.app-cache.outputs.cache-hit != 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org/'
           package-manager-cache: false
       - name: Setup Xcode
-        if: steps.app-cache.outputs.cache-hit != 'true'
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '26.6.0'
@@ -68,7 +67,7 @@ jobs:
         if: steps.app-cache.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile
       - name: Save node_modules
-        if: github.ref == 'refs/heads/main' && steps.app-cache.outputs.cache-hit != 'true' && steps.node-modules-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true' && steps.node-modules-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: node_modules
@@ -121,13 +120,13 @@ jobs:
         if: steps.app-cache.outputs.cache-hit != 'true'
         run: ccache -s
       - name: Save the apps
-        if: github.ref == 'refs/heads/main' && steps.app-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: e2e-apps
           key: ${{ steps.app-cache.outputs.cache-primary-key }}
       - name: Save the pods
-        if: github.ref == 'refs/heads/main' && steps.app-cache.outputs.cache-hit != 'true' && steps.pods-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true' && steps.pods-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
@@ -135,46 +134,11 @@ jobs:
             ~/Library/Caches/CocoaPods
           key: ${{ steps.pods-cache.outputs.cache-primary-key }}
       - name: Save ccache
-        if: github.ref == 'refs/heads/main' && steps.app-cache.outputs.cache-hit != 'true' && steps.ccache-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true' && steps.ccache-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/Library/Caches/ccache
           key: ${{ steps.ccache-cache.outputs.cache-primary-key }}
-      - name: Pack the apps
-        run: tar -czf e2e-apps.tgz e2e-apps
-      - name: Upload the apps
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: e2e-ios-apps
-          path: e2e-apps.tgz
-          compression-level: 0
-          retention-days: 1
-
-  flows:
-    name: Run the flows
-    needs: build
-    runs-on: macos-latest
-    timeout-minutes: 90
-    env:
-      E2E_OUT: ${{ github.workspace }}/e2e-out
-    steps:
-      - name: Checkout hologram-app
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-      - name: Download the apps
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          name: e2e-ios-apps
-      - name: Unpack the apps
-        run: tar -xzf e2e-apps.tgz
-      - name: Setup Node.js v22
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 22
-          package-manager-cache: false
-      - name: Setup Xcode
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-        with:
-          xcode-version: '26.6.0'
       - name: Install MinIO and Caddy
         run: brew install minio minio-mc caddy
       - name: Restore the stack builds
@@ -189,7 +153,7 @@ jobs:
         timeout-minutes: 20
         run: e2e/stack/start-native.sh
       - name: Save the stack builds
-        if: github.ref == 'refs/heads/main' && steps.stack-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && steps.stack-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
