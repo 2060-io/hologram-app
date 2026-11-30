@@ -2,6 +2,7 @@ appId: ${APP_A}
 ---
 - tapOn: { id: "composer-attach" }
 - tapOn: { id: "attachment-file-gallery" }
+- runFlow: ios-recents.yaml
 - extendedWaitUntil:
     visible: ${LABEL}
     timeout: 30000
