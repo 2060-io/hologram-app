@@ -9,6 +9,7 @@ tags: [local]
 - tapOn: { id: "settings-tab" }
 - tapOn: { id: "settings-edit-profile" }
 - tapOn: { id: "profile-photo" }
+- runFlow: ../subflows/ios-recents.yaml
 - extendedWaitUntil:
     visible: "Photo taken on .*"
     timeout: 30000

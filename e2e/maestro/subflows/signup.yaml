@@ -8,6 +8,7 @@ appId: ${APP_A}
 - inputText: ${NAME}
 # ProfileCreation has no keyboardShouldPersistTaps, so a tap with the keyboard open only closes the keyboard
 - tapOn: "Welcome to Hologram!"
+- waitForAnimationToEnd
 - tapOn: { id: "signup-get-started" }
 - extendedWaitUntil:
     visible: "Add a connection to start chatting"

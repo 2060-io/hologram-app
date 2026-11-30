@@ -1,0 +1,10 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Recents"
+          timeout: 30000
+      - tapOn: "Recents"
