@@ -42,7 +42,7 @@ jobs:
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: e2e-apps
-          key: e2e-ios-apps-${{ hashFiles('ios/**', 'src/**', 'modules/**', 'patches/**', 'shims/**', 'package.json', 'pnpm-lock.yaml', 'index.js', 'app.json', 'firebase.json', 'metro.config.js', 'babel.config.js', 'react-native.config.js', '.env.e2e-*') }}
+          key: e2e-ios-apps-${{ hashFiles('ios/**', 'src/**', 'modules/**', 'patches/**', 'shims/**', 'package.json', 'pnpm-lock.yaml', 'index.js', 'app.json', 'firebase.json', 'metro.config.js', 'babel.config.js', 'react-native.config.js', '.env.e2e-*', '.github/workflows/e2e-local-ios.yml') }}
       - name: Setup pnpm
         if: steps.app-cache.outputs.cache-hit != 'true'
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
@@ -111,11 +111,12 @@ jobs:
               -sdk iphonesimulator \
               -destination 'generic/platform=iOS Simulator' \
               -derivedDataPath build \
-              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
               | tail -n 200
             test "${PIPESTATUS[0]}" -eq 0
           done
           cp -R build/Build/Products/Release-iphonesimulator/Dev.app build/Build/Products/Release-iphonesimulator/Staging.app ../e2e-apps/
+          codesign -d --entitlements - ../e2e-apps/Dev.app
       - name: ccache statistics
         if: steps.app-cache.outputs.cache-hit != 'true'
         run: ccache -s
@@ -175,6 +176,7 @@ jobs:
           xcrun simctl keychain "$UDID" add-root-cert e2e/stack/certs/test-ca.crt
           xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
           xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          perl -e 'alarm shift; exec @ARGV' 600 xcrun simctl addmedia "$UDID" e2e/maestro/fixtures/avatar.png
       - name: Install the two apps
         run: |
           xcrun simctl install "$UDID" e2e-apps/Dev.app
