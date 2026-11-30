@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - addMedia:
@@ -6,7 +6,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/open-signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 
 - tapOn: { id: "profile-photo" }
 - extendedWaitUntil:

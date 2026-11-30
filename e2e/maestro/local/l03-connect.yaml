@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
@@ -14,7 +14,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - assertVisible: { id: "composer-input" }
 - extendedWaitUntil:
     visible: "Alice"

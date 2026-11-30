@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
@@ -8,17 +8,17 @@ tags: [local]
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
-      PEER_APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_B}
+      PEER_APP_ID: ${APP_A}
 
 - tapOn: { id: "composer-input" }
 - inputText: "message from Bob"
@@ -30,7 +30,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - extendedWaitUntil:
     visible: "message from Bob"
     timeout: 60000
@@ -81,7 +81,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "reply from Alice"
     timeout: 60000
@@ -97,7 +97,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - longPressOn: "reply from Alice"
 - extendedWaitUntil:
     visible: { id: "message-action-delete" }
@@ -135,7 +135,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "sent after delete"
     timeout: 60000

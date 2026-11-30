@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -uo pipefail
+TAGS=${1:?usage: run-flows-ios.sh <maestro tags>}
+UDID=${UDID:?UDID is required}
+OUT=${E2E_OUT:-e2e-out}
+[[ $OUT = /* ]] || OUT=$PWD/$OUT
+APP_IDS="io.2060.mobileagent.dev io.2060.mobileagent.st"
+mkdir -p "$OUT/recordings" "$OUT/app-logs" "$OUT/junit" "$OUT/maestro"
+
+flow_tags() {
+  awk '/^---/ { exit }
+    /^tags:/ { sub(/^tags:[ \t]*/, ""); gsub(/[][,]/, " "); print; list = 1; next }
+    list && /^[ \t]*- / { sub(/^[ \t]*- /, ""); print; next }
+    { list = 0 }' "$1" | tr -s ' \t' '\n'
+}
+
+FLOWS=()
+for flow in e2e/maestro/*/*.yaml; do
+  [[ $flow == */subflows/* ]] && continue
+  tags=" $(flow_tags "$flow" | tr '\n' ' ') "
+  [[ $tags == *" android-only "* ]] && continue
+  for tag in ${TAGS//,/ }; do
+    [[ $tags == *" $tag "* ]] && FLOWS+=("$flow") && break
+  done
+done
+SELECTED=()
+while read -r flow; do
+  [[ -n $flow ]] && SELECTED+=("$flow")
+done < <(printf '%s\n' ${FLOWS[@]+"${FLOWS[@]}"} | grep -E "${FLOW_FILTER:-.}" | sort)
+FLOWS=(${SELECTED[@]+"${SELECTED[@]}"})
+((${#FLOWS[@]} == 0)) && { echo "no flow with the tags $TAGS matches ${FLOW_FILTER:-.}"; exit 1; }
+echo "runs ${#FLOWS[@]} flows"
+printf '%s\n' "${FLOWS[@]}" | xargs -n1 basename -s .yaml >"$OUT/flows.txt"
+
+UDID=$UDID node e2e/ci/sim-helper.mjs >"$OUT/sim-helper.log" 2>&1 &
+HELPER=$!
+
+xcrun simctl spawn "$UDID" log stream --style compact \
+  --predicate 'process == "Dev" OR process == "Staging"' >"$OUT/simulator.log" 2>&1 &
+LOGS=$!
+
+CODE=0
+for flow in "${FLOWS[@]}"; do
+  name=$(basename "$flow" .yaml)
+  xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/recordings/$name.mp4" >/dev/null 2>&1 &
+  RECORDER=$!
+
+  perl -e 'alarm shift; exec @ARGV' 900 maestro --device "$UDID" test \
+    -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
+    --format junit --output "$OUT/junit/$name.xml" \
+    --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" || CODE=1
+
+  kill -INT "$RECORDER" 2>/dev/null
+  wait "$RECORDER" 2>/dev/null
+  mkdir -p "$OUT/app-logs/$name"
+  for app in $APP_IDS; do
+    data=$(xcrun simctl get_app_container "$UDID" "$app" data 2>/dev/null) || continue
+    if [[ -d $data/Documents/hologramLogs ]]; then
+      cp -R "$data/Documents/hologramLogs" "$OUT/app-logs/$name/$app"
+      rm -rf "$data/Documents/hologramLogs"/*
+    fi
+  done
+done
+
+kill "$LOGS" "$HELPER" 2>/dev/null
+exit "$CODE"

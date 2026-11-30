@@ -67,7 +67,7 @@ echo "shard $SHARD of $SHARDS runs ${#FLOWS[@]} of $i flows"
 printf '%s\n' "${FLOWS[@]}" | xargs -r -n1 basename -s .yaml >"$OUT/flows.txt"
 
 RUN_ID=${RUN_ID:-${GITHUB_RUN_ID:+gh-$GITHUB_RUN_ID-${GITHUB_RUN_ATTEMPT:-1}}}
-MAESTRO_ENV=(-e "RUN_ID=${RUN_ID:-local-$(date +%Y%m%d%H%M%S)}")
+MAESTRO_ENV=(-e "RUN_ID=${RUN_ID:-local-$(date +%Y%m%d%H%M%S)}" -e APP_A=io.twentysixty.mobileagent.dev -e APP_B=io.twentysixty.mobileagent.st)
 while read -r pair; do
   MAESTRO_ENV+=(-e "$pair")
 done < <(node -p 'Object.entries(require("./e2e/services.json").env).map(([k, v]) => k + "=" + v).join("\n")')

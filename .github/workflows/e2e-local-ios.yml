@@ -209,26 +209,37 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl keychain "$UDID" add-root-cert e2e/stack/certs/test-ca.crt
+          xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
       - name: Install the two apps
         run: |
           xcrun simctl install "$UDID" e2e-apps/Dev.app
           xcrun simctl install "$UDID" e2e-apps/Staging.app
-      - name: Launch the two apps
+      - name: Set up JDK 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
         run: |
-          mkdir -p "$E2E_OUT/screenshots"
-          for app in io.2060.mobileagent.dev io.2060.mobileagent.st; do
-            xcrun simctl launch "$UDID" "$app"
-            sleep 30
-            xcrun simctl io "$UDID" screenshot "$E2E_OUT/screenshots/$app.png"
-            xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:$app" || { echo "$app is not running"; exit 1; }
-          done
-      - name: Collect the simulator logs
+          curl -fsSL -o /tmp/maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
+          echo "54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  /tmp/maestro.zip" | shasum -a 256 -c -
+          unzip -q /tmp/maestro.zip -d "$HOME"
+          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+          echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
+      - name: Run the flows
+        timeout-minutes: 75
+        run: e2e/ci/run-flows-ios.sh smoke,local
+      - name: Collect the crash reports
         if: always()
         run: |
           mkdir -p "$E2E_OUT"
-          xcrun simctl spawn "$UDID" log show --last 30m --style compact \
-            --predicate 'process == "Dev" OR process == "Staging"' > "$E2E_OUT/simulator.log" 2>&1 || true
           cp -R ~/Library/Logs/DiagnosticReports "$E2E_OUT/crash-reports" 2>/dev/null || true
+      - name: Summary
+        if: always()
+        env:
+          SUMMARY_TITLE: E2E flows on iOS
+        run: python3 e2e/ci/summary.py "$E2E_OUT"
       - name: Upload the artifacts
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
