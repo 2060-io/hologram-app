@@ -1,10 +1,10 @@
-appId: io.twentysixty.mobileagent.dev
-tags: [local]
+appId: ${APP_A}
+tags: [local, android-only]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       NAME: Alice
 
 - tapOn: { id: "settings-tab" }
@@ -19,7 +19,7 @@ tags: [local]
 
 - pressKey: Home
 - launchApp:
-    appId: io.twentysixty.mobileagent.dev
+    appId: ${APP_A}
     stopApp: false
 - extendedWaitUntil:
     visible: "Hologram Locked|Authenticate to open .*"
@@ -34,7 +34,7 @@ tags: [local]
 
 - pressKey: Home
 - launchApp:
-    appId: io.twentysixty.mobileagent.dev
+    appId: ${APP_A}
     stopApp: false
 - extendedWaitUntil:
     visible: { id: "privacy-screen-lock-switch" }
@@ -48,7 +48,7 @@ tags: [local]
 
 - stopApp
 - launchApp:
-    appId: io.twentysixty.mobileagent.dev
+    appId: ${APP_A}
 - extendedWaitUntil:
     visible: "Hologram Locked|Authenticate to open .*"
     timeout: 60000

@@ -1,5 +1,5 @@
-appId: io.twentysixty.mobileagent.dev
-tags: [local]
+appId: ${APP_A}
+tags: [local, android-only]
 ---
 - addMedia:
     - ../fixtures/image.jpg
@@ -10,15 +10,15 @@ tags: [local]
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 - tapOn: { id: "chat-back" }
 
 # Maestro cannot send an intent, so e2e/ci/adb-helper.mjs runs am start for the flow
 - runScript:
     file: ../scripts/share.js
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       TEXT: "shared from another app"
 - runFlow:
     file: ../subflows/unlock.yaml
@@ -38,7 +38,7 @@ tags: [local]
 - runScript:
     file: ../scripts/share.js
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       MEDIA: image.jpg
 - runFlow:
     file: ../subflows/unlock.yaml
@@ -57,7 +57,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "shared from another app"
     timeout: 60000

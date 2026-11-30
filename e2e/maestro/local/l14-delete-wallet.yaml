@@ -1,10 +1,10 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       NAME: Alice
 
 - tapOn: { id: "settings-tab" }

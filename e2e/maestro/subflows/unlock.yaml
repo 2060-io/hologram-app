@@ -1,18 +1,46 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - runFlow:
     when:
-      visible: { id: "auth-retry" }
+      platform: Android
     commands:
-      - tapOn: { id: "auth-retry" }
+      - runFlow:
+          when:
+            visible: { id: "auth-retry" }
+          commands:
+            - tapOn: { id: "auth-retry" }
+      - runFlow:
+          when:
+            visible: { id: "auth-unlock" }
+          commands:
+            - tapOn: { id: "auth-unlock" }
+      - waitForAnimationToEnd
+      - inputText: "1234"
+      - pressKey: Enter
 - runFlow:
     when:
-      visible: { id: "auth-unlock" }
+      platform: iOS
     commands:
-      - tapOn: { id: "auth-unlock" }
-- waitForAnimationToEnd
-- inputText: "1234"
-- pressKey: Enter
+      - repeat:
+          times: 3
+          while:
+            visible: { id: "auth-screen" }
+          commands:
+            - runFlow:
+                when:
+                  visible: "Do you want to allow .* to use Face ID\\?"
+                commands:
+                  - tapOn: "OK"
+            - runScript: ../scripts/face-id.js
+            - extendedWaitUntil:
+                notVisible: { id: "auth-screen" }
+                timeout: 5000
+                optional: true
+            - runFlow:
+                when:
+                  visible: { id: "auth-unlock" }
+                commands:
+                  - tapOn: { id: "auth-unlock" }
 - extendedWaitUntil:
     notVisible: { id: "auth-screen" }
     timeout: 20000

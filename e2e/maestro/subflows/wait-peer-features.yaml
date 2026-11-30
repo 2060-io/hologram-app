@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 # Attach appears only after the feature disclosure of the peer arrives, which needs turns of the two apps
 - repeat:

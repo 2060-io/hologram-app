@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
@@ -27,7 +27,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - tapOn: { id: "composer-input" }
 - inputText: "sent while blocked"
 - tapOn: { id: "composer-send" }
@@ -41,7 +41,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - extendedWaitUntil:
     visible: "sent while blocked"
     timeout: 20000
@@ -66,7 +66,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - tapOn: { id: "composer-input" }
 - inputText: "sent after unblock"
 - tapOn: { id: "composer-send" }
@@ -77,7 +77,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - extendedWaitUntil:
     visible: "sent after unblock"
     timeout: 60000

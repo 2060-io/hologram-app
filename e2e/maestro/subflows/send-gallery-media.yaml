@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - tapOn: { id: "composer-attach" }
 - tapOn: { id: "attachment-file-gallery" }
