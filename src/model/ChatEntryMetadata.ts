@@ -106,6 +106,10 @@ export type InvitationMetadata = {
   label: string
   imageUrl?: string
   did: string
+  // Set for an unsupported invitation: the DIDComm versions of the service, joined with commas. The entry lets
+  // the user connect when the agent supports one of them. A string, because Realm keeps an array in a mixed
+  // dictionary as a live list, which a write of the same metadata can empty.
+  didcommVersions?: string
 }
 
 export enum CallOfferState {
