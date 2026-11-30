@@ -7,4 +7,4 @@ appId: ${APP_A}
 - runFlow:
     file: unlock.yaml
     when:
-      visible: "Hologram Locked|Authenticate to open .*"
+      visible: "Hologram Locked|Authenticate to open .*|Face ID"

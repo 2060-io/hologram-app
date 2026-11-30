@@ -4,7 +4,7 @@ appId: ${APP_A}
     appId: ${APP_ID}
     clearState: true
 - extendedWaitUntil:
-    visible: "Hologram Locked|Authenticate to open .*"
+    visible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 60000
 - runFlow: unlock.yaml
 - extendedWaitUntil:
