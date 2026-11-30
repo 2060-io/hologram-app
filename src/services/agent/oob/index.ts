@@ -154,7 +154,7 @@ type ProcessInvitationResult =
 export const processImplicitInvitation = async (
   agent: MobileAgent,
   did: string,
-  label = 'DID Invitation'
+  alias?: string
 ): Promise<ProcessInvitationResult> => {
   try {
     const existingConnections = await agent.didcomm.connections.findByInvitationDid(did)
@@ -177,7 +177,9 @@ export const processImplicitInvitation = async (
 
     const { outOfBandRecord } = await agent.didcomm.oob.receiveImplicitInvitation({
       did,
-      label,
+      label: 'DID Invitation',
+      // Credo takes the label of a v1 implicit invitation from the alias
+      alias,
       autoAcceptInvitation: false,
       autoAcceptConnection: false,
     })

@@ -342,7 +342,7 @@ export function subscribeToAgentChatEvents(
           state: InvitationState.Unsupported,
           label: invitation.label ?? 'Unlabeled',
           did,
-          didcommVersions,
+          didcommVersions: didcommVersions.join(','),
         },
         createdAt: new Date().getTime(),
         associatedMessageId: messageId,

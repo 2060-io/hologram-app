@@ -14,7 +14,7 @@ import { InvitationState } from '@src/model/InvitationState'
 import { processImplicitInvitation } from '@src/services/agent'
 import { MobileAgent } from '@src/services/agent/MobileAgent'
 import { toast } from '@src/utils/toast'
-import React, { memo, useMemo } from 'react'
+import React, { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Image, TouchableOpacity, View } from 'react-native'
 import { BlueButton, Header } from '../components'
@@ -66,27 +66,33 @@ const InvitationChatView = ({ associatedRecordId: outOfBandId, metadata, role, a
   const agentVersions: string[] = agent?.context.dependencyManager.resolve(DidCommModuleConfig).didcommVersions ?? []
   const isNowSupported =
     state === InvitationState.Unsupported &&
-    (metadata.didcommVersions ?? []).some((version) => agentVersions.includes(version))
+    (metadata.didcommVersions?.split(',') ?? []).some((version) => agentVersions.includes(version))
+  const [isConnecting, setIsConnecting] = useState(false)
 
   const connectToUnsupported = async () => {
-    if (!agent || !realm) return
-    const result = await processImplicitInvitation(agent, did, label)
-    if (!result.success) {
-      toast({ type: 'error', message: result.error })
-      return
+    if (!agent || !realm || isConnecting) return
+    setIsConnecting(true)
+    try {
+      const result = await processImplicitInvitation(agent, did, label)
+      if (!result.success) {
+        toast({ type: 'error', message: result.error })
+        return
+      }
+      updateChatEntry(realm, {
+        recordId: chatEntryId,
+        state: ChatEntryState.Viewed,
+        associatedRecordId: result.recordId,
+        metadata: {
+          ...metadata,
+          state: result.existingConnectionId ? InvitationState.AlreadyConnected : InvitationState.Received,
+        },
+      })
+      if (result.existingConnectionId) return
+      const outOfBandRecord = await agent.didcomm.oob.findById(result.recordId)
+      if (outOfBandRecord) navigation.dispatch(StackActions.push('ConnectionInvitation', { outOfBandRecord }))
+    } finally {
+      setIsConnecting(false)
     }
-    updateChatEntry(realm, {
-      recordId: chatEntryId,
-      state: ChatEntryState.Viewed,
-      associatedRecordId: result.recordId,
-      metadata: {
-        ...metadata,
-        state: result.existingConnectionId ? InvitationState.AlreadyConnected : InvitationState.Received,
-      },
-    })
-    if (result.existingConnectionId) return
-    const outOfBandRecord = await agent.didcomm.oob.findById(result.recordId)
-    if (outOfBandRecord) navigation.dispatch(StackActions.push('ConnectionInvitation', { outOfBandRecord }))
   }
 
   const footer: Partial<Record<InvitationState, React.ReactElement>> = {
@@ -126,7 +132,7 @@ const InvitationChatView = ({ associatedRecordId: outOfBandId, metadata, role, a
     [InvitationState.Unsupported]: isNowSupported ? (
       <BlueButton
         testID="chat-invitation-connect"
-        disabled={ageRestricted}
+        disabled={ageRestricted || isConnecting}
         text={t('general.connect')}
         onPress={connectToUnsupported}
         style={ageRestricted ? styles.acceptWithAgeRestricted : styles.acceptWithoutAgeRestricted}
@@ -142,7 +148,7 @@ const InvitationChatView = ({ associatedRecordId: outOfBandId, metadata, role, a
 
   const renderFooter = useMemo(() => {
     return footer[state]
-  }, [state, ageRestricted, theme.colors, isNowSupported])
+  }, [state, ageRestricted, theme.colors, isNowSupported, isConnecting])
 
   return (
     <>
