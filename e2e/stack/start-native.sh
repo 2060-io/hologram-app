@@ -18,7 +18,7 @@ build() {
   [ -f "$dir/.built-$ref" ] && return
   rm -rf "$dir"
   git clone -q --depth 1 --branch "$ref" "https://github.com/2060-io/$repo.git" "$dir"
-  (cd "$dir" && npx -y pnpm@9.15.3 install --frozen-lockfile && npx -y pnpm@9.15.3 build) >"$LOGS/build-$repo.log" 2>&1 || {
+  (cd "$dir" && npx -y pnpm@9.15.3 install --ignore-workspace --frozen-lockfile && npx -y pnpm@9.15.3 --ignore-workspace build) >"$LOGS/build-$repo.log" 2>&1 || {
     tail -40 "$LOGS/build-$repo.log"
     echo "could not build $repo $ref" >&2
     exit 1
