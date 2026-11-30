@@ -1,16 +1,16 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [smoke]
 ---
 - runFlow:
     file: ../subflows/open-signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - assertVisible: { id: "signup-get-started" }
 - takeScreenshot: dev-signup
 - runFlow:
     file: ../subflows/open-signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - assertVisible: { id: "signup-get-started" }
 - takeScreenshot: staging-signup
 - runFlow:

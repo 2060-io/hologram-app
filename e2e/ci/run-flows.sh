@@ -65,7 +65,7 @@ for flow in "${FLOWS[@]}"; do
   ) &
   RECORDER=$!
 
-  timeout 900 maestro test --format junit --output "$OUT/junit/$name.xml" \
+  timeout 900 maestro test -e APP_A=io.twentysixty.mobileagent.dev -e APP_B=io.twentysixty.mobileagent.st --format junit --output "$OUT/junit/$name.xml" \
     --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" || CODE=1
 
   kill "$RECORDER" 2>/dev/null

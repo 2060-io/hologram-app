@@ -1,10 +1,10 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       NAME: Alice
 
 - runFlow:
@@ -25,7 +25,7 @@ tags: [local]
 - runScript:
     file: ../scripts/view.js
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       LINK: "https://hologram.zone?oob=eyJAdHlwZSI6Imh0dHBzOi8vZGlkY29tbS5vcmcvb3V0LW9mLWJhbmQvMS4xL2ludml0YXRpb24iLCJAaWQiOiJlMmUtbDEyLWh0dHBzIiwibGFiZWwiOiJEZWVwIExpbmsgSHR0cHMiLCJoYW5kc2hha2VfcHJvdG9jb2xzIjpbImh0dHBzOi8vZGlkY29tbS5vcmcvZGlkZXhjaGFuZ2UvMS4wIl0sInNlcnZpY2VzIjpbImRpZDp3ZWI6bWVkaWF0b3IuaG9sb2dyYW0udGVzdCJdfQ"
 - extendedWaitUntil:
     visible: { id: "invitation-screen" }
@@ -40,7 +40,7 @@ tags: [local]
 - runScript:
     file: ../scripts/view.js
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       LINK: "didcomm://?oob=bm90LWFuLWludml0YXRpb24"
 - extendedWaitUntil:
     visible: { id: "toast-error" }

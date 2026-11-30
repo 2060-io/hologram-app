@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 # Added first: the media picker lists a new file only once the media scanner has indexed it
@@ -11,8 +11,8 @@ tags: [local]
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 
 - tapOn: { id: "composer-attach" }
 - tapOn: { id: "attachment-file-gallery" }
@@ -30,7 +30,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 # chat-image-open only renders once B has downloaded and decrypted the file
 - extendedWaitUntil:
     visible: { id: "chat-image-open" }

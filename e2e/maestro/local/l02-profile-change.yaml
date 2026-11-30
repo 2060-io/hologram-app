@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - addMedia:
@@ -45,7 +45,7 @@ tags: [local]
       - runFlow:
           file: ../subflows/switch-app.yaml
           env:
-            APP_ID: io.twentysixty.mobileagent.st
+            APP_ID: ${APP_B}
       - extendedWaitUntil:
           visible: "Alicia"
           timeout: 20000
@@ -57,7 +57,7 @@ tags: [local]
             - runFlow:
                 file: ../subflows/switch-app.yaml
                 env:
-                  APP_ID: io.twentysixty.mobileagent.dev
+                  APP_ID: ${APP_A}
 - assertVisible: { id: "chat-header-name", text: "Alicia" }
 - extendedWaitUntil:
     visible: { id: "chat-header-avatar-picture" }
