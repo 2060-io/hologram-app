@@ -4,9 +4,10 @@ appId: ${APP_A}
     when: {platform: Android}
     commands:
       - longPressOn: { id: "scan-link-input" }
+      - tapOn: "Paste"
 - runFlow:
     when: {platform: iOS}
     commands:
-      # The multiline input is missing from the iOS hierarchy, so this presses the middle of the box
-      - longPressOn: {point: "50%,35%"}
-- tapOn: "Paste"
+      - tapOn: { id: "scan-link-input" }
+      - runScript: ../scripts/clipboard.js
+      - inputText: ${output.link}
