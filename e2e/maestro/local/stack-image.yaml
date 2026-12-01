@@ -2,8 +2,12 @@ appId: ${APP_A}
 tags: [local]
 ---
 # Added first: the media picker lists a new file only once the media scanner has indexed it
-- addMedia:
-    - ../fixtures/image.jpg
+# simctl addmedia hangs after the first call, so the iOS workflow loads the fixtures at boot
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - addMedia:
+          - ../fixtures/image.jpg
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
