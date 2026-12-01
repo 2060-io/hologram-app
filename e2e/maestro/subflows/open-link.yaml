@@ -1,6 +1,11 @@
 appId: ${APP_A}
 ---
 - openLink: ${LINK}
+- runFlow:
+    when:
+      visible: "Open in .*\\?"
+    commands:
+      - tapOn: "Open"
 # Both flavors handle didcomm://, so Android asks for an app, as a list or, after a first choice, as "Open with <last app>"
 - runFlow:
     when:
