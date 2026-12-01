@@ -96,7 +96,7 @@ Maestro. To run one flow with Maestro alone, pass them yourself:
 
 ```sh
 maestro test -e RUN_ID=my-run \
-  -e CHATBOT_BACKEND=https://demo-chatbot-backend.demos.dev.hologram.zone \
+  -e CHATBOT_BACKEND=https://demo-chatbot-backend.dev.2060.io \
   -e PLAYGROUND_API=https://playground.testnet.verana.network/api/demo \
   e2e/maestro/external/<flow>.yaml
 ```

@@ -1,6 +1,5 @@
 appId: io.twentysixty.mobileagent.dev
-# Known issue: https://github.com/2060-io/didcomm-mediator/pull/77, fixed on dev once it runs mediator 2.1.0
-tags: [external, svc-demo-issuer-accredited, known-issue]
+tags: [external, svc-demo-issuer-accredited]
 ---
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
