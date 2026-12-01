@@ -124,8 +124,8 @@ jobs:
         with:
           path: ~/Library/Caches/ccache
           key: ${{ steps.ccache-cache.outputs.cache-primary-key }}
-      - name: Install MinIO and Caddy
-        run: brew install minio minio-mc caddy
+      - name: Install MinIO, Caddy and zbar
+        run: brew install minio minio-mc caddy zbar
       - name: Restore the stack builds
         id: stack-cache
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
