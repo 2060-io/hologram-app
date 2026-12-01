@@ -45,10 +45,19 @@ for flow in "${FLOWS[@]}"; do
   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/recordings/$name.mp4" >/dev/null 2>&1 &
   RECORDER=$!
 
-  perl -e 'alarm shift; exec @ARGV' 900 maestro --device "$UDID" test \
-    -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
-    --format junit --output "$OUT/junit/$name.xml" \
-    --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" || CODE=1
+  for attempt in 1 2; do
+    perl -e 'alarm shift; exec @ARGV' 900 maestro --device "$UDID" test \
+      -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
+      --format junit --output "$OUT/junit/$name.xml" \
+      --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
+    # The XCUITest driver sometimes drops between flows, before the flow has done anything
+    if ((attempt == 1)) && grep -q 'Device unreachable while processing setPermissions' "$OUT/maestro/$name/maestro.log" 2>/dev/null; then
+      echo "the XCUITest driver dropped before $name, running it again"
+      continue
+    fi
+    CODE=1
+    break
+  done
 
   kill -INT "$RECORDER" 2>/dev/null
   wait "$RECORDER" 2>/dev/null
