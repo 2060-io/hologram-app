@@ -242,7 +242,7 @@ const Settings = ({ navigation }: Props) => {
         style={styles.subContainer}
         contentContainerStyle={styles.scrollViewContentContainerStyle}
       >
-        <TouchableWithoutFeedback onPress={handleDeveloperMode} style={styles.subContainer}>
+        <TouchableWithoutFeedback accessible={false} onPress={handleDeveloperMode} style={styles.subContainer}>
           <View style={styles.subContainer}>
             <View style={styles.containerProfile}>
               <Avatar
