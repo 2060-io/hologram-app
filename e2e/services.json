@@ -1,6 +1,6 @@
 {
   "env": {
-    "CHATBOT_BACKEND": "https://demo-chatbot-backend.demos.dev.hologram.zone",
+    "CHATBOT_BACKEND": "https://demo-chatbot-backend.dev.2060.io",
     "PLAYGROUND_API": "https://playground.testnet.verana.network/api/demo"
   },
   "indexers": {
@@ -12,8 +12,8 @@
       "network": "devnet",
       "status": "trusted",
       "minimumAge": 18,
-      "health": "https://demo-chatbot-backend.demos.dev.hologram.zone/health",
-      "didDocument": "https://demo-chatbot.demos.dev.hologram.zone/.well-known/did.json"
+      "health": "https://demo-chatbot-backend.dev.2060.io/health",
+      "didDocument": "https://demo-chatbot.dev.2060.io/.well-known/did.json"
     },
     "demo-issuer-accredited": {
       "network": "testnet",
