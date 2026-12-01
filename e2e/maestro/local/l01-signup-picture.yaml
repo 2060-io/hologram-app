@@ -24,10 +24,7 @@ tags: [local]
 
 - tapOn: { id: "profile-name-input" }
 - inputText: Alice
-- runFlow: ../subflows/get-started.yaml
-- extendedWaitUntil:
-    visible: "Add a connection to start chatting"
-    timeout: 90000
+- runFlow: ../subflows/finish-signup.yaml
 
 - tapOn: { id: "settings-tab" }
 - assertVisible:

@@ -5,7 +5,7 @@ tags: [local]
 - runFlow: ../subflows/connect-peers.yaml
 
 # Receipts need the features of the peer on the two apps before the first message
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
