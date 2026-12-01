@@ -96,9 +96,12 @@ tags: [external, svc-demo-issuer-accredited]
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
-- extendedWaitUntil:
-    visible: { id: "invitation-accept" }
-    timeout: 60000
+- runFlow:
+    file: ../subflows/wait-peer-element.yaml
+    env:
+      SENDER_APP_ID: io.twentysixty.mobileagent.dev
+      RECEIVER_APP_ID: io.twentysixty.mobileagent.st
+      TARGET_ID: invitation-accept
 - tapOn: { id: "invitation-accept" }
 - extendedWaitUntil:
     notVisible: { id: "invitation-screen" }
