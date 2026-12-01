@@ -100,6 +100,13 @@ for flow in "${FLOWS[@]}"; do
   timeout 900 maestro test "${MAESTRO_ENV[@]}" --format junit --output "$OUT/junit/$name.xml" \
     --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" || CODE=1
 
+  if [[ $(adb get-state 2>/dev/null) != device ]]; then
+    echo "the emulator is gone after $name"
+    free -m
+    sudo dmesg 2>/dev/null | grep -iE 'oom|killed process|qemu|segfault' | tail -10
+    tail -20 "$OUT/emulator.log" 2>/dev/null
+  fi
+
   kill "$RECORDER" 2>/dev/null
   adb shell pkill -INT screenrecord 2>/dev/null
   sleep 3
