@@ -1,5 +1,5 @@
 appId: ${APP_A}
-tags: [local]
+tags: [local, android-only]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
