@@ -56,10 +56,17 @@ start minio env MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD="$MINIO_ROOT_PASS
   MINIO_IDENTITY_PLUGIN_ROLE_POLICY=readwrite \
   minio server --address 127.0.0.1:9000 --console-address 127.0.0.1:9001 "$NATIVE/minio-data"
 
+PG=$(brew --prefix postgresql@17)/bin
+PGDATA=$(mktemp -d)
+"$PG/initdb" -D "$PGDATA" -U postgres -A trust >/dev/null
+"$PG/pg_ctl" -D "$PGDATA" -l "$LOGS/postgres.log" -o "-h 127.0.0.1 -k $PGDATA" -w start >/dev/null
+
+# The in-memory queue never retries a live delivery that failed on a socket iOS left half-open, the Postgres one does
 cd "$NATIVE/didcomm-mediator"
 start mediator env AGENT_NAME='Hologram E2E Mediator' AGENT_PUBLIC_DID=did:web:mediator.hologram.test \
   AGENT_ENDPOINTS=wss://mediator.hologram.test SHORTEN_INVITATION_BASE_URL=https://mediator.hologram.test \
   FIREBASE_CFG_FILE=/nonexistent/firebase.json AGENT_LOG_LEVEL=3 \
+  POSTGRES_HOST=127.0.0.1 POSTGRES_USER=postgres POSTGRES_PASSWORD=postgres \
   node build/index.js
 
 cd "$STACK"
