@@ -168,7 +168,7 @@ const Scan = ({ navigation }: Props) => {
 
   const renderLinkInput = () => (
     <KeyboardAvoidingView behavior={behavior} style={styles.container}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
         <View style={styles.containerContent}>
           <Text style={styles.textDescriptionLink}>{t('scan.textDescriptionLink')}</Text>
           <View style={styles.containerInput}>
