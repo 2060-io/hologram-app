@@ -33,6 +33,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible: { id: "chat-image" }
     timeout: 60000
@@ -43,6 +44,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Video.* on .*"
+      ALBUM: Videos
 - extendedWaitUntil:
     visible: { id: "chat-video" }
     timeout: 120000
@@ -112,6 +114,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible:
       id: "chat-image"
@@ -173,6 +176,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Video.* on .*"
+      ALBUM: Videos
 - extendedWaitUntil:
     visible:
       id: "chat-video"

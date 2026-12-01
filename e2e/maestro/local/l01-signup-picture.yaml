@@ -9,22 +9,18 @@ tags: [local]
       APP_ID: ${APP_A}
 
 - tapOn: { id: "profile-photo" }
-- runFlow: ../subflows/ios-recents.yaml
-- extendedWaitUntil:
-    visible: "Photo taken on .*"
-    timeout: 30000
-- tapOn:
-    text: "Photo taken on .*"
-    index: 0
+- runFlow:
+    file: ../subflows/pick-media.yaml
+    env:
+      LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible: { id: "profile-picture-remove" }
     timeout: 20000
 
 - tapOn: { id: "profile-name-input" }
 - inputText: Alice
-- tapOn: "Welcome to Hologram!"
-- waitForAnimationToEnd
-- tapOn: { id: "signup-get-started" }
+- runFlow: ../subflows/get-started.yaml
 - extendedWaitUntil:
     visible: "Add a connection to start chatting"
     timeout: 90000
