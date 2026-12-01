@@ -1,6 +1,5 @@
 import { ChatEntryType, SystemMessageMetadata } from '@src/model'
-import { MessageProps } from '@src/pages/Chat/ChatMessage/Props'
-import { dateToString } from '@src/utils/dateUtils'
+import { ChatEntryMessage, MessageProps } from '@src/pages/Chat/ChatMessage/Props'
 import React, { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -40,14 +39,27 @@ const ChatMessage = (props: MessageProps) => {
   )
 }
 
+// A neighbour changes how a message looks by its role, its state and its time
+const neighbourEqual = (previous?: ChatEntryMessage, next?: ChatEntryMessage) =>
+  previous?.id === next?.id &&
+  previous?.role === next?.role &&
+  previous?.state === next?.state &&
+  previous?.createdAt === next?.createdAt
+
 export default memo(ChatMessage, (prevProps, nextProps) => {
-  const currentChatEntry = prevProps.currentMessage
-  const nextChatEntry = nextProps.currentMessage
-  const currentMessageTime = dateToString(currentChatEntry?.createdAt, 'HH:mm')
-  const nextMessageTime = dateToString(nextChatEntry?.createdAt, 'HH:mm')
-  const nextMessageHasDifferentTime = currentMessageTime !== nextMessageTime
-  const arePropsEqual =
-    chatEntryEqual(currentChatEntry, nextChatEntry) && prevProps.nextMessage?.role === nextProps.nextMessage?.role
-  const staySame = arePropsEqual && nextMessageHasDifferentTime
-  return staySame
+  return (
+    chatEntryEqual(prevProps.currentMessage, nextProps.currentMessage) &&
+    neighbourEqual(prevProps.previousMessage, nextProps.previousMessage) &&
+    neighbourEqual(prevProps.nextMessage, nextProps.nextMessage) &&
+    prevProps.agent === nextProps.agent &&
+    prevProps.supportsMessageReceipts === nextProps.supportsMessageReceipts &&
+    prevProps.using24HourFormat === nextProps.using24HourFormat &&
+    prevProps.isSelectingMessagesMode === nextProps.isSelectingMessagesMode &&
+    prevProps.selectedMessages === nextProps.selectedMessages &&
+    prevProps.updateSelectedMessages === nextProps.updateSelectedMessages &&
+    prevProps.onTouchRepliedMessage === nextProps.onTouchRepliedMessage &&
+    // The chat screen makes a new renderCustomHeader for each render, and only a link message uses it
+    (nextProps.currentMessage.type !== ChatEntryType.Link ||
+      prevProps.renderCustomHeader === nextProps.renderCustomHeader)
+  )
 })

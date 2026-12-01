@@ -1,7 +1,7 @@
 import { ChatEntryRole, ChatEntryState, ChatEntryType, isMediaType, RelatedEntryProps } from '@src/model'
 import { ChatEntryMessage } from '@src/pages/Chat/ChatMessage/Props'
 import { MessageAction } from '@src/pages/Chat/ChatProps'
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { Keyboard, Vibration } from 'react-native'
 import { useScreenLock } from '../providers/ScreenLockProvider'
 import { ChatThreadWithParticipants } from './useChatThreads'
@@ -172,7 +172,7 @@ export const ChatProvider: React.FC<React.PropsWithChildren<Props>> = ({ childre
     setState((prevState) => ({ ...prevState, isSelectingMessagesMode }))
   }, [])
 
-  const stopSelectingMessagesMode = () => setIsSelectingMessagesMode(false)
+  const stopSelectingMessagesMode = useCallback(() => setIsSelectingMessagesMode(false), [setIsSelectingMessagesMode])
 
   const updateSelectedMessages = useCallback((selectedMessage: ChatEntryMessage) => {
     setState((prevState) => {
@@ -209,39 +209,64 @@ export const ChatProvider: React.FC<React.PropsWithChildren<Props>> = ({ childre
     setDisplayReportMessageConfirmation(true)
   }, [])
 
-  const displayMessageFloatingMenu = (selectedMessage: ChatEntryMessage) => {
-    if (Keyboard.isVisible()) Keyboard.dismiss()
-    Vibration.vibrate(50, false)
-    setSelectedMessage(selectedMessage)
-    const actions = getMessageActions(selectedMessage)
-    messageActions.current = actions
-    setShowMessageFloatingMenu(true)
-  }
-
-  const showDeleteMessageConfirmation = () => setModalConfirmMessageDeletion(true)
-  const closeModalConfirmMessageDeletion = () => setModalConfirmMessageDeletion(false)
-
-  return (
-    <ChatContext
-      value={{
-        ...state,
-        setIsRecordingVoiceNote,
-        setRepliedMessage,
-        setChatThread,
-        messageActions,
-        displayMessageFloatingMenu,
-        setDisplayReportMessageConfirmation,
-        showDeleteMessageConfirmation,
-        closeModalConfirmMessageDeletion,
-        closeMessageFloatingMenu,
-        showReportMessageConfirmation,
-        setIsSelectingMessagesMode,
-        stopSelectingMessagesMode,
-        updateSelectedMessages,
-        setTappedRepliedMessageChatEntryId,
-      }}
-    >
-      {children}
-    </ChatContext>
+  const displayMessageFloatingMenu = useCallback(
+    (selectedMessage: ChatEntryMessage) => {
+      if (Keyboard.isVisible()) Keyboard.dismiss()
+      Vibration.vibrate(50, false)
+      setSelectedMessage(selectedMessage)
+      const actions = getMessageActions(selectedMessage)
+      messageActions.current = actions
+      setShowMessageFloatingMenu(true)
+    },
+    [setSelectedMessage, setShowMessageFloatingMenu]
   )
+
+  const showDeleteMessageConfirmation = useCallback(
+    () => setModalConfirmMessageDeletion(true),
+    [setModalConfirmMessageDeletion]
+  )
+  const closeModalConfirmMessageDeletion = useCallback(
+    () => setModalConfirmMessageDeletion(false),
+    [setModalConfirmMessageDeletion]
+  )
+
+  // Each message of a chat reads this context. A new value object makes all of them render again,
+  // so the value changes only when the state changes. The functions keep their identity.
+  const value = useMemo(
+    () => ({
+      ...state,
+      setIsRecordingVoiceNote,
+      setRepliedMessage,
+      setChatThread,
+      messageActions,
+      displayMessageFloatingMenu,
+      setDisplayReportMessageConfirmation,
+      showDeleteMessageConfirmation,
+      closeModalConfirmMessageDeletion,
+      closeMessageFloatingMenu,
+      showReportMessageConfirmation,
+      setIsSelectingMessagesMode,
+      stopSelectingMessagesMode,
+      updateSelectedMessages,
+      setTappedRepliedMessageChatEntryId,
+    }),
+    [
+      state,
+      setIsRecordingVoiceNote,
+      setRepliedMessage,
+      setChatThread,
+      displayMessageFloatingMenu,
+      setDisplayReportMessageConfirmation,
+      showDeleteMessageConfirmation,
+      closeModalConfirmMessageDeletion,
+      closeMessageFloatingMenu,
+      showReportMessageConfirmation,
+      setIsSelectingMessagesMode,
+      stopSelectingMessagesMode,
+      updateSelectedMessages,
+      setTappedRepliedMessageChatEntryId,
+    ]
+  )
+
+  return <ChatContext value={value}>{children}</ChatContext>
 }
