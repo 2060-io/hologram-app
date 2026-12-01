@@ -24,7 +24,14 @@ const qrToPasteboard = () => {
   simctl(['io', UDID, 'screenshot', screenshot])
   const link = execFileSync('zbarimg', ['--raw', '-q', screenshot], { encoding: 'utf8', timeout: 30000 }).trim()
   if (!/^[a-z]+:\/\/\S+$/.test(link)) throw new Error(`the screen has no invitation QR code: ${link}`)
-  execFileSync('xcrun', ['simctl', 'pbcopy', UDID], { input: link, timeout: 30000 })
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execFileSync('xcrun', ['simctl', 'pbcopy', UDID], { input: link, timeout: 30000 })
+      break
+    } catch (error) {
+      if (attempt === 3) throw error
+    }
+  }
   return link
 }
 
