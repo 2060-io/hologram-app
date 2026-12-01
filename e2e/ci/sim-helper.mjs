@@ -17,6 +17,23 @@ const view = ({ appId, link }) => {
 
 const faceId = () => simctl(['spawn', UDID, 'notifyutil', '-p', 'com.apple.BiometricKit_Sim.pearl.match'])
 
+const READ_HOST_URL = `ObjC.import('AppKit'); const pb = $.NSPasteboard.generalPasteboard;
+const value = pb.stringForType('public.url').js || pb.stringForType('public.utf8-plain-text').js; value || ''`
+
+// The share sheet copies a URL item, and an iOS text field only offers Paste for plain text
+const pasteboardAsText = () => {
+  try {
+    console.log(simctl(['pbinfo', UDID]))
+  } catch (error) {
+    console.error(`pbinfo: ${error}`)
+  }
+  simctl(['pbsync', UDID, 'host'])
+  const link = execFileSync('osascript', ['-l', 'JavaScript', '-e', READ_HOST_URL], { encoding: 'utf8', timeout: 30000 }).trim()
+  if (!link) throw new Error('the simulator pasteboard has no URL or text')
+  execFileSync('xcrun', ['simctl', 'pbcopy', UDID], { input: link, timeout: 30000 })
+  return link
+}
+
 const readBody = async (req) => {
   let body = ''
   for await (const chunk of req) body += chunk
@@ -25,7 +42,7 @@ const readBody = async (req) => {
 
 createServer(async (req, res) => {
   try {
-    const route = { '/view': view, '/face-id': faceId }[req.url]
+    const route = { '/view': view, '/face-id': faceId, '/pasteboard-as-text': pasteboardAsText }[req.url]
     if (req.method !== 'POST' || !route) throw new Error(`no route ${req.method} ${req.url}`)
     const output = route(await readBody(req))
     res.writeHead(200).end(output)
