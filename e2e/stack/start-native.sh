@@ -59,7 +59,7 @@ start minio env MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD="$MINIO_ROOT_PASS
 cd "$NATIVE/didcomm-mediator"
 start mediator env AGENT_NAME='Hologram E2E Mediator' AGENT_PUBLIC_DID=did:web:mediator.hologram.test \
   AGENT_ENDPOINTS=wss://mediator.hologram.test SHORTEN_INVITATION_BASE_URL=https://mediator.hologram.test \
-  FIREBASE_CFG_FILE=/nonexistent/firebase.json \
+  FIREBASE_CFG_FILE=/nonexistent/firebase.json AGENT_LOG_LEVEL=3 \
   node build/index.js
 
 cd "$STACK"

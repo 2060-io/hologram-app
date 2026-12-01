@@ -22,8 +22,7 @@ appId: ${APP_A}
       APP_ID: ${APP_B}
 - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
-- longPressOn: { id: "scan-link-input" }
-- tapOn: "Paste"
+- runFlow: paste-link.yaml
 - tapOn: { id: "scan-link-open" }
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }
