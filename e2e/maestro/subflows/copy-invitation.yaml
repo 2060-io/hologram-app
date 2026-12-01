@@ -1,0 +1,14 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "my-invitation-share" }
+      - waitForAnimationToEnd
+      - tapOn: "Copy"
+      - waitForAnimationToEnd
+# The iOS share sheet's Copy leaves the simulator pasteboard empty, so the link is read from the QR code
+- runFlow:
+    when: {platform: iOS}
+    commands:
+      - runScript: ../scripts/qr-to-pasteboard.js

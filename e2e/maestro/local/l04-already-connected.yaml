@@ -11,10 +11,6 @@ tags: [local]
 - tapOn: { id: "chat-back" }
 - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
-- runFlow:
-    when: {platform: iOS}
-    commands:
-      - runScript: ../scripts/pasteboard-as-text.js
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
@@ -46,10 +42,7 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "my-invitation-share" }
     timeout: 30000
-- tapOn: { id: "my-invitation-share" }
-- waitForAnimationToEnd
-- tapOn: "Copy"
-- waitForAnimationToEnd
+- runFlow: ../subflows/copy-invitation.yaml
 - tapOn: { id: "my-invitation-close" }
 - tapOn: { id: "chats-tab" }
 
@@ -58,10 +51,6 @@ tags: [local]
     env:
       APP_ID: ${APP_B}
 - tapOn: { id: "scan-link-tab" }
-- runFlow:
-    when: {platform: iOS}
-    commands:
-      - runScript: ../scripts/pasteboard-as-text.js
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
