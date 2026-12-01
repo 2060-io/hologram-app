@@ -136,7 +136,10 @@ jobs:
           key: e2e-native-stack-${{ hashFiles('e2e/stack/start-native.sh') }}
       - name: Start the local stack
         timeout-minutes: 20
-        run: e2e/stack/start-native.sh
+        # The Postgres queue stores hostname-pid-uuid in a varchar(100), which the runner hostname overflows
+        run: |
+          sudo scutil --set HostName hologram-e2e && sudo hostname hologram-e2e
+          e2e/stack/start-native.sh
       - name: Save the stack builds
         if: github.event_name != 'pull_request' && steps.stack-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
