@@ -22,6 +22,10 @@ appId: ${APP_A}
       APP_ID: ${APP_B}
 - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
+- runFlow:
+    when: {platform: iOS}
+    commands:
+      - runScript: ../scripts/pasteboard-as-text.js
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
