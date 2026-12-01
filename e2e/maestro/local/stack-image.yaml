@@ -16,13 +16,11 @@ tags: [local]
 
 - tapOn: { id: "composer-attach" }
 - tapOn: { id: "attachment-file-gallery" }
-- runFlow: ../subflows/ios-recents.yaml
-- extendedWaitUntil:
-    visible: "Photo taken on .*"
-    timeout: 30000
-- tapOn:
-    text: "Photo taken on .*"
-    index: 0
+- runFlow:
+    file: ../subflows/pick-media.yaml
+    env:
+      LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible: { id: "chat-image" }
     timeout: 60000

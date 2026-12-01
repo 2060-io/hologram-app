@@ -1,0 +1,24 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: ${LABEL}
+          timeout: 30000
+      - tapOn:
+          text: ${LABEL}
+          index: 0
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: ${ALBUM}
+          timeout: 30000
+      - tapOn: ${ALBUM}
+      - waitForAnimationToEnd
+      # The picker grid cells carry no accessibility label, so this taps the first cell
+      - tapOn:
+          point: "12%,19%"
