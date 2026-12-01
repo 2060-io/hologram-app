@@ -42,7 +42,7 @@ jobs:
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: e2e-apps
-          key: e2e-ios-apps-${{ hashFiles('ios/**', 'src/**', 'modules/**', 'patches/**', 'shims/**', 'package.json', 'pnpm-lock.yaml', 'index.js', 'app.json', 'firebase.json', 'metro.config.js', 'babel.config.js', 'react-native.config.js', '.env.e2e-*', '.github/workflows/e2e-local-ios.yml') }}
+          key: e2e-ios-apps-${{ hashFiles('ios/**', 'src/**', 'modules/**', 'patches/**', 'shims/**', 'package.json', 'pnpm-lock.yaml', 'index.js', 'app.json', 'firebase.json', 'metro.config.js', 'babel.config.js', 'react-native.config.js', '.env.e2e-*', 'e2e/ci/build-ios.sh') }}
       - name: Setup pnpm
         if: steps.app-cache.outputs.cache-hit != 'true'
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
@@ -100,23 +100,7 @@ jobs:
           if grep -q 'GoogleMLKit' Podfile.lock; then echo "the E2E pods still include MLKit"; exit 1; fi
       - name: Build DevE2E and StagingE2E
         if: steps.app-cache.outputs.cache-hit != 'true'
-        working-directory: ios
-        run: |
-          mkdir -p ../e2e-apps
-          for scheme in DevE2E StagingE2E; do
-            xcodebuild build \
-              -workspace hologram.xcworkspace \
-              -scheme "$scheme" \
-              -configuration Release \
-              -sdk iphonesimulator \
-              -destination 'generic/platform=iOS Simulator' \
-              -derivedDataPath build \
-              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
-              | tail -n 200
-            test "${PIPESTATUS[0]}" -eq 0
-          done
-          cp -R build/Build/Products/Release-iphonesimulator/Dev.app build/Build/Products/Release-iphonesimulator/Staging.app ../e2e-apps/
-          codesign -d --entitlements - ../e2e-apps/Dev.app
+        run: e2e/ci/build-ios.sh
       - name: ccache statistics
         if: steps.app-cache.outputs.cache-hit != 'true'
         run: ccache -s
@@ -181,6 +165,11 @@ jobs:
         run: |
           xcrun simctl install "$UDID" e2e-apps/Dev.app
           xcrun simctl install "$UDID" e2e-apps/Staging.app
+          for app in io.2060.mobileagent.dev io.2060.mobileagent.st; do
+            for service in camera microphone photos; do
+              xcrun simctl privacy "$UDID" grant "$service" "$app"
+            done
+          done
       - name: Set up JDK 17
         uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
@@ -196,9 +185,12 @@ jobs:
       - name: Run the flows
         timeout-minutes: 75
         run: e2e/ci/run-flows-ios.sh smoke,local
-      - name: Collect the crash reports
+      - name: Stop the stack and collect the crash reports
         if: always()
         run: |
+          for pid in e2e/stack/.native/*.pid; do
+            [ -f "$pid" ] && sudo kill "$(cat "$pid")" 2>/dev/null || true
+          done
           mkdir -p "$E2E_OUT"
           cp -R ~/Library/Logs/DiagnosticReports "$E2E_OUT/crash-reports" 2>/dev/null || true
       - name: Summary
