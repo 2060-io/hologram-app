@@ -6,21 +6,4 @@ appId: ${APP_A}
       APP_ID: ${APP_ID}
 - tapOn: { id: "profile-name-input" }
 - inputText: ${NAME}
-- runFlow: get-started.yaml
-# The mediator answers slowly on a loaded CI runner, so signup can time out once and is retried
-- repeat:
-    times: 2
-    while:
-      notVisible: "Add a connection to start chatting"
-    commands:
-      - extendedWaitUntil:
-          visible: "Add a connection to start chatting|An error has occurred"
-          timeout: 90000
-      - runFlow:
-          when:
-            visible: "An error has occurred"
-          commands:
-            - runFlow: get-started.yaml
-- extendedWaitUntil:
-    visible: "Add a connection to start chatting"
-    timeout: 90000
+- runFlow: finish-signup.yaml

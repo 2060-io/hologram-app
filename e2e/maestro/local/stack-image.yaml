@@ -11,7 +11,7 @@ tags: [local]
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:

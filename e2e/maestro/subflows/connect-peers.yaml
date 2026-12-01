@@ -42,7 +42,7 @@ appId: ${APP_A}
           env:
             APP_ID: ${APP_A}
       - extendedWaitUntil:
-          visible: "Bob"
+          visible: ".*Bob.*"
           timeout: 8000
           optional: true
       - runFlow:
@@ -59,6 +59,7 @@ appId: ${APP_A}
     file: switch-app.yaml
     env:
       APP_ID: ${APP_A}
+# iOS exposes a chat row as one element labelled "B, Bob, 1:10 PM"
 - extendedWaitUntil:
-    visible: "Bob"
+    visible: ".*Bob.*"
     timeout: 60000

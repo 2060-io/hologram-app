@@ -31,7 +31,7 @@ tags: [local]
 
 # The app sends its profile to a peer when the chat with that peer opens
 - tapOn: { id: "chats-tab" }
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - extendedWaitUntil:
     visible: { id: "composer-input" }
     timeout: 30000
