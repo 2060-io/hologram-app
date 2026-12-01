@@ -141,6 +141,16 @@ export function unarchiveThreads(realm: Realm, threadIds: string[]) {
   })
 }
 
+/**
+ * Do the changes of `callback` in the write transaction that is open, or in a new one.
+ *
+ * Realm notifies its listeners for each transaction, and the screens render for each notification.
+ * So a caller that changes a chat entry and its chat thread opens one transaction for the two changes.
+ */
+export function writeInTransaction<T>(realm: Realm, callback: () => T): T {
+  return realm.isInTransaction ? callback() : realm.write(callback)
+}
+
 export function updateThread(
   realm: Realm,
   threadId: string,
@@ -149,7 +159,7 @@ export function updateThread(
   const thread = realm.objectForPrimaryKey(ChatThread, threadId)
   if (!thread) throw new Error(`Cannot find chat element with id ${threadId}`)
 
-  realm.write(() => {
+  writeInTransaction(realm, () => {
     if (options.lastChatEntry) {
       const lastActivityAt = new Date(options.lastChatEntry.createdAt)
       thread.lastActivityAt = lastActivityAt

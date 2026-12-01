@@ -14,7 +14,7 @@ import {
   supportsMessageReceipts,
 } from '@src/utils/connectionUtils'
 import { t } from 'i18next'
-import { useEffect, useMemo, useState } from 'react'
+import { startTransition, useEffect, useMemo, useState } from 'react'
 import { useLocalRealm } from '../providers/RealmProvider'
 import { useFetchServiceInfo } from '../useFetchServiceInfo'
 import { useConnectionById } from './ConnectionsProvider'
@@ -129,7 +129,9 @@ const useChatThreadsHook = (query: string) => {
       setData(collection.length > 0 ? collection.map(getChatThreadData) : [])
 
       const handleChange: Realm.CollectionChangeCallback<ChatThread> = (newChatThreads) => {
-        setData(newChatThreads.length ? newChatThreads.map(getChatThreadData) : [])
+        const newData = newChatThreads.length ? newChatThreads.map(getChatThreadData) : []
+        // Each message changes its chat thread, and the chat entries show the message. See ChatsProvider
+        startTransition(() => setData(newData))
       }
 
       collection.addListener(handleChange)
