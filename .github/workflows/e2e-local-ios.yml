@@ -160,7 +160,7 @@ jobs:
           xcrun simctl keychain "$UDID" add-root-cert e2e/stack/certs/test-ca.crt
           xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
           xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
-          perl -e 'alarm shift; exec @ARGV' 600 xcrun simctl addmedia "$UDID" e2e/maestro/fixtures/avatar.png
+          perl -e 'alarm shift; exec @ARGV' 600 xcrun simctl addmedia "$UDID" e2e/maestro/fixtures/avatar.png e2e/maestro/fixtures/image.jpg e2e/maestro/fixtures/video.mp4
       - name: Install the two apps
         run: |
           xcrun simctl install "$UDID" e2e-apps/Dev.app

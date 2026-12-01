@@ -11,7 +11,8 @@ tags: [local]
 - tapOn: { id: "chat-back" }
 - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
-- runFlow: ../subflows/paste-link.yaml
+- longPressOn: { id: "scan-link-input" }
+- tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
 - extendedWaitUntil:
     visible: { id: "invitation-already-connected" }
@@ -53,7 +54,8 @@ tags: [local]
     env:
       APP_ID: ${APP_B}
 - tapOn: { id: "scan-link-tab" }
-- runFlow: ../subflows/paste-link.yaml
+- longPressOn: { id: "scan-link-input" }
+- tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }

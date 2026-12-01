@@ -1,8 +1,12 @@
 appId: ${APP_A}
 tags: [local]
 ---
-- addMedia:
-    - ../fixtures/avatar.png
+# simctl addmedia hangs after the first call, so the iOS workflow loads the fixtures at boot
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - addMedia:
+          - ../fixtures/avatar.png
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
