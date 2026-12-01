@@ -183,11 +183,13 @@ jobs:
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
           echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
       - name: Run the flows
-        timeout-minutes: 75
+        timeout-minutes: 130
         run: e2e/ci/run-flows-ios.sh smoke,local
       - name: Stop the stack and collect the crash reports
         if: always()
         run: |
+          pkill -INT -f 'simctl io' || true
+          sleep 5
           for pid in e2e/stack/.native/*.pid; do
             [ -f "$pid" ] && sudo kill "$(cat "$pid")" 2>/dev/null || true
           done

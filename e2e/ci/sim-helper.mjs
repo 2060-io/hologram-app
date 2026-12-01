@@ -17,6 +17,8 @@ const view = ({ appId, link }) => {
 
 const faceId = () => simctl(['spawn', UDID, 'notifyutil', '-p', 'com.apple.BiometricKit_Sim.pearl.match'])
 
+const clipboard = () => simctl(['pbpaste', UDID])
+
 const readBody = async (req) => {
   let body = ''
   for await (const chunk of req) body += chunk
@@ -25,7 +27,7 @@ const readBody = async (req) => {
 
 createServer(async (req, res) => {
   try {
-    const route = { '/view': view, '/face-id': faceId }[req.url]
+    const route = { '/view': view, '/face-id': faceId, '/clipboard': clipboard }[req.url]
     if (req.method !== 'POST' || !route) throw new Error(`no route ${req.method} ${req.url}`)
     const output = route(await readBody(req))
     res.writeHead(200).end(output)
