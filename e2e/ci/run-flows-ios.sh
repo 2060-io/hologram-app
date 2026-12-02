@@ -45,13 +45,13 @@ for flow in "${FLOWS[@]}"; do
   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/recordings/$name.mp4" >/dev/null 2>&1 &
   RECORDER=$!
 
-  for attempt in 1 2; do
+  for attempt in 1 2 3; do
     perl -e 'alarm shift; exec @ARGV' 900 maestro --device "$UDID" test \
       -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
       --format junit --output "$OUT/junit/$name.xml" \
       --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
     # The XCUITest driver sometimes drops between flows
-    if ((attempt == 1)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -q 'Device unreachable while processing' "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
+    if ((attempt < 3)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -q "unreachable while processing" "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
       echo "the XCUITest driver dropped before $name, running it again"
       continue
     fi
