@@ -96,16 +96,7 @@ tags: [external, svc-demo-issuer-accredited]
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
-- runFlow:
-    file: ../subflows/wait-peer-element.yaml
-    env:
-      SENDER_APP_ID: io.twentysixty.mobileagent.dev
-      RECEIVER_APP_ID: io.twentysixty.mobileagent.st
-      TARGET_ID: invitation-accept
-- tapOn: { id: "invitation-accept" }
-- extendedWaitUntil:
-    notVisible: { id: "invitation-screen" }
-    timeout: 60000
+# A QR presentation link opens the presentation right after the scan, with no invitation screen
 - extendedWaitUntil:
     visible: "Accept"
     timeout: 60000
