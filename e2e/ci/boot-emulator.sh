@@ -13,7 +13,7 @@ mkdir -p "$OUT"
 
 start_emulator() {
   # The emulator's host-backed goldfish H.264 decoder throws CodecException at random during video compression
-  nohup emulator -avd "$AVD" -no-window -no-boot-anim -accel on -gpu swiftshader_indirect -feature -HardwareDecoder \
+  nohup emulator -avd "$AVD" -no-window -no-boot-anim -accel on -gpu guest -feature -HardwareDecoder \
     ${DNS_BIND_IP:+-dns-server "$DNS_BIND_IP"} "$@" >>"$OUT/emulator.log" 2>&1 &
 }
 
