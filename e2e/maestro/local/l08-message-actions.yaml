@@ -111,8 +111,15 @@ tags: [local]
     notVisible: "reply from Alice"
     timeout: 15000
 - takeScreenshot: l08-a-deleted
+- waitForAnimationToEnd
 - tapOn: { id: "composer-input" }
 - inputText: "sent after delete"
+- runFlow:
+    when:
+      notVisible: { id: "composer-send" }
+    commands:
+      - tapOn: { id: "composer-input" }
+      - inputText: "sent after delete"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: "sent after delete"
