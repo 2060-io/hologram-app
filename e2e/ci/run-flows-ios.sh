@@ -51,7 +51,7 @@ for flow in "${FLOWS[@]}"; do
       --format junit --output "$OUT/junit/$name.xml" \
       --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
     # The XCUITest driver sometimes drops between flows
-    if ((attempt == 1)) && grep -q 'Device unreachable while processing' "$OUT/maestro/$name/maestro.log" 2>/dev/null; then
+    if ((attempt == 1)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -q 'Device unreachable while processing' "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
       echo "the XCUITest driver dropped before $name, running it again"
       continue
     fi

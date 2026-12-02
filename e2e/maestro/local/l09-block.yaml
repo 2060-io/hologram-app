@@ -72,6 +72,11 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: ".*Alice.*"
 - tapOn: { id: "composer-input" }
 - inputText: "sent after unblock"
 - tapOn: { id: "composer-send" }

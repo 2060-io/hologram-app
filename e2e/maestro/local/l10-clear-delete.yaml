@@ -40,7 +40,7 @@ tags: [local]
     timeout: 20000
 - tapOn: { id: "chat-back" }
 - extendedWaitUntil:
-    visible: "This connection has been deleted"
+    visible: ".*This connection has been deleted.*"
     timeout: 60000
 - takeScreenshot: l10-a-deleted
 
