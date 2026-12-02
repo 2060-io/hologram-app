@@ -107,7 +107,7 @@ tags: [local]
     timeout: 30000
 - assertNotVisible: "There was a problem loading the video."
 - takeScreenshot: l06-b-video-player
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-video-player" }
     timeout: 15000
@@ -244,7 +244,7 @@ tags: [local]
     timeout: 30000
 - assertNotVisible: "There was a problem loading the video."
 - takeScreenshot: l06-a-video-player
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-video-player" }
     timeout: 15000
