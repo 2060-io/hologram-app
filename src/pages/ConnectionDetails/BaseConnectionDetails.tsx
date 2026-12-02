@@ -254,7 +254,7 @@ const BaseConnectionDetails = ({
               <Text style={styles.blockedText}>{t('connection.blocked')}</Text>
             </View>
           )}
-          {!isConnectionCompleted && (
+          {!isConnectionCompleted && !isConnectionTerminated && (
             <View testID="connection-details-pending" style={[styles.waitingContainer, styles.statusMainContainer]}>
               <Text style={styles.pendingText}>{t('connection.pending')}</Text>
             </View>
