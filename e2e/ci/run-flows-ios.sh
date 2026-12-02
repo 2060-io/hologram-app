@@ -50,8 +50,8 @@ for flow in "${FLOWS[@]}"; do
       -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
       --format junit --output "$OUT/junit/$name.xml" \
       --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
-    # The XCUITest driver sometimes drops between flows, before the flow has done anything
-    if ((attempt == 1)) && grep -q 'Device unreachable while processing setPermissions' "$OUT/maestro/$name/maestro.log" 2>/dev/null; then
+    # The XCUITest driver sometimes drops between flows
+    if ((attempt == 1)) && grep -q 'Device unreachable while processing' "$OUT/maestro/$name/maestro.log" 2>/dev/null; then
       echo "the XCUITest driver dropped before $name, running it again"
       continue
     fi
