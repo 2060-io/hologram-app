@@ -96,10 +96,29 @@ tags: [external, svc-demo-issuer-accredited]
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
 - tapOn: { id: "scan-link-open" }
-# A QR presentation link opens the presentation right after the scan, with no invitation screen
-- extendedWaitUntil:
-    visible: "Accept"
-    timeout: 60000
+# A QR presentation link opens the presentation right after the scan, with no invitation screen, once A answers in the foreground
+- repeat:
+    times: 6
+    while:
+      notVisible: "Accept"
+    commands:
+      - runFlow:
+          file: ../subflows/switch-app.yaml
+          env:
+            APP_ID: io.twentysixty.mobileagent.dev
+      - runFlow:
+          file: ../subflows/wait.yaml
+          env:
+            MS: 5000
+      - runFlow:
+          file: ../subflows/switch-app.yaml
+          env:
+            APP_ID: io.twentysixty.mobileagent.st
+      - extendedWaitUntil:
+          visible: "Accept"
+          timeout: 15000
+          optional: true
+- assertVisible: "Accept"
 - takeScreenshot: x16-b-link
 - tapOn: "Accept"
 
