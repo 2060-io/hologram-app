@@ -42,6 +42,7 @@ const MessageCustomView: React.FC<MessageProps> = memo((props) => {
 
   return (
     <TouchableOpacity
+      accessible={false}
       onPress={() => {
         if (isSelectingMessagesMode) {
           updateSelectedMessages(currentMessage)
@@ -65,6 +66,7 @@ const MessageCustomView: React.FC<MessageProps> = memo((props) => {
           ]}
         >
           <TouchableOpacity
+            accessible={false}
             onPress={handleDismissKeyboard}
             onLongPress={() => displayMessageFloatingMenu(currentMessage)}
             accessibilityRole="text"
