@@ -64,6 +64,11 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 # chat-image-open only renders once B has downloaded and decrypted the file
 - extendedWaitUntil:
     visible: { id: "chat-image-(open|download)" }
@@ -135,6 +140,11 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_A}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 - extendedWaitUntil:
     visible:
       id: "chat-image-(open|download)"
@@ -170,6 +180,11 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 - tapOn: { id: "composer-input" }
 - inputText: "marker two from Bob"
 - tapOn: { id: "composer-send" }
@@ -197,6 +212,11 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_A}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 - extendedWaitUntil:
     visible:
       id: "chat-video-(download|play)"
