@@ -96,6 +96,7 @@ const MessageFloatingMenu = ({
 
   return (
     <TouchableOpacity
+      accessible={false}
       testID="message-menu"
       onPress={closeMessageFloatingMenu}
       style={[styles.container, showMessageFloatingMenu ? styles.display : styles.hide]}
