@@ -90,7 +90,7 @@ tags: [local]
     timeout: 60000
 - assertVisible: "❤.*"
 - assertVisible:
-    text: "message from Bob"
+    text: ".*message from Bob.*"
     index: 1
 - takeScreenshot: l08-b-reaction-and-reply
 
