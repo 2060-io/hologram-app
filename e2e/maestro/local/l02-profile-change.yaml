@@ -68,12 +68,12 @@ tags: [local]
 - takeScreenshot: l02-b-chat
 
 - tapOn: { id: "chat-back" }
-# iOS returns to the Scanner link tab, whose keyboard covers the tab bar
+# iOS returns to the Scanner link tab, whose keyboard covers the tab bar and ignores hideKeyboard
 - runFlow:
     when:
       visible: { id: "scan-link-input" }
     commands:
-      - hideKeyboard
+      - tapOn: { id: "scan-camera-tab" }
 - tapOn: { id: "chats-tab" }
 - extendedWaitUntil:
     visible: { id: "chats-list" }

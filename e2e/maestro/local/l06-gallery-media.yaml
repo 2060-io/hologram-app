@@ -81,7 +81,7 @@ tags: [local]
     visible: { id: "chat-image-lightbox" }
     timeout: 15000
 - takeScreenshot: l06-b-image-lightbox
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-image-lightbox" }
     timeout: 15000
@@ -161,7 +161,7 @@ tags: [local]
     visible: { id: "chat-image-lightbox" }
     timeout: 15000
 - takeScreenshot: l06-a-image-lightbox
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-image-lightbox" }
     timeout: 15000

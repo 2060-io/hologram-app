@@ -50,7 +50,17 @@ tags: [local]
 - tapOn:
     id: "chat-voice-note-play"
     waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: { id: "chat-voice-note-pause" }
-    timeout: 10000
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - extendedWaitUntil:
+          visible: { id: "chat-voice-note-pause" }
+          timeout: 10000
+# The iOS runner records about 1 s of audio, which can finish playing before the check
+- runFlow:
+    when: {platform: iOS}
+    commands:
+      - extendedWaitUntil:
+          visible: { id: "chat-voice-note-pause|chat-voice-note-play" }
+          timeout: 10000
 - takeScreenshot: l07-b-received
