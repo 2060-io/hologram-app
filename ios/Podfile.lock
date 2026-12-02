@@ -1,18 +1,52 @@
 PODS:
-  - anoncreds (0.4.1):
-    - React
-    - React-callinvoker
+  - anoncreds (0.6.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - AppCheckCore (11.3.2):
     - GoogleUtilities/Environment (~> 8.0)
     - GoogleUtilities/UserDefaults (~> 8.0)
     - PromisesObjC (~> 2.4)
     - PromisesSwift (~> 2.4)
     - RecaptchaInterop (~> 101.0)
-  - askar (0.6.1):
-    - React
-    - React-callinvoker
+  - askar (0.7.1):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - CocoaLumberjack (3.9.1):
     - CocoaLumberjack/Core (= 3.9.1)
   - CocoaLumberjack/Core (3.9.1)
@@ -3748,9 +3782,9 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  anoncreds: 6b90cb25edcdd4961bca34ea4e6571a982d23f00
+  anoncreds: 0fdabd0ef0ff6c640c899c5dee03604cd4121dbb
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
-  askar: 6f739013054775244f341e3e50b5c49046a25957
+  askar: 6ffcee82d60aa3342bbff23ad2ab26d4aab4aa7f
   CocoaLumberjack: e4ba3b414dfca8c1916c6303d37f63b3a95134c6
   Expo: 0341472999a031754cba65a8d90431681c39139a
   ExpoCrypto: 20c5dfad9f2c0b7831591fb75397d0c248cf7f8b
