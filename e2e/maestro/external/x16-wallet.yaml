@@ -98,9 +98,9 @@ tags: [external, svc-demo-issuer-accredited]
 - tapOn:
     id: "scan-link-open"
     waitToSettleTimeoutMs: 500
-# B gives up 30 s after opening the link, and switch-app takes 10 s, so the turns use a bare launch
+# Credo drops the request 20 s after B opens the link, and switch-app takes 10 s, so the turns use a bare launch
 - repeat:
-    times: 6
+    times: 2
     while:
       notVisible: "Accept"
     commands:
@@ -129,6 +129,25 @@ tags: [external, svc-demo-issuer-accredited]
       RECEIVER_APP_ID: io.twentysixty.mobileagent.dev
       TARGET_ID: credential-presented-approved
 - takeScreenshot: x16-a-presented
+- runFlow:
+    file: ../subflows/wait.yaml
+    env:
+      MS: 8000
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    notVisible: "Values will be revealed .*"
+    timeout: 60000
+- assertVisible: "Done"
+- takeScreenshot: x16-b-revealed
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
 - tapOn: { id: "present-qr-done" }
 - extendedWaitUntil:
     visible: { id: "credential-details-screen" }
