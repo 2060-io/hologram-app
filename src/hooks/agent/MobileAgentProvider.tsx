@@ -4,7 +4,7 @@ import { isRegistered, MobileAgent } from '@src/services/agent/MobileAgent'
 import { MediatorEventTypes } from '@src/services/transport/MediatorEventTypes'
 import { MobileWsOutboundTransport } from '@src/services/transport/MobileWsOutboundTransport'
 import { logError, logWarn } from '@src/utils'
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import EIdReader from 'react-native-eid-reader'
 import { useNetwork } from '../useNetwork'
 
@@ -45,6 +45,15 @@ export const MobileAgentProvider: React.FC<Props> = ({ children }) => {
   const isNetworkConnected = assertConnectedNetwork()
   const mobileAgentInstance = useRef(AgentSingleton.instance)
 
+  const handleChangeAgentState = useCallback((state: Partial<MobileAgentState>) => {
+    // The transport reports the mediator as connected on each message that it sends to it. A state with
+    // the same values must stay the same object, or each consumer of the context renders again.
+    setAgentState((prevState) => {
+      const keys = Object.keys(state) as (keyof MobileAgentState)[]
+      return keys.every((key) => prevState[key] === state[key]) ? prevState : { ...prevState, ...state }
+    })
+  }, [])
+
   useEffect(() => {
     const setAgentInitialState = async () => {
       await mobileAgentInstance.current.setupMobileAgent()
@@ -84,10 +93,6 @@ export const MobileAgentProvider: React.FC<Props> = ({ children }) => {
     },
     [isNetworkConnected]
   )
-
-  const handleChangeAgentState = (state: Partial<MobileAgentState>) => {
-    setAgentState((prevState) => ({ ...prevState, ...state }))
-  }
 
   const openAndInitMobileAgent = useCallback(async () => {
     try {
@@ -134,9 +139,10 @@ export const MobileAgentProvider: React.FC<Props> = ({ children }) => {
     }
   }, [agentState])
 
-  return (
-    <AgentContext value={{ ...agentState, openAndInitMobileAgent, shutdownAgent, handleChangeAgentState }}>
-      {children}
-    </AgentContext>
+  const value = useMemo(
+    () => ({ ...agentState, openAndInitMobileAgent, shutdownAgent, handleChangeAgentState }),
+    [agentState, openAndInitMobileAgent, shutdownAgent, handleChangeAgentState]
   )
+
+  return <AgentContext value={value}>{children}</AgentContext>
 }

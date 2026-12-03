@@ -2,7 +2,7 @@ import { utils } from '@credo-ts/core'
 import { DidCommMessageReceipt, MessageState } from '@credo-ts/didcomm-receipts'
 import { ChatEntry, ChatEntryRole, ChatEntryState, ChatEntryType, ChatThread, RelatedEntryProps } from '@src/model'
 import Realm from 'realm'
-import { updateThread, updateThreadIfNeeded } from './ChatThreadService'
+import { updateThread, updateThreadIfNeeded, writeInTransaction } from './ChatThreadService'
 
 interface ChatEntryBaseProps {
   chatThreadId: string
@@ -48,8 +48,8 @@ export function createChatEntry(realm: Realm, props: ChatEntryStorageProps) {
   // is displayed first
   const creationTime = Math.max(thread.createdAt.getTime() + 1, createdAt ?? new Date().getTime())
 
-  const chatEntryRecord = realm.write(() => {
-    return new ChatEntry(realm, {
+  return writeInTransaction(realm, () => {
+    const chatEntryRecord = new ChatEntry(realm, {
       id: utils.uuid(),
       chatThreadId,
       didcommThreadId,
@@ -63,9 +63,9 @@ export function createChatEntry(realm: Realm, props: ChatEntryStorageProps) {
       unread: props.role === ChatEntryRole.Receiver,
       relatedEntryProps,
     })
+    updateThread(realm, chatEntryRecord.chatThreadId, { lastChatEntry: chatEntryRecord })
+    return chatEntryRecord
   })
-  updateThread(realm, chatEntryRecord.chatThreadId, { lastChatEntry: chatEntryRecord })
-  return chatEntryRecord
 }
 
 export function updateChatEntry(
@@ -82,7 +82,7 @@ export function updateChatEntry(
   const chatEntryRecord = realm.objectForPrimaryKey(ChatEntry, recordId)
   if (!chatEntryRecord) throw new Error(`Cannot find chat element with id ${recordId}`)
 
-  realm.write(() => {
+  writeInTransaction(realm, () => {
     chatEntryRecord.state = state
 
     if (associatedMessageId) {
@@ -98,8 +98,8 @@ export function updateChatEntry(
       chatEntryRecord.metadata = metadata
       chatEntryRecord.updatedAt = new Date().getTime()
     }
+    updateThreadIfNeeded(realm, chatEntryRecord)
   })
-  updateThreadIfNeeded(realm, chatEntryRecord)
 }
 
 export function addReceiptToRelatedEntries(realm: Realm, receipt: DidCommMessageReceipt) {
@@ -121,7 +121,7 @@ export function addReceiptToRelatedEntries(realm: Realm, receipt: DidCommMessage
 
   let lastChatEntry: ChatEntry | undefined
   const relatedEntries = findAllByAssociatedMessageId(realm, receipt.messageId)
-  realm.write(() => {
+  writeInTransaction(realm, () => {
     for (const entry of relatedEntries) {
       const entryReceipts = entry.receipts ? entry.receipts : []
 
@@ -152,8 +152,8 @@ export function addReceiptToRelatedEntries(realm: Realm, receipt: DidCommMessage
 
       if (!lastChatEntry || lastChatEntry?.createdAt < entry.createdAt) lastChatEntry = entry
     }
+    if (lastChatEntry) updateThreadIfNeeded(realm, lastChatEntry)
   })
-  if (lastChatEntry) updateThreadIfNeeded(realm, lastChatEntry)
 }
 
 export function updateChatEntryMetadata(realm: Realm, recordId: string, metadata: Record<string, unknown>) {
