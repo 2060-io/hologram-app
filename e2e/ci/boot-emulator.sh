@@ -63,6 +63,8 @@ boot_avd() {
   adb shell settings put global transition_animation_scale 0
   adb shell settings put global animator_duration_scale 0
   adb shell settings put secure show_ime_with_hard_keyboard 0
+  # A pop-up notification of one app covers the header of the other and takes its taps
+  adb shell settings put global heads_up_notifications_enabled 0
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell wm dismiss-keyguard
   adb shell locksettings set-pin 1234

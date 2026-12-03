@@ -143,10 +143,6 @@ tags: [external, svc-demo-issuer-accredited]
           optional: true
 - assertVisible: "Accept"
 - takeScreenshot: x16-b-link
-# The connection notification of A drops over the header of B and takes the tap
-- extendedWaitUntil:
-    notVisible: "You are now connected to .*"
-    timeout: 30000
 - tapOn: "Accept"
 - extendedWaitUntil:
     visible: "Done"
