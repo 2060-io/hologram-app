@@ -95,28 +95,28 @@ tags: [external, svc-demo-issuer-accredited]
 - tapOn: { id: "scan-link-tab" }
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
-- tapOn: { id: "scan-link-open" }
-# A QR presentation link opens the presentation right after the scan, with no invitation screen, once A answers in the foreground
+- tapOn:
+    id: "scan-link-open"
+    waitToSettleTimeoutMs: 500
+# B gives up 30 s after opening the link, and switch-app takes 10 s, so the turns use a bare launch
 - repeat:
     times: 6
     while:
       notVisible: "Accept"
     commands:
-      - runFlow:
-          file: ../subflows/switch-app.yaml
-          env:
-            APP_ID: io.twentysixty.mobileagent.dev
+      - launchApp:
+          appId: io.twentysixty.mobileagent.dev
+          stopApp: false
       - runFlow:
           file: ../subflows/wait.yaml
           env:
-            MS: 5000
-      - runFlow:
-          file: ../subflows/switch-app.yaml
-          env:
-            APP_ID: io.twentysixty.mobileagent.st
+            MS: 4000
+      - launchApp:
+          appId: io.twentysixty.mobileagent.st
+          stopApp: false
       - extendedWaitUntil:
           visible: "Accept"
-          timeout: 15000
+          timeout: 5000
           optional: true
 - assertVisible: "Accept"
 - takeScreenshot: x16-b-link
