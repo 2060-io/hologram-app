@@ -117,6 +117,10 @@ The `runScript` helpers:
   `done` and `declined` that the playground reports. The script fails at once on another final state,
   or at the timeout. It sets `output.playgroundState` to the last answer: `{state, done, declined, error}`
   for a credential, `{state, verified, claims}` for a proof.
+- `audio.js` (`APP_ID`, `STEP: arm` then `STEP: played`) asks `e2e/ci/adb-helper.mjs` whether the app
+  started an audio player since `arm`. The helper reads the player events of `dumpsys audio`, which stay
+  after a short sound has ended, and it waits up to 15 s for the start. X03 uses it because a tap can
+  last longer than the 3 s voice note. With Maestro alone, start the helper first.
 
 Maestro scripts have no timers, so `playground-state.js` waits inside one `runScript` and the flow
 needs no `repeat`:
