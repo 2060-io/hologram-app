@@ -84,7 +84,7 @@ The main decisions are:
 
 | Service | Where | Use in the tests |
 | --- | --- | --- |
-| **2060 demo chatbot** ([vs-agent/examples/chatbot](https://github.com/verana-labs/vs-agent/tree/main/examples/chatbot)) | Backend (`/health`, `/invitation`, `/qr`): `demo-chatbot-backend.demos.dev.hologram.zone`. Agent: `demo-chatbot.demos.dev.hologram.zone`. Network: Verana devnet. The image ships with each VS Agent release. We own it, and we can add features to it. | All message types that a service sends: text, menu, question, media, link, invitation, profile, credential offer, proof request, MRZ and eMRTD requests, calls. It answers fixed text (for example `/echo`). Parental control. Section 6.1 adds the features that the tests need. |
+| **2060 demo chatbot** ([vs-agent/examples/chatbot](https://github.com/verana-labs/vs-agent/tree/main/examples/chatbot)) | Backend (`/health`, `/invitation`, `/qr`): `demo-chatbot-backend.dev.2060.io`. Agent: `demo-chatbot.dev.2060.io`. Network: Verana devnet. The image ships with each VS Agent release. We own it, and we can add features to it. | All message types that a service sends: text, menu, question, media, link, invitation, profile, credential offer, proof request, MRZ and eMRTD requests, calls. It answers fixed text (for example `/echo`). Parental control. Section 6.1 adds the features that the tests need. |
 | **Verana playground "demo" cast** | `https://<id>.playground.testnet.verana.network` (testnet) | Trust matrix: issuer and verifier, each accredited, not accredited, and untrusted. Also a standalone untrusted service. `GET https://playground.testnet.verana.network/api/demo/<service>` returns an invitation link and an exchange ID with no browser. |
 
 Some facts make the external suite less stable:
@@ -240,15 +240,15 @@ GitHub runner
       runScript → playground state API → the service side agrees with the app (done / declined)
 ```
 
-`e2e/services.json` is a catalogue. Each entry gives these fields:
+`e2e/services.json` is the catalogue that the preflight checks. Each entry gives these fields:
 
-- the source of the invitation (the chatbot endpoint, or the playground API)
 - the network (`testnet` or `devnet`)
 - the expected service status
-- the expected issuer or verifier accreditation
 - the minimum age
+- the URLs of the DID document and of the health endpoint
 
-When a service changes, we edit the catalogue, not the flows.
+The flows hold the expected issuer or verifier accreditation, because each flow asserts it on the
+screen.
 
 ### 5.4 Changes to the app
 
