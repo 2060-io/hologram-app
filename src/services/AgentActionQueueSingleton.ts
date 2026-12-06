@@ -84,7 +84,9 @@ export class AgentActionQueueSingleton {
 
     queue.configure({
       concurrency: 1,
-      updateInterval: 200,
+      // The queue does not poll on a timer. It waits this time one time before each job, and it stops
+      // when no job is left. So a larger value does not save CPU, it only delays each message.
+      updateInterval: 10,
     })
     const runner = new AgentActionExecuter()
 

@@ -1,5 +1,14 @@
 import { AgentActionQueueSingleton } from '@src/services/AgentActionQueueSingleton'
-import React, { createContext, PropsWithChildren, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, {
+  createContext,
+  PropsWithChildren,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useLocalRealm } from '../providers/RealmProvider'
 import { useNetwork } from '../useNetwork'
 import { AgentActionOptions } from './actions/AgentAction'
@@ -61,5 +70,7 @@ export const AgentActionQueueProvider: React.FC<PropsWithChildren> = ({ children
     agentActionQueueSingleton.addJob(action, true)
   }, [])
 
-  return <AgentActionQueueContext value={{ addAgentActionToQueue }}>{children}</AgentActionQueueContext>
+  const value = useMemo(() => ({ addAgentActionToQueue }), [addAgentActionToQueue])
+
+  return <AgentActionQueueContext value={value}>{children}</AgentActionQueueContext>
 }

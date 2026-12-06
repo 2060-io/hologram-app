@@ -74,13 +74,20 @@ tags: [external, svc-chatbot]
 - extendedWaitUntil:
     visible: { id: "chat-voice-note-play" }
     timeout: 120000
-# The waveform animates during playback, so a default tap waits for the whole note before it returns
+# The tap can outlast the 3 s note, so the adb helper checks the playback instead of the Pause button
+- runScript:
+    file: ../scripts/audio.js
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      STEP: arm
 - tapOn:
     id: "chat-voice-note-play"
     waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: { id: "chat-voice-note-pause" }
-    timeout: 10000
+- runScript:
+    file: ../scripts/audio.js
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      STEP: played
 - takeScreenshot: x03-c-audio
 
 - runFlow:

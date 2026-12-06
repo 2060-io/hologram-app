@@ -17,7 +17,16 @@ import { checkIfDeleteFilesFromMedia } from '@src/pages/Chat/utils'
 import AgentSingleton from '@src/services/AgentSingleton'
 import { supportsMessageReceipts } from '@src/utils/connectionUtils'
 import { getLastEntryInChatThread, getMediaChatEntriesExcludingThread, queryOfTypeMedia } from '@src/utils/realmQueries'
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, {
+  createContext,
+  startTransition,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useAgentActionQueue } from './AgentActionQueueProvider'
 import { AgentActionType } from './actions/AgentAction'
 import { SendReceiptsParameters } from './actions/types'
@@ -52,7 +61,7 @@ interface ChatsState {
   threads: ChatThreadData[]
 }
 
-interface ChatsContextInterface extends ChatsState {
+interface ChatsActions {
   findOrCreateThread(options: CreateThreadOptions): ChatThreadData
   archiveThreads(chatThreadIds: string[]): void
   unarchiveThreads(chatThreadIds: string[]): void
@@ -63,12 +72,25 @@ interface ChatsContextInterface extends ChatsState {
   setActiveChatThreadId(id: string | undefined): void
 }
 
+interface ChatsContextInterface extends ChatsState, ChatsActions {}
+
 const ChatsContext = createContext<ChatsContextInterface | undefined>(undefined)
+const ChatsActionsContext = createContext<ChatsActions | undefined>(undefined)
 
 export const useChats = () => {
   const chatsContext = useContext(ChatsContext)
   if (!chatsContext) throw new Error('useChats must be used within a ChatsContextProvider')
   return chatsContext
+}
+
+/**
+ * The functions of `useChats`, without its state. The state changes on each change of a chat thread,
+ * which each message causes. A component that only calls the functions does not render on such a change.
+ */
+export const useChatsActions = () => {
+  const chatsActionsContext = useContext(ChatsActionsContext)
+  if (!chatsActionsContext) throw new Error('useChatsActions must be used within a ChatsContextProvider')
+  return chatsActionsContext
 }
 
 interface Props {
@@ -133,7 +155,9 @@ export const ChatsProvider: React.FC<Props> = ({ children }) => {
 
     const onChatThreadChange: Realm.CollectionChangeCallback<ChatThread> = (newChatThreads) => {
       const newThreads = getFilteredEntries(newChatThreads as Realm.Results<ChatThread>, archived)
-      setChatsState((prevState) => ({ ...prevState, threads: newThreads }))
+      // Each message changes its chat thread. The chat that is open shows the message from the chat entries,
+      // so the render of the thread list must not come before that render or before the work of the agent.
+      startTransition(() => setChatsState((prevState) => ({ ...prevState, threads: newThreads })))
     }
 
     chatThreads.addListener(onChatThreadChange)
@@ -277,21 +301,33 @@ export const ChatsProvider: React.FC<Props> = ({ children }) => {
     [realm]
   )
 
+  const actions = useMemo(
+    () => ({
+      setFilters,
+      setActiveChatThreadId,
+      findOrCreateThread,
+      archiveThreads,
+      unarchiveThreads,
+      markThreadAsRead,
+      deleteThread,
+      clearChat,
+    }),
+    [
+      setFilters,
+      setActiveChatThreadId,
+      findOrCreateThread,
+      archiveThreads,
+      unarchiveThreads,
+      markThreadAsRead,
+      deleteThread,
+      clearChat,
+    ]
+  )
+  const value = useMemo(() => ({ ...chatsState, ...actions }), [chatsState, actions])
+
   return (
-    <ChatsContext
-      value={{
-        ...chatsState,
-        setFilters,
-        setActiveChatThreadId,
-        findOrCreateThread,
-        archiveThreads,
-        unarchiveThreads,
-        markThreadAsRead,
-        deleteThread,
-        clearChat,
-      }}
-    >
-      {children}
-    </ChatsContext>
+    <ChatsActionsContext value={actions}>
+      <ChatsContext value={value}>{children}</ChatsContext>
+    </ChatsActionsContext>
   )
 }

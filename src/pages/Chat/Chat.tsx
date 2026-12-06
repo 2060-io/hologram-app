@@ -11,7 +11,7 @@ import {
   useActionMenu,
   useAgentActionQueue,
   useChat,
-  useChats,
+  useChatsActions,
   useConnectionById,
   useMobileAgent,
 } from '@src/hooks/agent'
@@ -120,11 +120,11 @@ const Chat = ({ chatEntries, chatThread, navigation, loadMoreMessages, redirectT
   } = useChat()
   const { deleteMessagesForMe, deleteMessagesForEveryone, onActionMenuSelection } = useChatActions()
   const { agent } = useMobileAgent()
-  const { markThreadAsRead, setActiveChatThreadId } = useChats()
+  const { markThreadAsRead, setActiveChatThreadId } = useChatsActions()
   const { addAgentActionToQueue } = useAgentActionQueue()
   const { menu } = useActionMenu({ connectionId: chatThreadData.connectionId })
   const using24HourFormat = uses24HourClock()
-  const [currentStickyDate, setCurrentStickyDate] = useState<Date>()
+  const [stickyDateLabel, setStickyDateLabel] = useState<string>()
   const [showAttachmentOptions, setShowAttachmentOptions] = useState(false)
   const [showStickyDate, setShowStickyDate] = useState(false)
   const [showContextualMenu, setShowContextualMenu] = useState(false)
@@ -313,7 +313,9 @@ const Chat = ({ chatEntries, chatThread, navigation, loadMoreMessages, redirectT
   const updateStickyDate = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     const lastVisibleItem = viewableItems.at(-1)
     if (lastVisibleItem && lastVisibleItem.item && lastVisibleItem.item.createdAt) {
-      setCurrentStickyDate(lastVisibleItem.item.createdAt as Date)
+      // The state is the text and not the date. Each new message changes the date of the last visible
+      // item, but the text changes only with the day, so the screen does not render again for each message.
+      setStickyDateLabel(getFormattedDateRange(lastVisibleItem.item.createdAt))
     }
   }, [])
 
@@ -381,7 +383,7 @@ const Chat = ({ chatEntries, chatThread, navigation, loadMoreMessages, redirectT
           {header}
           {showStickyDate && (
             <View style={{ ...styles.containerStickyDate, top: headerHeight }}>
-              <Text style={styles.stickyDateText}>{currentStickyDate && getFormattedDateRange(currentStickyDate)}</Text>
+              <Text style={styles.stickyDateText}>{stickyDateLabel}</Text>
             </View>
           )}
           <ChatMessageList

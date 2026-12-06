@@ -239,7 +239,11 @@ export const acceptInvitationAndWaitForRequest = async (
     merge(credentialOffer, proofRequest).pipe(first(), timeout(ATTACHED_REQUEST_TIMEOUT_MS))
   )
   eventPromise.catch(() => undefined)
-  const { connectionRecord } = await acceptInvitation(agent.context, { outOfBandId: outOfBandRecord.id, label })
+  const { connectionRecord } = await acceptInvitation(agent.context, {
+    outOfBandId: outOfBandRecord.id,
+    label,
+    timeoutMs: ATTACHED_REQUEST_TIMEOUT_MS,
+  })
   connectionId = connectionRecord?.id
   const isConnectionService = connectionRecord ? isService(connectionRecord) : false
   if (!isConnectionService && connectionRecord?.id) {
@@ -402,7 +406,7 @@ export const createOobInvitation = (connection: DidCommConnectionRecord, destina
 
 export async function acceptInvitation(
   agentContext: AgentContext,
-  options: { connectionId?: string; outOfBandId: string; label?: string }
+  options: { connectionId?: string; outOfBandId: string; label?: string; timeoutMs?: number }
 ) {
   const connectionsApi = agentContext.dependencyManager.resolve(DidCommConnectionsApi)
   const connection = options.connectionId ? await connectionsApi.findById(options.connectionId) : null
@@ -419,6 +423,7 @@ export async function acceptInvitation(
     label,
     routing,
     reuseConnection: true,
+    timeoutMs: options.timeoutMs,
   })
 
   // Credo confirms a v1 reuse itself, with handshake-reuse-accepted. A v2 reuse has no such message: the
