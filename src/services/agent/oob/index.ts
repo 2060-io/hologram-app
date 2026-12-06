@@ -437,6 +437,14 @@ export async function acceptInvitation(
       ? await confirmReuse(agentContext, outOfBandRecord, acceptedConnection, { label, routing })
       : acceptedConnection
 
+  // Credo fills theirLabel of a v2 connection with the invitation goal, so the label the invitation came with is lost
+  const { label: invitationLabel, imageUrl: invitationImageUrl } = outOfBandRecord.outOfBandInvitation
+  if (newConnection?.didcommVersion === 'v2' && newConnection.outOfBandId === outOfBandRecord.id && invitationLabel) {
+    newConnection.theirLabel = invitationLabel
+    newConnection.imageUrl = newConnection.imageUrl ?? invitationImageUrl
+    await agentContext.dependencyManager.resolve(DidCommConnectionService).update(agentContext, newConnection)
+  }
+
   // Associate any service info related to the new connection that we have may cached
   if (newConnection?.invitationDid && isService(newConnection)) {
     const serviceInfo = await getInCacheServiceInfo(newConnection?.invitationDid, agentContext)
