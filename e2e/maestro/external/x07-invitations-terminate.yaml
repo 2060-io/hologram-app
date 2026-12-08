@@ -88,6 +88,8 @@ tags: [external, svc-chatbot, svc-demo-issuer-accredited]
 - extendedWaitUntil:
     visible: { id: "composer-input" }
     timeout: 60000
+- assertVisible: { id: "chat-header-name" }
+- assertNotVisible: { id: "chat-header-name", text: "did:.*" }
 - takeScreenshot: x07-e-sub-connection
 
 - runFlow:

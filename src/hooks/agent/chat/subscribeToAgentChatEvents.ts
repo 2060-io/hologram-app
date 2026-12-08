@@ -437,6 +437,17 @@ export function subscribeToAgentChatEvents(
       })
     }
   }
+  // A thread keeps the name its connection had when it was created, which is the DID until a label arrives
+  const connectionUpdatedListener = (data: RecordUpdatedEvent<DidCommConnectionRecord>) => {
+    const connection = data.payload.record
+    if (connection?.type !== DidCommConnectionRecord.type) return
+    const thread = findChatThread(realm, connection)
+    if (!thread?.topic || !tryParseDid(thread.topic)) return
+    const topic = getConnectionDisplayName(connection)
+    if (topic === thread.topic) return
+    updateThread(realm, thread.id, { topic, picture: getConnectionDisplayPicture(connection) })
+  }
+
   const mediaSharingMetadataUpdateListener = async (data: RecordUpdatedEvent<DidCommMediaSharingRecord>) => {
     const record = data.payload.record
     if (record?.type !== DidCommMediaSharingRecord.type) return
@@ -475,6 +486,7 @@ export function subscribeToAgentChatEvents(
   }
 
   agent.events.on(RepositoryEventTypes.RecordUpdated, mediaSharingMetadataUpdateListener)
+  agent.events.on(RepositoryEventTypes.RecordUpdated, connectionUpdatedListener)
   agent.events.on(DidCommMediaSharingEventTypes.StateChanged, mediaSharingCreationEventListener)
   agent.events.on(DidCommEventTypes.DidCommMessageSent, agentMessageSentEventListener)
   agent.events.on(ReceiptsEventTypes.MessageReceiptsReceived, messageReceiptsReceivedListener)
@@ -487,6 +499,7 @@ export function subscribeToAgentChatEvents(
 
   return () => {
     agent.events.off(RepositoryEventTypes.RecordUpdated, mediaSharingMetadataUpdateListener)
+    agent.events.off(RepositoryEventTypes.RecordUpdated, connectionUpdatedListener)
     agent.events.off(DidCommMediaSharingEventTypes.StateChanged, mediaSharingCreationEventListener)
     agent.events.off(DidCommEventTypes.DidCommMessageSent, agentMessageSentEventListener)
     agent.events.off(ReceiptsEventTypes.MessageReceiptsReceived, messageReceiptsReceivedListener)
