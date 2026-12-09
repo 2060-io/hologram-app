@@ -1,11 +1,19 @@
 appId: ${APP_A}
-tags: [local, android-only]
+tags: [local]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
     env:
       APP_ID: ${APP_A}
       NAME: Alice
+# iOS hands didcomm:// to the last installed flavor, Staging
+- runFlow:
+    when:
+      platform: iOS
+    file: ../subflows/signup.yaml
+    env:
+      APP_ID: ${APP_B}
+      NAME: Bob
 
 - runFlow:
     file: ../subflows/open-link.yaml
@@ -23,10 +31,20 @@ tags: [local, android-only]
 
 # Debug signing fails App Links verification, so Android sends this link to the browser unless the app is named
 - runScript:
+    when:
+      platform: Android
     file: ../scripts/view.js
     env:
       APP_ID: ${APP_A}
       LINK: "https://hologram.zone?oob=eyJAdHlwZSI6Imh0dHBzOi8vZGlkY29tbS5vcmcvb3V0LW9mLWJhbmQvMS4xL2ludml0YXRpb24iLCJAaWQiOiJlMmUtbDEyLWh0dHBzIiwibGFiZWwiOiJEZWVwIExpbmsgSHR0cHMiLCJoYW5kc2hha2VfcHJvdG9jb2xzIjpbImh0dHBzOi8vZGlkY29tbS5vcmcvZGlkZXhjaGFuZ2UvMS4wIl0sInNlcnZpY2VzIjpbImRpZDp3ZWI6bWVkaWF0b3IuaG9sb2dyYW0udGVzdCJdfQ"
+# The iOS builds have no applinks entitlement, so hologram.zone opens Safari and each flavor gets its own scheme instead
+- runFlow:
+    when:
+      platform: iOS
+    file: ../subflows/open-link.yaml
+    env:
+      LINK: "hologram-zone-dev://?oob=eyJAdHlwZSI6Imh0dHBzOi8vZGlkY29tbS5vcmcvb3V0LW9mLWJhbmQvMS4xL2ludml0YXRpb24iLCJAaWQiOiJlMmUtbDEyLWh0dHBzIiwibGFiZWwiOiJEZWVwIExpbmsgSHR0cHMiLCJoYW5kc2hha2VfcHJvdG9jb2xzIjpbImh0dHBzOi8vZGlkY29tbS5vcmcvZGlkZXhjaGFuZ2UvMS4wIl0sInNlcnZpY2VzIjpbImRpZDp3ZWI6bWVkaWF0b3IuaG9sb2dyYW0udGVzdCJdfQ"
+      APP_LABEL: Hologram dev
 - extendedWaitUntil:
     visible: { id: "invitation-screen" }
     timeout: 60000
@@ -38,10 +56,19 @@ tags: [local, android-only]
 
 # The error toast lasts about 3 s, less than the app chooser takes, so the intent goes to the app directly
 - runScript:
+    when:
+      platform: Android
     file: ../scripts/view.js
     env:
       APP_ID: ${APP_A}
       LINK: "didcomm://?oob=bm90LWFuLWludml0YXRpb24"
+- runFlow:
+    when:
+      platform: iOS
+    file: ../subflows/open-link.yaml
+    env:
+      LINK: "hologram-zone-dev://?oob=bm90LWFuLWludml0YXRpb24"
+      APP_LABEL: Hologram dev
 - extendedWaitUntil:
     visible: { id: "toast-error" }
     timeout: 30000
