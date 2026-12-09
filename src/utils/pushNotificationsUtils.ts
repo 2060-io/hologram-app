@@ -12,6 +12,7 @@ import { IS_ANDROID, IS_IOS, isAndroid13OrHigher } from '@src/constants'
 import { getLocalizedPreview } from '@src/hooks/agent/chat/preview'
 import { ChatEntry } from '@src/model'
 import { t } from 'i18next'
+import { AppState } from 'react-native'
 import notifee, {
   AndroidBadgeIconType,
   AndroidColor,
@@ -92,6 +93,7 @@ export const arePushNotificationsAllowed = async () => {
 }
 
 export const displayNewChatMessageNotification = async (connection: DidCommConnectionRecord, chatEntry: ChatEntry) => {
+  if (AppState.currentState === 'active') return
   const data = {
     screen: 'Chat',
     params: { chatThreadId: chatEntry.chatThreadId, connectionId: connection.id },
@@ -129,6 +131,7 @@ export const displayNewChatMessageNotification = async (connection: DidCommConne
 }
 
 export const displayNewConnectionNotification = async (connection: DidCommConnectionRecord) => {
+  if (AppState.currentState === 'active') return
   const channelId = await createChannel()
   const newNotification = {
     id: `${LOCAL_NOTIFICATION_ID_PREFIX}-connection-${connection.id}`,
