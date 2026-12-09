@@ -56,6 +56,7 @@ export const FileUploadDownloadProvider: React.FC<Props> = ({ children }) => {
 
   // TODO: Make persistent using realm
   const uploadTasks = useRef<UploadTask[]>([])
+  const progressWrites = useRef(new Map<string, Promise<void>>())
   const { addAgentActionToQueue } = useAgentActionQueue()
 
   useEffect(() => {
@@ -385,13 +386,21 @@ export const FileUploadDownloadProvider: React.FC<Props> = ({ children }) => {
   )
 
   const onUploadProgress = useCallback(
-    async (task: UploadTask, progress: number) => {
+    (task: UploadTask, progress: number) => {
       if (!agent) return
-      for (const taskMediaRecordId of task.mediaRecordIds) {
-        const relatedRecord = await agent.modules.media.findById(taskMediaRecordId)
-        if (!relatedRecord) continue
-        await agent.modules.media.setMetadata(taskMediaRecordId, 'mediaUploadProgress', progress)
+      const { fileId, mediaRecordIds } = task
+      const writeProgress = async () => {
+        for (const taskMediaRecordId of mediaRecordIds) {
+          const relatedRecord = await agent.modules.media.findById(taskMediaRecordId)
+          if (!relatedRecord) continue
+          await agent.modules.media.setMetadata(taskMediaRecordId, 'mediaUploadProgress', progress)
+        }
       }
+      const previous = progressWrites.current.get(fileId) ?? Promise.resolve()
+      progressWrites.current.set(
+        fileId,
+        previous.then(writeProgress).catch((error) => logError(`Error saving the upload progress of ${fileId}`, error))
+      )
     },
     [agent]
   )
@@ -399,6 +408,9 @@ export const FileUploadDownloadProvider: React.FC<Props> = ({ children }) => {
   const onUploadComplete = useCallback(
     async (task: UploadTask) => {
       if (!agent) return
+      // setMetadata rewrites the whole record, so a late progress write would undo the share and its state
+      await progressWrites.current.get(task.fileId)
+      progressWrites.current.delete(task.fileId)
       task.chunks.forEach((chunk) => deleteFile(chunk))
       for (const mediaRecordId of task.mediaRecordIds) {
         const relatedRecord = await agent.modules.media.findById(mediaRecordId)
