@@ -18,6 +18,11 @@ appId: ${APP_A}
           file: switch-app.yaml
           env:
             APP_ID: ${APP_ID}
+      - runFlow:
+          when:
+            notVisible: { id: "composer-input" }
+          commands:
+            - tapOn: { id: "chat-row-.*" }
       - extendedWaitUntil:
           visible: { id: "composer-attach" }
           timeout: 15000
