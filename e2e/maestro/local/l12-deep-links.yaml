@@ -1,12 +1,7 @@
 appId: ${APP_A}
 tags: [local]
 ---
-- runFlow:
-    file: ../subflows/signup.yaml
-    env:
-      APP_ID: ${APP_A}
-      NAME: Alice
-# iOS hands didcomm:// to the last installed flavor, Staging
+# iOS hands didcomm:// to the last installed flavor, Staging, which drops links during its sign-up
 - runFlow:
     when:
       platform: iOS
@@ -14,6 +9,11 @@ tags: [local]
     env:
       APP_ID: ${APP_B}
       NAME: Bob
+- runFlow:
+    file: ../subflows/signup.yaml
+    env:
+      APP_ID: ${APP_A}
+      NAME: Alice
 
 - runFlow:
     file: ../subflows/open-link.yaml
