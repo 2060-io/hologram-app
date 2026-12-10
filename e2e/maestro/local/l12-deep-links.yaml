@@ -62,13 +62,12 @@ tags: [local]
     env:
       APP_ID: ${APP_A}
       LINK: "didcomm://?oob=bm90LWFuLWludml0YXRpb24"
+# Dev is in front, so iOS opens its own scheme without a prompt that would outlast the toast
 - runFlow:
     when:
       platform: iOS
-    file: ../subflows/open-link.yaml
-    env:
-      LINK: "hologram-zone-dev://?oob=bm90LWFuLWludml0YXRpb24"
-      APP_LABEL: Hologram dev
+    commands:
+      - openLink: "hologram-zone-dev://?oob=bm90LWFuLWludml0YXRpb24"
 - extendedWaitUntil:
     visible: { id: "toast-error" }
     timeout: 30000
