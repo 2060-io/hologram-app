@@ -12,7 +12,7 @@ tags: [local]
       APP_ID: ${APP_A}
       PEER_APP_ID: ${APP_B}
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - runFlow:
@@ -29,7 +29,7 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
 - extendedWaitUntil:
@@ -43,7 +43,7 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - extendedWaitUntil:
@@ -55,7 +55,7 @@ tags: [local]
 - takeScreenshot: l05-b-chat
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
 # B sends its receipt from a queue, so it can still be unsent when B goes to the background
@@ -73,7 +73,7 @@ tags: [local]
             notVisible: { id: "message-state-viewed" }
           commands:
             - runFlow:
-                file: ../subflows/switch-app.yaml
+                file: ../subflows/switch-to-chat.yaml
                 env:
                   APP_ID: ${APP_B}
             - runFlow:
@@ -81,7 +81,7 @@ tags: [local]
                 env:
                   MS: 8000
             - runFlow:
-                file: ../subflows/switch-app.yaml
+                file: ../subflows/switch-to-chat.yaml
                 env:
                   APP_ID: ${APP_A}
 - assertVisible: { id: "message-state-viewed" }

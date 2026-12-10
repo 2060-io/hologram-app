@@ -15,14 +15,9 @@ appId: ${APP_A}
           timeout: 8000
           optional: true
       - runFlow:
-          file: switch-app.yaml
+          file: switch-to-chat.yaml
           env:
             APP_ID: ${APP_ID}
-      - runFlow:
-          when:
-            notVisible: { id: "composer-input" }
-          commands:
-            - tapOn: { id: "chat-row-.*" }
       - extendedWaitUntil:
           visible: { id: "composer-attach" }
           timeout: 15000

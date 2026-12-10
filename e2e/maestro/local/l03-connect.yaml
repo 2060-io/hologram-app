@@ -12,7 +12,7 @@ tags: [local]
 - takeScreenshot: l03-a-chat
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - assertVisible: { id: "composer-input" }
