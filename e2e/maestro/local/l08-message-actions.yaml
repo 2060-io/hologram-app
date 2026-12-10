@@ -11,7 +11,7 @@ tags: [local]
       APP_ID: ${APP_A}
       PEER_APP_ID: ${APP_B}
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - runFlow:
@@ -28,7 +28,7 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
 - extendedWaitUntil:
@@ -79,7 +79,7 @@ tags: [local]
 - takeScreenshot: l08-a-reply
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - extendedWaitUntil:
@@ -95,7 +95,7 @@ tags: [local]
 - takeScreenshot: l08-b-reaction-and-reply
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
 - longPressOn: "reply from Alice"
@@ -140,7 +140,7 @@ tags: [local]
 - takeScreenshot: l08-a-reported
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - extendedWaitUntil:

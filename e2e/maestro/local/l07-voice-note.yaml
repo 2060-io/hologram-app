@@ -65,7 +65,7 @@ tags: [local]
 - takeScreenshot: l07-a-sent
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 - extendedWaitUntil:

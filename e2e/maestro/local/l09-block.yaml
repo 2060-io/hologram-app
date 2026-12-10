@@ -44,7 +44,7 @@ tags: [local]
     timeout: 60000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
 - extendedWaitUntil:
@@ -85,7 +85,7 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
 - extendedWaitUntil:

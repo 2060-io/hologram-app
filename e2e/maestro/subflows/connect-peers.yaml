@@ -46,7 +46,7 @@ appId: ${APP_A}
           timeout: 8000
           optional: true
       - runFlow:
-          file: switch-app.yaml
+          file: switch-to-chat.yaml
           env:
             APP_ID: ${APP_B}
       - extendedWaitUntil:

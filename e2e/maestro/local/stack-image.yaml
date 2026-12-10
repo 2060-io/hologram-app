@@ -31,7 +31,7 @@ tags: [local]
 - takeScreenshot: a-sent-image
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
 # chat-image-open only renders once B has downloaded and decrypted the file

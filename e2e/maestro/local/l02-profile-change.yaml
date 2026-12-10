@@ -46,7 +46,7 @@ tags: [local]
           timeout: 10000
           optional: true
       - runFlow:
-          file: ../subflows/switch-app.yaml
+          file: ../subflows/switch-to-chat.yaml
           env:
             APP_ID: ${APP_B}
       - extendedWaitUntil:
@@ -58,7 +58,7 @@ tags: [local]
             notVisible: "Alicia"
           commands:
             - runFlow:
-                file: ../subflows/switch-app.yaml
+                file: ../subflows/switch-to-chat.yaml
                 env:
                   APP_ID: ${APP_A}
 - assertVisible: { id: "chat-header-name", text: "Alicia" }
