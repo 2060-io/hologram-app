@@ -16,6 +16,7 @@ const OptionsList = ({ options }: Props) => {
         return (
           <TouchableOpacity
             testID={option.testID}
+            accessible={Boolean(option.onPress)}
             key={option.text}
             style={[styles.optionContainer, isNotLast && styles.itemSeparator]}
             onPress={option?.onPress}
