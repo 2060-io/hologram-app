@@ -81,7 +81,7 @@ done
 # MinIO gives the auth plugin 5 s, and the first App Check verification on a loaded runner exceeds it while it fetches the public keys
 WARMUP_TOKEN=$(node -p 'const b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url")
   ;[b({ alg: "RS256", kid: "warmup" }), b({ iss: "https://firebaseappcheck.googleapis.com/0", aud: ["projects/hologram-51078"], sub: "warmup", exp: 4102444800 }), "x"].join(".")')
-curl -sS --max-time 60 -o /dev/null -w 'first App Check verification: %{time_total} s, HTTP %{http_code}\n' \
+curl -sS --retry 30 --retry-connrefused --retry-delay 2 --max-time 60 -o /dev/null -w 'first App Check verification: %{time_total} s, HTTP %{http_code}\n' \
   -X POST "http://127.0.0.1:3000/auth?token=$WARMUP_TOKEN"
 
 mc mb --ignore-existing e2e/hologram-media-sharing >/dev/null
