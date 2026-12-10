@@ -9,7 +9,7 @@ const APP_IDS = new Set(['io.2060.mobileagent.dev', 'io.2060.mobileagent.st'])
 
 if (!UDID) throw new Error('UDID is required')
 
-const simctl = (args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', timeout: 30000 })
+const simctl = (args, timeout = 30000) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', timeout })
 
 const view = ({ appId, link }) => {
   if (!APP_IDS.has(appId)) throw new Error(`unknown app ${appId}`)
@@ -17,7 +17,15 @@ const view = ({ appId, link }) => {
   return simctl(['openurl', UDID, link])
 }
 
-const faceId = () => simctl(['spawn', UDID, 'notifyutil', '-p', 'com.apple.BiometricKit_Sim.pearl.match'])
+const faceId = () => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return simctl(['spawn', UDID, 'notifyutil', '-p', 'com.apple.BiometricKit_Sim.pearl.match'], 15000)
+    } catch (error) {
+      if (attempt === 2) throw error
+    }
+  }
+}
 
 const qrToPasteboard = () => {
   const screenshot = join(tmpdir(), 'invitation-qr.png')
