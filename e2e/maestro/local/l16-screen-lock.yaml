@@ -14,7 +14,7 @@ tags: [local]
 - tapOn: { id: "privacy-screen-lock-timeout" }
 - tapOn: { id: "privacy-timeout-0" }
 - extendedWaitUntil:
-    visible: "Inst"
+    visible: ".*Inst"
     timeout: 10000
 
 - pressKey: Home
