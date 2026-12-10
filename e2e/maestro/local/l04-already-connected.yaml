@@ -92,7 +92,16 @@ tags: [local]
       visible: { id: "scan-link-input" }
     commands:
       - tapOn: { id: "scan-camera-tab" }
-- tapOn: { id: "chats-tab" }
+- repeat:
+    times: 3
+    while:
+      notVisible: { id: "chats-list" }
+    commands:
+      - tapOn: { id: "chats-tab" }
+      - extendedWaitUntil:
+          visible: { id: "chats-list" }
+          timeout: 10000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-row-.*", index: 1 }
     timeout: 20000
