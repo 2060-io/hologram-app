@@ -15,8 +15,17 @@ appId: ${APP_A}
       platform: iOS
     commands:
       - extendedWaitUntil:
-          visible: ${ALBUM}
+          visible: "${ALBUM}|Allow Full Access"
           timeout: 30000
+      # The photos grant from simctl privacy does not always survive the reinstall of clearState
+      - runFlow:
+          when:
+            visible: "Allow Full Access"
+          commands:
+            - tapOn: "Allow Full Access"
+            - extendedWaitUntil:
+                visible: ${ALBUM}
+                timeout: 30000
       - tapOn: ${ALBUM}
       - waitForAnimationToEnd
       # The picker grid cells carry no accessibility label, so this taps the first cell
