@@ -37,7 +37,8 @@ const qrToPasteboard = () => {
       execFileSync('xcrun', ['simctl', 'pbcopy', UDID], { input: link, timeout: 30000 })
       break
     } catch (error) {
-      if (attempt === 3) throw error
+      if (attempt === 5) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, attempt * 3000)
     }
   }
   return link
