@@ -55,11 +55,31 @@ appId: ${APP_A}
           optional: true
 - assertVisible: { id: "composer-input" }
 
-- runFlow:
-    file: switch-app.yaml
-    env:
-      APP_ID: ${APP_A}
-# iOS exposes a chat row as one element labelled "B, Bob, 1:10 PM"
-- extendedWaitUntil:
-    visible: ".*Bob.*"
-    timeout: 60000
+# B can lose the complete when its socket resets, and only another foreground turn of B resends it
+- repeat:
+    times: 4
+    while:
+      notVisible: ".*Bob.*"
+    commands:
+      - runFlow:
+          file: switch-app.yaml
+          env:
+            APP_ID: ${APP_A}
+      # iOS exposes a chat row as one element labelled "B, Bob, 1:10 PM"
+      - extendedWaitUntil:
+          visible: ".*Bob.*"
+          timeout: 20000
+          optional: true
+      - runFlow:
+          when:
+            notVisible: ".*Bob.*"
+          commands:
+            - runFlow:
+                file: switch-to-chat.yaml
+                env:
+                  APP_ID: ${APP_B}
+            - runFlow:
+                file: wait.yaml
+                env:
+                  MS: 5000
+- assertVisible: ".*Bob.*"
