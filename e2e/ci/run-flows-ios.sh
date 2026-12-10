@@ -36,7 +36,7 @@ UDID=$UDID node e2e/ci/sim-helper.mjs >"$OUT/sim-helper.log" 2>&1 &
 HELPER=$!
 
 xcrun simctl spawn "$UDID" log stream --style compact \
-  --predicate 'process == "Dev" OR process == "Staging"' >"$OUT/simulator.log" 2>&1 &
+  --predicate 'process == "Dev" OR process == "Staging" OR ((process == "runningboardd" OR process == "SpringBoard") AND eventMessage CONTAINS "mobileagent")' >"$OUT/simulator.log" 2>&1 &
 LOGS=$!
 
 CODE=0

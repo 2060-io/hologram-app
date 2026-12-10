@@ -198,6 +198,9 @@ jobs:
           done
           mkdir -p "$E2E_OUT"
           cp -R ~/Library/Logs/DiagnosticReports "$E2E_OUT/crash-reports" 2>/dev/null || true
+          mkdir -p "$E2E_OUT/crash-reports"
+          sudo cp -R /Library/Logs/DiagnosticReports "$E2E_OUT/crash-reports/system" 2>/dev/null || true
+          sudo chown -R "$(id -u)" "$E2E_OUT/crash-reports" 2>/dev/null || true
       - name: Summary
         if: always()
         env:
