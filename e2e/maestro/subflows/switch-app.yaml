@@ -4,6 +4,15 @@ appId: ${APP_A}
     appId: ${APP_ID}
     stopApp: false
 - waitForAnimationToEnd
+# The simulator sometimes kills the app right after it comes to the front, leaving the home screen
+- runFlow:
+    when:
+      visible: { id: "spotlight-pill" }
+    commands:
+      - launchApp:
+          appId: ${APP_ID}
+          stopApp: false
+      - waitForAnimationToEnd
 - runFlow:
     file: unlock.yaml
     when:
