@@ -1,6 +1,15 @@
 appId: ${APP_A}
 ---
 - openLink: ${LINK}
+# iOS can take over 10 s to show its open prompt
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Open in .*\\?"
+          timeout: 20000
+          optional: true
 - runFlow:
     when:
       visible: "Open in .*\\?"
