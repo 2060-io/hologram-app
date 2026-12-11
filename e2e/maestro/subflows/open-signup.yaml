@@ -3,6 +3,12 @@ appId: ${APP_A}
 - launchApp:
     appId: ${APP_ID}
     clearState: true
+# An open prompt that an earlier flow left behind stays over every app
+- runFlow:
+    when:
+      visible: "Open in .*\\?"
+    commands:
+      - tapOn: "Cancel"
 - extendedWaitUntil:
     visible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 60000
