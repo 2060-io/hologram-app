@@ -21,34 +21,42 @@ appId: ${APP_A}
     when:
       platform: iOS
     commands:
+      # The simulator snapshot can miss the lock screen for a moment, so look twice
       - repeat:
-          times: 4
-          while:
-            visible: "Hologram Locked|Authenticate to open .*|Face ID"
+          times: 2
           commands:
-            - runFlow:
-                when:
-                  visible: "Do you want to allow .* to use Face ID\\?"
+            - extendedWaitUntil:
+                visible: "Hologram Locked|Authenticate to open .*|Face ID"
+                timeout: 3000
+                optional: true
+            - repeat:
+                times: 4
+                while:
+                  visible: "Hologram Locked|Authenticate to open .*|Face ID"
                 commands:
-                  - tapOn: "OK"
-            - runFlow:
-                when:
-                  visible: "Face ID"
-                commands:
-                  - runScript: ../scripts/face-id.js
-                  - extendedWaitUntil:
-                      notVisible: "Face ID"
-                      timeout: 5000
-                      optional: true
-            - runFlow:
-                when:
-                  visible: { id: "auth-unlock" }
-                commands:
-                  - tapOn: { id: "auth-unlock" }
-                  - extendedWaitUntil:
-                      visible: "Face ID"
-                      timeout: 5000
-                      optional: true
+                  - runFlow:
+                      when:
+                        visible: "Do you want to allow .* to use Face ID\\?"
+                      commands:
+                        - tapOn: "OK"
+                  - runFlow:
+                      when:
+                        visible: "Face ID"
+                      commands:
+                        - runScript: ../scripts/face-id.js
+                        - extendedWaitUntil:
+                            notVisible: "Face ID"
+                            timeout: 5000
+                            optional: true
+                  - runFlow:
+                      when:
+                        visible: { id: "auth-unlock" }
+                      commands:
+                        - tapOn: { id: "auth-unlock" }
+                        - extendedWaitUntil:
+                            visible: "Face ID"
+                            timeout: 5000
+                            optional: true
 - extendedWaitUntil:
     notVisible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 20000
