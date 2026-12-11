@@ -6,4 +6,12 @@ appId: ${APP_A}
       APP_ID: ${APP_ID}
 - tapOn: { id: "profile-name-input" }
 - inputText: ${NAME}
+# The iOS simulator can drop keystrokes, which saves a truncated name
+- repeat:
+    times: 3
+    while:
+      notVisible: { id: "profile-name-input", text: "${NAME}" }
+    commands:
+      - eraseText: 20
+      - inputText: ${NAME}
 - runFlow: finish-signup.yaml
