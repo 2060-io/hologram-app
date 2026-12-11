@@ -7,7 +7,7 @@ tags: [local]
       APP_ID: ${APP_A}
       NAME: Alice
 
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - scrollUntilVisible:
     element: { id: "settings-privacy" }
 - assertNotVisible: { id: "settings-developer" }
@@ -28,6 +28,13 @@ tags: [local]
 - tapOn: { id: "settings-developer" }
 - scrollUntilVisible:
     element: { id: "developer-env-webrtc-server-base-url" }
+    speed: 10
+    optional: true
+# A slow simulator can scroll past the row, so come back up to it
+- scrollUntilVisible:
+    element: { id: "developer-env-webrtc-server-base-url" }
+    direction: UP
+    speed: 10
 - assertVisible: '(?s).*webrtc\.dev\.2060\.io.*'
 - tapOn: { id: "developer-env-webrtc-server-base-url" }
 - extendedWaitUntil:
@@ -51,12 +58,19 @@ tags: [local]
 - extendedWaitUntil:
     visible: "Add a connection to start chatting"
     timeout: 60000
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - scrollUntilVisible:
     element: { id: "settings-developer" }
 - tapOn: { id: "settings-developer" }
 - scrollUntilVisible:
     element: { id: "developer-env-webrtc-server-base-url" }
+    speed: 10
+    optional: true
+# A slow simulator can scroll past the row, so come back up to it
+- scrollUntilVisible:
+    element: { id: "developer-env-webrtc-server-base-url" }
+    direction: UP
+    speed: 10
 - assertVisible: '(?s).*webrtc\.2060\.io.*'
 - assertNotVisible: '(?s).*webrtc\.dev\.2060\.io.*'
 - takeScreenshot: l13-final
