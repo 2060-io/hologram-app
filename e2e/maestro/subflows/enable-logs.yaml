@@ -1,0 +1,35 @@
+appId: ${APP_A}
+---
+- runFlow:
+    file: switch-app.yaml
+    env:
+      APP_ID: ${APP_A}
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
+- tapOn:
+    id: "settings-display-name"
+    repeat: 7
+    delay: 200
+- extendedWaitUntil:
+    visible: "Developer mode enabled"
+    timeout: 10000
+- tapOn: "OK"
+- scrollUntilVisible:
+    element: { id: "settings-developer" }
+- tapOn: { id: "settings-developer" }
+- scrollUntilVisible:
+    element: { id: "developer-logs-switch" }
+- tapOn: { id: "developer-logs-switch" }
+- extendedWaitUntil:
+    visible: "To see your changes reflected.*"
+    timeout: 10000
+- tapOn: "OK"
+- stopApp
+- launchApp:
+    appId: ${APP_A}
+- extendedWaitUntil:
+    visible: "Hologram Locked|Authenticate to open .*|Face ID"
+    timeout: 60000
+- runFlow: unlock.yaml
+- extendedWaitUntil:
+    visible: { id: "chats-tab" }
+    timeout: 60000

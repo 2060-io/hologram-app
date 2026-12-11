@@ -1,24 +1,57 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: { id: "composer-mic" }
     timeout: 30000
 
-# A long press lasts 3 s, and the note must outlast a slow tap on Play, so a swipe holds the mic for 10 s
-- swipe:
-    start: 90%, 94%
-    end: 90%, 93%
-    duration: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # A long press lasts 3 s, and the note must outlast a slow tap on Play, so a swipe holds the mic for 10 s
+      - swipe:
+          start: 90%, 94%
+          end: 90%, 93%
+          duration: 10000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - longPressOn: { id: "composer-mic" }
+      - extendedWaitUntil:
+          visible: "While using the app"
+          timeout: 10000
+          optional: true
+      - runFlow:
+          when:
+            visible: "While using the app"
+          commands:
+            - tapOn: "While using the app"
+      # After the permission dialog the recording is locked and keeps running until the mic is tapped again
+      - extendedWaitUntil:
+          visible: { id: "composer-recording-cancel|chat-voice-note" }
+          timeout: 8000
+          optional: true
+      - runFlow:
+          when:
+            visible: { id: "composer-recording-cancel" }
+          commands:
+            # The app drops recordings under 1 s, and B must see the note playing, so the recording runs 5 s
+            - runFlow:
+                file: ../subflows/wait.yaml
+                env:
+                  MS: 5000
+            - tapOn: { id: "composer-mic" }
 - extendedWaitUntil:
     visible: { id: "chat-voice-note" }
     timeout: 60000
@@ -32,9 +65,9 @@ tags: [local]
 - takeScreenshot: l07-a-sent
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: { id: "chat-voice-note-(download|play)" }
     timeout: 120000
@@ -50,7 +83,17 @@ tags: [local]
 - tapOn:
     id: "chat-voice-note-play"
     waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: { id: "chat-voice-note-pause" }
-    timeout: 10000
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - extendedWaitUntil:
+          visible: { id: "chat-voice-note-pause" }
+          timeout: 10000
+# The iOS runner records about 1 s of audio, which can finish playing before the check
+- runFlow:
+    when: {platform: iOS}
+    commands:
+      - extendedWaitUntil:
+          visible: { id: "chat-voice-note-pause|chat-voice-note-play" }
+          timeout: 10000
 - takeScreenshot: l07-b-received

@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
@@ -7,13 +7,16 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
-- tapOn: { id: "chat-back" }
-- tapOn: { id: "scan-tab" }
+      APP_ID: ${APP_B}
+# iOS can kill a backgrounded app, and the relaunch opens on the chat list
+- runFlow:
+    when:
+      visible: { id: "chat-back" }
+    commands:
+      - tapOn: { id: "chat-back" }
+- tapOn: { id: "scan-tab", retryTapIfNoChange: true }
 - tapOn: { id: "scan-link-tab" }
-- longPressOn: { id: "scan-link-input" }
-- tapOn: "Paste"
-- tapOn: { id: "scan-link-open" }
+- runFlow: ../subflows/open-pasted-link.yaml
 - extendedWaitUntil:
     visible: { id: "invitation-already-connected" }
     timeout: 30000
@@ -27,9 +30,9 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-- tapOn: { id: "settings-tab" }
-- tapOn: { id: "settings-my-invitation" }
+      APP_ID: ${APP_A}
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
+- runFlow: ../subflows/open-my-invitation.yaml
 - extendedWaitUntil:
     visible: { id: "my-invitation-refresh" }
     timeout: 20000
@@ -42,26 +45,36 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "my-invitation-share" }
     timeout: 30000
-- tapOn: { id: "my-invitation-share" }
-- waitForAnimationToEnd
-- tapOn: "Copy"
-- waitForAnimationToEnd
+- runFlow: ../subflows/copy-invitation.yaml
 - tapOn: { id: "my-invitation-close" }
-- tapOn: { id: "chats-tab" }
+- tapOn: { id: "chats-tab", retryTapIfNoChange: true }
 
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "scan-link-tab" }
+    commands:
+      - tapOn: { id: "scan-tab", retryTapIfNoChange: true }
 - tapOn: { id: "scan-link-tab" }
-- longPressOn: { id: "scan-link-input" }
-- tapOn: "Paste"
-- tapOn: { id: "scan-link-open" }
+- runFlow: ../subflows/open-pasted-link.yaml
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }
     timeout: 30000
 - assertNotVisible: { id: "invitation-already-connected" }
-- tapOn: { id: "invitation-accept" }
+# A tap on the iOS simulator is sometimes lost
+- repeat:
+    times: 3
+    while:
+      visible: { id: "invitation-accept" }
+    commands:
+      - tapOn: { id: "invitation-accept" }
+      - extendedWaitUntil:
+          notVisible: { id: "invitation-accept" }
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-screen" }
     timeout: 30000
@@ -74,22 +87,37 @@ tags: [local]
       - runFlow:
           file: ../subflows/switch-app.yaml
           env:
-            APP_ID: io.twentysixty.mobileagent.dev
+            APP_ID: ${APP_A}
       - extendedWaitUntil:
           visible: { id: "chat-row-.*", index: 1 }
           timeout: 8000
           optional: true
       - runFlow:
-          file: ../subflows/switch-app.yaml
+          file: ../subflows/switch-to-chat.yaml
           env:
-            APP_ID: io.twentysixty.mobileagent.st
+            APP_ID: ${APP_B}
       - extendedWaitUntil:
           visible: { id: "composer-input" }
           timeout: 15000
           optional: true
 - assertVisible: { id: "composer-input" }
 - tapOn: { id: "chat-back" }
-- tapOn: { id: "chats-tab" }
+# iOS returns to the Scanner link tab, whose keyboard covers the tab bar and ignores hideKeyboard
+- runFlow:
+    when:
+      visible: { id: "scan-link-input" }
+    commands:
+      - tapOn: { id: "scan-camera-tab" }
+- repeat:
+    times: 3
+    while:
+      notVisible: { id: "chats-list" }
+    commands:
+      - tapOn: { id: "chats-tab", retryTapIfNoChange: true }
+      - extendedWaitUntil:
+          visible: { id: "chats-list" }
+          timeout: 10000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-row-.*", index: 1 }
     timeout: 20000
@@ -98,7 +126,7 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - extendedWaitUntil:
     visible: { id: "chat-row-.*", index: 1 }
     timeout: 60000

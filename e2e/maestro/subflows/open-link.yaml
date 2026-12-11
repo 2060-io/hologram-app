@@ -1,6 +1,20 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - openLink: ${LINK}
+# iOS can take over 10 s to show its open prompt
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Open in .*\\?"
+          timeout: 20000
+          optional: true
+- runFlow:
+    when:
+      visible: "Open in .*\\?"
+    commands:
+      - tapOn: "Open"
 # Both flavors handle didcomm://, so Android asks for an app, as a list or, after a first choice, as "Open with <last app>"
 - runFlow:
     when:
@@ -35,3 +49,7 @@ appId: io.twentysixty.mobileagent.dev
                 commands:
                   - tapOn: ${APP_LABEL}
             - waitForAnimationToEnd
+- runFlow:
+    file: unlock.yaml
+    when:
+      visible: "Hologram Locked|Authenticate to open .*|Face ID"

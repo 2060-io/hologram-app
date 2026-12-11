@@ -1,38 +1,43 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 # Added first: the media picker lists a new file only once the media scanner has indexed it
-- addMedia:
-    - ../fixtures/image.jpg
-    - ../fixtures/video.mp4
+# simctl addmedia hangs after the first call, so the iOS workflow loads the fixtures at boot
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - addMedia:
+          - ../fixtures/image.jpg
+          - ../fixtures/video.mp4
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
-      PEER_APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_B}
+      PEER_APP_ID: ${APP_A}
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 
 # A sent entry shows message-state-created until the upload is done and the message is submitted
 - runFlow:
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible: { id: "chat-image" }
     timeout: 60000
@@ -43,6 +48,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Video.* on .*"
+      ALBUM: Videos
 - extendedWaitUntil:
     visible: { id: "chat-video" }
     timeout: 120000
@@ -57,7 +63,12 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 # chat-image-open only renders once B has downloaded and decrypted the file
 - extendedWaitUntil:
     visible: { id: "chat-image-(open|download)" }
@@ -75,7 +86,7 @@ tags: [local]
     visible: { id: "chat-image-lightbox" }
     timeout: 15000
 - takeScreenshot: l06-b-image-lightbox
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-image-lightbox" }
     timeout: 15000
@@ -96,7 +107,7 @@ tags: [local]
     timeout: 30000
 - assertNotVisible: "There was a problem loading the video."
 - takeScreenshot: l06-b-video-player
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-video-player" }
     timeout: 15000
@@ -112,6 +123,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible:
       id: "chat-image"
@@ -127,7 +139,12 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 - extendedWaitUntil:
     visible:
       id: "chat-image-(open|download)"
@@ -154,7 +171,7 @@ tags: [local]
     visible: { id: "chat-image-lightbox" }
     timeout: 15000
 - takeScreenshot: l06-a-image-lightbox
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-image-lightbox" }
     timeout: 15000
@@ -162,7 +179,12 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 - tapOn: { id: "composer-input" }
 - inputText: "marker two from Bob"
 - tapOn: { id: "composer-send" }
@@ -173,6 +195,7 @@ tags: [local]
     file: ../subflows/send-gallery-media.yaml
     env:
       LABEL: "Video.* on .*"
+      ALBUM: Videos
 - extendedWaitUntil:
     visible:
       id: "chat-video"
@@ -188,7 +211,12 @@ tags: [local]
 - runFlow:
     file: ../subflows/switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
+- runFlow:
+    when:
+      notVisible: { id: "composer-input" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
 - extendedWaitUntil:
     visible:
       id: "chat-video-(download|play)"
@@ -216,7 +244,7 @@ tags: [local]
     timeout: 30000
 - assertNotVisible: "There was a problem loading the video."
 - takeScreenshot: l06-a-video-player
-- back
+- tapOn: { id: "chat-image-lightbox-back" }
 - extendedWaitUntil:
     notVisible: { id: "chat-video-player" }
     timeout: 15000

@@ -3,6 +3,13 @@ const { getDefaultConfig } = require('expo/metro-config')
 const path = require('path')
 
 const emptyShim = path.resolve(__dirname, 'shims', 'empty.js')
+const e2eStubs =
+  process.env.HOLOGRAM_E2E === '1'
+    ? {
+        'react-native-vision-camera-barcode-scanner': path.resolve(__dirname, 'shims', 'e2e', 'barcode-scanner.js'),
+        'react-native-vision-camera-ocr-plus': path.resolve(__dirname, 'shims', 'e2e', 'ocr-plus.js'),
+      }
+    : {}
 /**
  * Metro configuration
  * https://reactnative.dev/docs/metro
@@ -49,6 +56,9 @@ merged.resolver.resolveRequest = (context, moduleName, platform) => {
   // lru-cache loads, and every Credo cache operation fails.
   if (moduleName === 'node:diagnostics_channel' || moduleName === 'diagnostics_channel') {
     return { type: 'empty' }
+  }
+  if (e2eStubs[moduleName]) {
+    return { type: 'sourceFile', filePath: e2eStubs[moduleName] }
   }
   const match = /^react-native-vector-icons(?:\/(.+))?$/.exec(moduleName)
   if (match) {

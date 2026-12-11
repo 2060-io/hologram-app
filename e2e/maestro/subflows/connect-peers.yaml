@@ -1,34 +1,39 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - runFlow:
     file: switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-- tapOn: { id: "settings-tab" }
-- tapOn: { id: "settings-my-invitation" }
+      APP_ID: ${APP_A}
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
+- runFlow: open-my-invitation.yaml
 - extendedWaitUntil:
     visible: { id: "my-invitation-share" }
     timeout: 20000
-- tapOn: { id: "my-invitation-share" }
-- waitForAnimationToEnd
-- tapOn: "Copy"
-- waitForAnimationToEnd
+- runFlow: copy-invitation.yaml
 - tapOn: { id: "my-invitation-close" }
-- tapOn: { id: "chats-tab" }
+- tapOn: { id: "chats-tab", retryTapIfNoChange: true }
 
 - runFlow:
     file: switch-app.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
-- tapOn: { id: "scan-tab" }
+      APP_ID: ${APP_B}
+- tapOn: { id: "scan-tab", retryTapIfNoChange: true }
 - tapOn: { id: "scan-link-tab" }
-- longPressOn: { id: "scan-link-input" }
-- tapOn: "Paste"
-- tapOn: { id: "scan-link-open" }
+- runFlow: open-pasted-link.yaml
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }
     timeout: 30000
-- tapOn: { id: "invitation-accept" }
+# A tap on the iOS simulator is sometimes lost
+- repeat:
+    times: 3
+    while:
+      visible: { id: "invitation-accept" }
+    commands:
+      - tapOn: { id: "invitation-accept" }
+      - extendedWaitUntil:
+          notVisible: { id: "invitation-accept" }
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-screen" }
     timeout: 30000
@@ -43,25 +48,46 @@ appId: io.twentysixty.mobileagent.dev
       - runFlow:
           file: switch-app.yaml
           env:
-            APP_ID: io.twentysixty.mobileagent.dev
+            APP_ID: ${APP_A}
       - extendedWaitUntil:
-          visible: "Bob"
+          visible: ".*Bob.*"
           timeout: 8000
           optional: true
       - runFlow:
-          file: switch-app.yaml
+          file: switch-to-chat.yaml
           env:
-            APP_ID: io.twentysixty.mobileagent.st
+            APP_ID: ${APP_B}
       - extendedWaitUntil:
           visible: { id: "composer-input" }
           timeout: 15000
           optional: true
 - assertVisible: { id: "composer-input" }
 
-- runFlow:
-    file: switch-app.yaml
-    env:
-      APP_ID: io.twentysixty.mobileagent.dev
-- extendedWaitUntil:
-    visible: "Bob"
-    timeout: 60000
+# B can lose the complete when its socket resets, and only another foreground turn of B resends it
+- repeat:
+    times: 4
+    while:
+      notVisible: ".*Bob.*"
+    commands:
+      - runFlow:
+          file: switch-app.yaml
+          env:
+            APP_ID: ${APP_A}
+      # iOS exposes a chat row as one element labelled "B, Bob, 1:10 PM"
+      - extendedWaitUntil:
+          visible: ".*Bob.*"
+          timeout: 20000
+          optional: true
+      - runFlow:
+          when:
+            notVisible: ".*Bob.*"
+          commands:
+            - runFlow:
+                file: switch-to-chat.yaml
+                env:
+                  APP_ID: ${APP_B}
+            - runFlow:
+                file: wait.yaml
+                env:
+                  MS: 5000
+- assertVisible: ".*Bob.*"

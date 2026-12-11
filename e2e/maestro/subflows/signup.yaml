@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - runFlow:
     file: open-signup.yaml
@@ -6,9 +6,12 @@ appId: io.twentysixty.mobileagent.dev
       APP_ID: ${APP_ID}
 - tapOn: { id: "profile-name-input" }
 - inputText: ${NAME}
-# ProfileCreation has no keyboardShouldPersistTaps, so a tap with the keyboard open only closes the keyboard
-- tapOn: "Welcome to Hologram!"
-- tapOn: { id: "signup-get-started" }
-- extendedWaitUntil:
-    visible: "Add a connection to start chatting"
-    timeout: 90000
+# The iOS simulator can drop keystrokes, which saves a truncated name
+- repeat:
+    times: 3
+    while:
+      notVisible: { id: "profile-name-input", text: "${NAME}" }
+    commands:
+      - eraseText: 20
+      - inputText: ${NAME}
+- runFlow: finish-signup.yaml

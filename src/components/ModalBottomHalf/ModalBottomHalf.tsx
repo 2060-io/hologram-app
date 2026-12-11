@@ -65,7 +65,7 @@ const ModalBottomHalf = ({ visible, onClose, styleContainer, children }: ModalBo
       supportedOrientations={['portrait', 'portrait-upside-down', 'landscape', 'landscape-left', 'landscape-right']}
       onRequestClose={handleDismiss}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
+      <TouchableWithoutFeedback accessible={false} onPress={onClose}>
         <View style={styles.overlay}>
           <Animated.View {...panResponders.panHandlers}>
             <Animated.View style={[styles.container, { top }, styleContainer]}>

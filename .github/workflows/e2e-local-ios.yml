@@ -1,0 +1,216 @@
+name: E2E local iOS
+
+on:
+  push:
+    branches: [feature/544-e2e-ios]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'patches/**'
+      - 'e2e/**'
+      - '.github/workflows/e2e-local-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-local-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOLOGRAM_E2E: '1'
+
+jobs:
+  e2e:
+    name: Build the apps and run the flows
+    runs-on: macos-latest
+    timeout-minutes: 250
+    env:
+      E2E_OUT: ${{ github.workspace }}/e2e-out
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 1500M
+    steps:
+      - name: Checkout hologram-app
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - name: Restore the apps
+        id: app-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: e2e-apps
+          key: e2e-ios-apps-${{ hashFiles('ios/**', 'src/**', 'modules/**', 'patches/**', 'shims/**', 'package.json', 'pnpm-lock.yaml', 'index.js', 'app.json', 'firebase.json', 'metro.config.js', 'babel.config.js', 'react-native.config.js', '.env.e2e-*', 'e2e/ci/build-ios.sh') }}
+      - name: Setup pnpm
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - name: Setup Node.js v22
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org/'
+          package-manager-cache: false
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: '26.6.0'
+      - name: Restore node_modules
+        id: node-modules-cache
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: node_modules
+          key: node-modules-macos-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
+      - name: Install dependencies
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Save node_modules
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true' && steps.node-modules-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: node_modules
+          key: ${{ steps.node-modules-cache.outputs.cache-primary-key }}
+      - name: Install ccache
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        run: brew install ccache
+      - name: Restore ccache
+        id: ccache-cache
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-ios-e2e-${{ hashFiles('ios/Podfile.lock', 'patches/**', 'modules/**') }}
+          restore-keys: ccache-ios-e2e-
+      - name: Restore the pods
+        id: pods-cache
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-e2e-${{ hashFiles('ios/Podfile.lock', 'react-native.config.js') }}
+      - name: Install the pods
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        working-directory: ios
+        run: |
+          pod install
+          if grep -q 'GoogleMLKit' Podfile.lock; then echo "the E2E pods still include MLKit"; exit 1; fi
+      - name: Build DevE2E and StagingE2E
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        run: e2e/ci/build-ios.sh
+      - name: ccache statistics
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        run: ccache -s
+      - name: Save the apps
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: e2e-apps
+          key: ${{ steps.app-cache.outputs.cache-primary-key }}
+      - name: Save the pods
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true' && steps.pods-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: ${{ steps.pods-cache.outputs.cache-primary-key }}
+      - name: Save ccache
+        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true' && steps.ccache-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/Library/Caches/ccache
+          key: ${{ steps.ccache-cache.outputs.cache-primary-key }}
+      - name: Install MinIO, Caddy, zbar and Postgres
+        run: brew install minio minio-mc caddy zbar postgresql@17
+      - name: Restore the stack builds
+        id: stack-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            e2e/stack/.native/didcomm-mediator
+            e2e/stack/.native/hologram-server
+          key: e2e-native-stack-${{ hashFiles('e2e/stack/start-native.sh') }}
+      - name: Start the local stack
+        timeout-minutes: 20
+        # The Postgres queue stores hostname-pid-uuid in a varchar(100), which the runner hostname overflows
+        run: |
+          sudo scutil --set HostName hologram-e2e && sudo hostname hologram-e2e
+          e2e/stack/start-native.sh
+      - name: Save the stack builds
+        if: github.event_name != 'pull_request' && steps.stack-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            e2e/stack/.native/didcomm-mediator
+            e2e/stack/.native/hologram-server
+          key: ${{ steps.stack-cache.outputs.cache-primary-key }}
+      - name: Boot the simulator
+        timeout-minutes: 15
+        run: |
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | node -e "
+            const d = JSON.parse(require('fs').readFileSync(0)).devices
+            const ios = Object.keys(d).filter((k) => k.includes('iOS')).sort().pop()
+            const phone = d[ios].find((x) => /^iPhone \d+$/.test(x.name)) || d[ios].find((x) => x.name.startsWith('iPhone'))
+            console.log(phone.udid)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl keychain "$UDID" add-root-cert e2e/stack/certs/test-ca.crt
+          xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          perl -e 'alarm shift; exec @ARGV' 600 xcrun simctl addmedia "$UDID" e2e/maestro/fixtures/avatar.png e2e/maestro/fixtures/image.jpg e2e/maestro/fixtures/video.mp4
+      - name: Install the two apps
+        run: |
+          xcrun simctl install "$UDID" e2e-apps/Dev.app
+          xcrun simctl install "$UDID" e2e-apps/Staging.app
+          for app in io.2060.mobileagent.dev io.2060.mobileagent.st; do
+            for service in camera microphone photos; do
+              xcrun simctl privacy "$UDID" grant "$service" "$app"
+            done
+          done
+      - name: Set up JDK 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o /tmp/maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
+          echo "54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  /tmp/maestro.zip" | shasum -a 256 -c -
+          unzip -q /tmp/maestro.zip -d "$HOME"
+          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+          echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
+          echo "MAESTRO_DRIVER_STARTUP_TIMEOUT=300000" >> "$GITHUB_ENV"
+      - name: Run the flows
+        timeout-minutes: 170
+        run: e2e/ci/run-flows-ios.sh smoke,local
+      - name: Stop the stack and collect the crash reports
+        if: always()
+        run: |
+          pkill -INT -f 'simctl io' || true
+          sleep 5
+          for pid in e2e/stack/.native/*.pid; do
+            [ -f "$pid" ] && sudo kill "$(cat "$pid")" 2>/dev/null || true
+          done
+          mkdir -p "$E2E_OUT"
+          cp -R ~/Library/Logs/DiagnosticReports "$E2E_OUT/crash-reports" 2>/dev/null || true
+          mkdir -p "$E2E_OUT/crash-reports"
+          sudo cp -R /Library/Logs/DiagnosticReports "$E2E_OUT/crash-reports/system" 2>/dev/null || true
+          sudo chown -R "$(id -u)" "$E2E_OUT/crash-reports" 2>/dev/null || true
+      - name: Summary
+        if: always()
+        env:
+          SUMMARY_TITLE: E2E flows on iOS
+        run: python3 e2e/ci/summary.py "$E2E_OUT"
+      - name: Upload the artifacts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-ios-out
+          path: e2e-out
+          retention-days: 7

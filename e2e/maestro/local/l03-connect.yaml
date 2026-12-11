@@ -1,10 +1,10 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - extendedWaitUntil:
     visible: { id: "composer-input" }
     timeout: 30000
@@ -12,9 +12,9 @@ tags: [local]
 - takeScreenshot: l03-a-chat
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - assertVisible: { id: "composer-input" }
 - extendedWaitUntil:
     visible: "Alice"

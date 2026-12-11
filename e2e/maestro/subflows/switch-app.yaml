@@ -1,10 +1,19 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - launchApp:
     appId: ${APP_ID}
     stopApp: false
 - waitForAnimationToEnd
+# The simulator sometimes kills the app right after it comes to the front, leaving the home screen
+- runFlow:
+    when:
+      visible: { id: "spotlight-pill" }
+    commands:
+      - launchApp:
+          appId: ${APP_ID}
+          stopApp: false
+      - waitForAnimationToEnd
 - runFlow:
     file: unlock.yaml
     when:
-      visible: "Hologram Locked|Authenticate to open .*"
+      visible: "Hologram Locked|Authenticate to open .*|Face ID"

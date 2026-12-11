@@ -1,10 +1,9 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - tapOn: { id: "composer-attach" }
 - tapOn: { id: "attachment-file-gallery" }
-- extendedWaitUntil:
-    visible: ${LABEL}
-    timeout: 30000
-- tapOn:
-    text: ${LABEL}
-    index: 0
+- runFlow:
+    file: pick-media.yaml
+    env:
+      LABEL: ${LABEL}
+      ALBUM: ${ALBUM}

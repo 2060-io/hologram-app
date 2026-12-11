@@ -1,33 +1,32 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
-- addMedia:
-    - ../fixtures/avatar.png
+# simctl addmedia hangs after the first call, so the iOS workflow loads the fixtures at boot
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - addMedia:
+          - ../fixtures/avatar.png
 - runFlow:
     file: ../subflows/open-signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 
 - tapOn: { id: "profile-photo" }
-- extendedWaitUntil:
-    visible: "Photo taken on .*"
-    timeout: 30000
-- tapOn:
-    text: "Photo taken on .*"
-    index: 0
+- runFlow:
+    file: ../subflows/pick-media.yaml
+    env:
+      LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible: { id: "profile-picture-remove" }
     timeout: 20000
 
 - tapOn: { id: "profile-name-input" }
 - inputText: Alice
-- tapOn: "Welcome to Hologram!"
-- tapOn: { id: "signup-get-started" }
-- extendedWaitUntil:
-    visible: "Add a connection to start chatting"
-    timeout: 90000
+- runFlow: ../subflows/finish-signup.yaml
 
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - assertVisible:
     id: "settings-display-name"
     text: "Alice"

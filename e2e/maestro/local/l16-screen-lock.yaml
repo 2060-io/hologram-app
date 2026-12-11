@@ -1,28 +1,28 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       NAME: Alice
 
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - scrollUntilVisible:
     element: { id: "settings-privacy" }
 - tapOn: { id: "settings-privacy" }
 - tapOn: { id: "privacy-screen-lock-timeout" }
 - tapOn: { id: "privacy-timeout-0" }
 - extendedWaitUntil:
-    visible: "Inst"
+    visible: ".*Inst"
     timeout: 10000
 
 - pressKey: Home
 - launchApp:
-    appId: io.twentysixty.mobileagent.dev
+    appId: ${APP_A}
     stopApp: false
 - extendedWaitUntil:
-    visible: "Hologram Locked|Authenticate to open .*"
+    visible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 30000
 - runFlow: ../subflows/unlock.yaml
 - extendedWaitUntil:
@@ -34,7 +34,7 @@ tags: [local]
 
 - pressKey: Home
 - launchApp:
-    appId: io.twentysixty.mobileagent.dev
+    appId: ${APP_A}
     stopApp: false
 - extendedWaitUntil:
     visible: { id: "privacy-screen-lock-switch" }
@@ -48,16 +48,16 @@ tags: [local]
 
 - stopApp
 - launchApp:
-    appId: io.twentysixty.mobileagent.dev
+    appId: ${APP_A}
 - extendedWaitUntil:
-    visible: "Hologram Locked|Authenticate to open .*"
+    visible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 60000
 - runFlow: ../subflows/unlock.yaml
 - extendedWaitUntil:
     visible: "Add a connection to start chatting"
     timeout: 60000
 
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - scrollUntilVisible:
     element: { id: "settings-privacy" }
 - tapOn: { id: "settings-privacy" }

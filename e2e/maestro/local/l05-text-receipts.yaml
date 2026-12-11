@@ -1,25 +1,25 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
 # Receipts need the features of the peer on the two apps before the first message
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
-      PEER_APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_B}
+      PEER_APP_ID: ${APP_A}
 
 - tapOn: { id: "composer-input" }
 - inputText: "hello from Bob"
@@ -29,9 +29,9 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - extendedWaitUntil:
     visible: "hello from Bob"
     timeout: 60000
@@ -43,9 +43,9 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "hello from Alice"
     timeout: 60000
@@ -55,9 +55,9 @@ tags: [local]
 - takeScreenshot: l05-b-chat
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 # B sends its receipt from a queue, so it can still be unsent when B goes to the background
 - repeat:
     times: 3
@@ -73,16 +73,16 @@ tags: [local]
             notVisible: { id: "message-state-viewed" }
           commands:
             - runFlow:
-                file: ../subflows/switch-app.yaml
+                file: ../subflows/switch-to-chat.yaml
                 env:
-                  APP_ID: io.twentysixty.mobileagent.st
+                  APP_ID: ${APP_B}
             - runFlow:
                 file: ../subflows/wait.yaml
                 env:
                   MS: 8000
             - runFlow:
-                file: ../subflows/switch-app.yaml
+                file: ../subflows/switch-to-chat.yaml
                 env:
-                  APP_ID: io.twentysixty.mobileagent.dev
+                  APP_ID: ${APP_A}
 - assertVisible: { id: "message-state-viewed" }
 - takeScreenshot: l05-a-chat

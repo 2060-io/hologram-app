@@ -1,24 +1,29 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
+# Debug logs for the reply that stays in created on iOS
+- runFlow:
+    when:
+      platform: iOS
+    file: ../subflows/enable-logs.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
-      PEER_APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_B}
+      PEER_APP_ID: ${APP_A}
 
 - tapOn: { id: "composer-input" }
 - inputText: "message from Bob"
@@ -28,9 +33,9 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - extendedWaitUntil:
     visible: "message from Bob"
     timeout: 60000
@@ -79,9 +84,9 @@ tags: [local]
 - takeScreenshot: l08-a-reply
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "reply from Alice"
     timeout: 60000
@@ -90,14 +95,14 @@ tags: [local]
     timeout: 60000
 - assertVisible: "❤.*"
 - assertVisible:
-    text: "message from Bob"
+    text: ".*message from Bob.*"
     index: 1
 - takeScreenshot: l08-b-reaction-and-reply
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
 - longPressOn: "reply from Alice"
 - extendedWaitUntil:
     visible: { id: "message-action-delete" }
@@ -111,8 +116,15 @@ tags: [local]
     notVisible: "reply from Alice"
     timeout: 15000
 - takeScreenshot: l08-a-deleted
+- waitForAnimationToEnd
 - tapOn: { id: "composer-input" }
 - inputText: "sent after delete"
+- runFlow:
+    when:
+      notVisible: { id: "composer-send" }
+    commands:
+      - tapOn: { id: "composer-input" }
+      - inputText: "sent after delete"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: "sent after delete"
@@ -133,9 +145,9 @@ tags: [local]
 - takeScreenshot: l08-a-reported
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "sent after delete"
     timeout: 60000
