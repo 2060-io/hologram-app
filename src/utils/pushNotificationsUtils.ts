@@ -92,8 +92,11 @@ export const arePushNotificationsAllowed = async () => {
   return authorizationStatus === AUTHORIZED
 }
 
+// Same rule as useAppState: iOS reports inactive during the switch to the foreground and under a system prompt
+const isAppInForeground = () => AppState.currentState === 'active' || AppState.currentState === 'inactive'
+
 export const displayNewChatMessageNotification = async (connection: DidCommConnectionRecord, chatEntry: ChatEntry) => {
-  if (AppState.currentState === 'active') return
+  if (isAppInForeground()) return
   const data = {
     screen: 'Chat',
     params: { chatThreadId: chatEntry.chatThreadId, connectionId: connection.id },
@@ -131,7 +134,7 @@ export const displayNewChatMessageNotification = async (connection: DidCommConne
 }
 
 export const displayNewConnectionNotification = async (connection: DidCommConnectionRecord) => {
-  if (AppState.currentState === 'active') return
+  if (isAppInForeground()) return
   const channelId = await createChannel()
   const newNotification = {
     id: `${LOCAL_NOTIFICATION_ID_PREFIX}-connection-${connection.id}`,
