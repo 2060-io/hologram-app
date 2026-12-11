@@ -1,0 +1,24 @@
+appId: ${APP_A}
+---
+# The slow iOS simulator can drop a long press or a tap, so each step retries until its screen shows
+- repeat:
+    times: 3
+    while:
+      notVisible: "Paste"
+    commands:
+      - longPressOn: { id: "scan-link-input" }
+      - extendedWaitUntil:
+          visible: "Paste"
+          timeout: 5000
+          optional: true
+- tapOn: "Paste"
+- repeat:
+    times: 3
+    while:
+      notVisible: { id: "invitation-screen" }
+    commands:
+      - tapOn: { id: "scan-link-open" }
+      - extendedWaitUntil:
+          visible: { id: "invitation-screen" }
+          timeout: 20000
+          optional: true

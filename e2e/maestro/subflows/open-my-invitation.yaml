@@ -1,0 +1,17 @@
+appId: ${APP_A}
+---
+# The slow iOS simulator can drop a tap, so it retries until the invitation screen shows
+- repeat:
+    times: 3
+    while:
+      notVisible: { id: "my-invitation-close" }
+    commands:
+      - runFlow:
+          when:
+            visible: { id: "settings-my-invitation" }
+          commands:
+            - tapOn: { id: "settings-my-invitation" }
+      - extendedWaitUntil:
+          visible: { id: "my-invitation-close" }
+          timeout: 15000
+          optional: true

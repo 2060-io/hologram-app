@@ -5,7 +5,7 @@ appId: ${APP_A}
     env:
       APP_ID: ${APP_A}
 - tapOn: { id: "settings-tab" }
-- tapOn: { id: "settings-my-invitation" }
+- runFlow: open-my-invitation.yaml
 - extendedWaitUntil:
     visible: { id: "my-invitation-share" }
     timeout: 20000
@@ -19,9 +19,7 @@ appId: ${APP_A}
       APP_ID: ${APP_B}
 - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
-- longPressOn: { id: "scan-link-input" }
-- tapOn: "Paste"
-- tapOn: { id: "scan-link-open" }
+- runFlow: open-pasted-link.yaml
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }
     timeout: 30000
