@@ -14,7 +14,7 @@ tags: [local]
       visible: { id: "chat-back" }
     commands:
       - tapOn: { id: "chat-back" }
-- tapOn: { id: "scan-tab" }
+- tapOn: { id: "scan-tab", retryTapIfNoChange: true }
 - tapOn: { id: "scan-link-tab" }
 - runFlow: ../subflows/open-pasted-link.yaml
 - extendedWaitUntil:
@@ -31,7 +31,7 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_A}
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - runFlow: ../subflows/open-my-invitation.yaml
 - extendedWaitUntil:
     visible: { id: "my-invitation-refresh" }
@@ -47,7 +47,7 @@ tags: [local]
     timeout: 30000
 - runFlow: ../subflows/copy-invitation.yaml
 - tapOn: { id: "my-invitation-close" }
-- tapOn: { id: "chats-tab" }
+- tapOn: { id: "chats-tab", retryTapIfNoChange: true }
 
 - runFlow:
     file: ../subflows/switch-app.yaml
@@ -57,7 +57,7 @@ tags: [local]
     when:
       notVisible: { id: "scan-link-tab" }
     commands:
-      - tapOn: { id: "scan-tab" }
+      - tapOn: { id: "scan-tab", retryTapIfNoChange: true }
 - tapOn: { id: "scan-link-tab" }
 - runFlow: ../subflows/open-pasted-link.yaml
 - extendedWaitUntil:
@@ -113,7 +113,7 @@ tags: [local]
     while:
       notVisible: { id: "chats-list" }
     commands:
-      - tapOn: { id: "chats-tab" }
+      - tapOn: { id: "chats-tab", retryTapIfNoChange: true }
       - extendedWaitUntil:
           visible: { id: "chats-list" }
           timeout: 10000

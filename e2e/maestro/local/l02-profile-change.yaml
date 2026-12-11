@@ -10,7 +10,7 @@ tags: [local]
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - tapOn: { id: "settings-edit-profile" }
 - tapOn: { id: "profile-photo" }
 - runFlow:
@@ -30,7 +30,7 @@ tags: [local]
     timeout: 20000
 
 # The app sends its profile to a peer when the chat with that peer opens
-- tapOn: { id: "chats-tab" }
+- tapOn: { id: "chats-tab", retryTapIfNoChange: true }
 - tapOn: ".*Bob.*"
 - extendedWaitUntil:
     visible: { id: "composer-input" }
@@ -74,7 +74,7 @@ tags: [local]
       visible: { id: "scan-link-input" }
     commands:
       - tapOn: { id: "scan-camera-tab" }
-- tapOn: { id: "chats-tab" }
+- tapOn: { id: "chats-tab", retryTapIfNoChange: true }
 - extendedWaitUntil:
     visible: { id: "chats-list" }
     timeout: 20000
