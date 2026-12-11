@@ -4,7 +4,7 @@ appId: ${APP_A}
     file: switch-app.yaml
     env:
       APP_ID: ${APP_A}
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - tapOn:
     id: "settings-display-name"
     repeat: 7

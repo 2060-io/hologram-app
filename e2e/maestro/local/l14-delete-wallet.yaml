@@ -7,7 +7,7 @@ tags: [local]
       APP_ID: ${APP_A}
       NAME: Alice
 
-- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
 - scrollUntilVisible:
     element: { id: "settings-delete-wallet" }
 - tapOn: { id: "settings-delete-wallet" }
