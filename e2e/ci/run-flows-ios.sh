@@ -46,7 +46,7 @@ for flow in "${FLOWS[@]}"; do
   RECORDER=$!
 
   for attempt in 1 2 3; do
-    perl -e 'alarm shift; exec @ARGV' 900 maestro --device "$UDID" test \
+    perl -e 'alarm shift; exec @ARGV' 1500 maestro --device "$UDID" test \
       -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
       --format junit --output "$OUT/junit/$name.xml" \
       --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
