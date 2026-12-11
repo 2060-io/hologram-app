@@ -185,6 +185,7 @@ jobs:
           unzip -q /tmp/maestro.zip -d "$HOME"
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
           echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
+          echo "MAESTRO_DRIVER_STARTUP_TIMEOUT=300000" >> "$GITHUB_ENV"
       - name: Run the flows
         timeout-minutes: 170
         run: e2e/ci/run-flows-ios.sh smoke,local
