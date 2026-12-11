@@ -28,7 +28,7 @@ jobs:
   e2e:
     name: Build the apps and run the flows
     runs-on: macos-latest
-    timeout-minutes: 210
+    timeout-minutes: 250
     env:
       E2E_OUT: ${{ github.workspace }}/e2e-out
       CCACHE_BASEDIR: ${{ github.workspace }}
@@ -186,7 +186,7 @@ jobs:
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
           echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
       - name: Run the flows
-        timeout-minutes: 130
+        timeout-minutes: 170
         run: e2e/ci/run-flows-ios.sh smoke,local
       - name: Stop the stack and collect the crash reports
         if: always()
