@@ -8,7 +8,12 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_B}
-- tapOn: { id: "chat-back" }
+# iOS can kill a backgrounded app, and the relaunch opens on the chat list
+- runFlow:
+    when:
+      visible: { id: "chat-back" }
+    commands:
+      - tapOn: { id: "chat-back" }
 - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
 - longPressOn: { id: "scan-link-input" }
@@ -50,6 +55,11 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_B}
+- runFlow:
+    when:
+      notVisible: { id: "scan-link-tab" }
+    commands:
+      - tapOn: { id: "scan-tab" }
 - tapOn: { id: "scan-link-tab" }
 - longPressOn: { id: "scan-link-input" }
 - tapOn: "Paste"
@@ -58,7 +68,17 @@ tags: [local]
     visible: { id: "invitation-accept" }
     timeout: 30000
 - assertNotVisible: { id: "invitation-already-connected" }
-- tapOn: { id: "invitation-accept" }
+# A tap on the iOS simulator is sometimes lost
+- repeat:
+    times: 3
+    while:
+      visible: { id: "invitation-accept" }
+    commands:
+      - tapOn: { id: "invitation-accept" }
+      - extendedWaitUntil:
+          notVisible: { id: "invitation-accept" }
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-screen" }
     timeout: 30000

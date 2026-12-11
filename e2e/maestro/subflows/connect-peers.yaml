@@ -25,7 +25,17 @@ appId: ${APP_A}
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }
     timeout: 30000
-- tapOn: { id: "invitation-accept" }
+# A tap on the iOS simulator is sometimes lost
+- repeat:
+    times: 3
+    while:
+      visible: { id: "invitation-accept" }
+    commands:
+      - tapOn: { id: "invitation-accept" }
+      - extendedWaitUntil:
+          notVisible: { id: "invitation-accept" }
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-screen" }
     timeout: 30000
