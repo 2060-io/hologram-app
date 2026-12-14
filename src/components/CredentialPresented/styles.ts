@@ -29,6 +29,11 @@ export default (theme: AppTheme) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
+    claims: {
+      width: widthPercentageToDP('84%'),
+      alignSelf: 'center',
+      marginBottom: 15,
+    },
     card: {
       width: widthPercentageToDP('84%'),
       ...cardStyles(theme),

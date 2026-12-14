@@ -154,6 +154,9 @@ tags: [external, svc-demo-issuer-accredited]
       SENDER_APP_ID: io.twentysixty.mobileagent.st
       RECEIVER_APP_ID: io.twentysixty.mobileagent.dev
       TARGET_ID: credential-presented-approved
+- extendedWaitUntil:
+    visible: { id: "credential-presented-claims" }
+    timeout: 30000
 - takeScreenshot: x16-a-presented
 - runFlow:
     file: ../subflows/wait.yaml
