@@ -152,7 +152,7 @@ jobs:
         timeout-minutes: 15
         # A certificate update from gdmf freezes every TLS check for minutes, and without an APNs certificate the push service reconnects 8 times a second
         run: |
-          echo "0.0.0.0 gdmf.apple.com mesu.apple.com courier.sandbox.push.apple.com $(printf '%s-courier.sandbox.push.apple.com ' {0..50})" | sudo tee -a /etc/hosts >/dev/null
+          printf '0.0.0.0 %s.apple.com\n' gdmf mesu courier.sandbox.push {0..50}-courier.sandbox.push | sudo tee -a /etc/hosts >/dev/null
           sudo dscacheutil -flushcache
           xcrun simctl list devices available
           UDID=$(xcrun simctl list devices available -j | node -e "
