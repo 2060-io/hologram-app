@@ -127,6 +127,8 @@ tags: [local]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: ${APP_A}
+# Restarts the 5 minute lock timer
+- tapOn: { id: "chats-tab" }
 - extendedWaitUntil:
     visible: { id: "chat-row-.*", index: 1 }
     timeout: 60000

@@ -14,3 +14,10 @@ appId: ${APP_A}
       - extendedWaitUntil:
           visible: { id: "chat-screen" }
           timeout: 20000
+# The app locks 5 minutes after its last touch, which a slow iOS flow reaches while it only reads the chat
+- runFlow:
+    when:
+      platform: iOS
+      visible: { id: "chat-screen" }
+    commands:
+      - tapOn: { point: "1%,50%" }

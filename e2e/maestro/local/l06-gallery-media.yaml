@@ -61,14 +61,9 @@ tags: [local]
 - takeScreenshot: l06-a-sent
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
-- runFlow:
-    when:
-      notVisible: { id: "composer-input" }
-    commands:
-      - tapOn: { id: "chat-row-.*" }
 # chat-image-open only renders once B has downloaded and decrypted the file
 - extendedWaitUntil:
     visible: { id: "chat-image-(open|download)" }
@@ -137,14 +132,9 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
-- runFlow:
-    when:
-      notVisible: { id: "composer-input" }
-    commands:
-      - tapOn: { id: "chat-row-.*" }
 - extendedWaitUntil:
     visible:
       id: "chat-image-(open|download)"
@@ -177,14 +167,9 @@ tags: [local]
     timeout: 15000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
-- runFlow:
-    when:
-      notVisible: { id: "composer-input" }
-    commands:
-      - tapOn: { id: "chat-row-.*" }
 - tapOn: { id: "composer-input" }
 - inputText: "marker two from Bob"
 - tapOn: { id: "composer-send" }
@@ -209,14 +194,9 @@ tags: [local]
     timeout: 30000
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_A}
-- runFlow:
-    when:
-      notVisible: { id: "composer-input" }
-    commands:
-      - tapOn: { id: "chat-row-.*" }
 - extendedWaitUntil:
     visible:
       id: "chat-video-(download|play)"
