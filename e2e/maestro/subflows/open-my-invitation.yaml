@@ -4,18 +4,7 @@ appId: ${APP_A}
     when: {platform: Android}
     commands:
       - tapOn: { id: "settings-my-invitation" }
-# The slow iOS simulator can drop the tap on the tab or on the row, so each one retries
-- repeat:
-    times: 3
-    while:
-      platform: iOS
-      visible: { id: "chats-list" }
-    commands:
-      - tapOn: { id: "settings-tab" }
-      - extendedWaitUntil:
-          notVisible: { id: "chats-list" }
-          timeout: 5000
-          optional: true
+# The slow iOS simulator can drop the tap on the row
 - repeat:
     times: 3
     while:

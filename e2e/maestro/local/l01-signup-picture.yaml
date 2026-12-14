@@ -26,7 +26,11 @@ tags: [local]
 - inputText: Alice
 - runFlow: ../subflows/finish-signup.yaml
 
-- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
+- runFlow:
+    file: ../subflows/open-tab.yaml
+    env:
+      TAB: settings-tab
+      SCREEN: settings-my-invitation
 - assertVisible:
     id: "settings-display-name"
     text: "Alice"
