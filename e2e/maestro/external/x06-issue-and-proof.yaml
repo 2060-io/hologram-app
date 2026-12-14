@@ -1,6 +1,5 @@
 appId: io.twentysixty.mobileagent.dev
-# Known issue: https://github.com/2060-io/hologram-demos-deploy/issues/124
-tags: [external, svc-chatbot, known-issue]
+tags: [external, svc-chatbot]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
@@ -65,9 +64,17 @@ tags: [external, svc-chatbot, known-issue]
 - extendedWaitUntil:
     visible: { id: "proof-request-screen" }
     timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "proof-request-(accept|share-anyway)"
+    direction: DOWN
+    timeout: 90000
+- tapOn:
+    id: "proof-request-credential-select-.*"
+    index: 0
 - extendedWaitUntil:
-    visible: { id: "proof-request-accept|proof-request-share-anyway" }
-    timeout: 60000
+    visible: { id: "proof-request-(accept|share-anyway)", enabled: true }
+    timeout: 30000
 - takeScreenshot: x06-f-proof-screen
 - runFlow:
     when:
