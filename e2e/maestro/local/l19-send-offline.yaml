@@ -5,9 +5,12 @@ tags: [local, android-only]
 - runFlow: ../subflows/connect-peers.yaml
 
 - tapOn: "Bob"
-- extendedWaitUntil:
-    visible: { id: "composer-input" }
-    timeout: 20000
+# The ticks of a message show only after the features of the peer arrive
+- runFlow:
+    file: ../subflows/wait-peer-features.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      PEER_APP_ID: io.twentysixty.mobileagent.st
 - setAirplaneMode: enabled
 - tapOn: { id: "composer-input" }
 - inputText: "sent while offline"
@@ -26,12 +29,13 @@ tags: [local, android-only]
     file: ../subflows/wait.yaml
     env:
       MS: 30000
+- assertVisible: { id: "message-state-created" }
 - assertNotVisible: { id: "message-state-(submitted|received|viewed)" }
 - takeScreenshot: l19-a-offline
 
 - setAirplaneMode: disabled
 - extendedWaitUntil:
-    visible: { id: "message-state-(submitted|received|viewed)", index: 1 }
+    visible: { id: "message-state-(submitted|received|viewed)" }
     timeout: 90000
 - takeScreenshot: l19-a-sent
 
