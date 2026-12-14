@@ -171,15 +171,19 @@ export const handleProofExchangeRecordChanges = async (options: {
       const currentMetadata = vpResponseChatEntry.metadata as VPResponseMetadata
       const presentedCredentials = JSON.parse(currentMetadata.presentedCredentials) as VPResponsePresentedCredential[]
       if (!presentedCredentials.length) return
-      const attributes = await getCredentialRevealedAttributes({ agent, proofRecordId: proofRecord.id })
-      const presentedCredentialInfoUpdated: VPResponsePresentedCredential = {
-        mainInfo: { ...presentedCredentials[0].mainInfo },
-        attributes,
+      const presentedCredentialsUpdated: VPResponsePresentedCredential[] = []
+      for (const { mainInfo } of presentedCredentials) {
+        const attributes = await getCredentialRevealedAttributes({
+          agent,
+          proofRecordId: proofRecord.id,
+          credentialRecordId: mainInfo.recordId,
+        })
+        presentedCredentialsUpdated.push({ mainInfo, attributes })
       }
       const newChatEntryMetadata = {
         ...vpResponseChatEntry.metadata,
         proofState: proofRecord.state,
-        presentedCredentials: JSON.stringify([presentedCredentialInfoUpdated]),
+        presentedCredentials: JSON.stringify(presentedCredentialsUpdated),
       } as VPResponseMetadata
       updateChatEntryMetadata(realm, vpResponseChatEntry.id, newChatEntryMetadata)
     }

@@ -1,6 +1,7 @@
+import CredentialAttributes from '@src/components/CredentialAttributes'
 import { Avatar, CredentialMainInformation, SvgIcon, Text } from '@src/components/common'
 import { useTheme } from '@src/hooks/providers/ThemeProvider'
-import { CredentialMainInfo } from '@src/services/agent/display'
+import { VPResponsePresentedCredential } from '@src/model'
 import { dateToString } from '@src/utils/dateUtils'
 import { widthPercentageToDP } from '@src/utils/responsiveUtils'
 import { Skeleton } from 'moti/skeleton'
@@ -11,14 +12,22 @@ import { uses24HourClock } from 'react-native-localize'
 import getStyles from './styles'
 
 type Props = {
-  credentials: CredentialMainInfo[]
+  credentials: VPResponsePresentedCredential[]
   verifierName: string
   verifierPicture: string | undefined
   type: 'approved' | 'rejected'
+  presentedAt?: number
   viewInChatButton?: () => void
 }
 
-const CredentialPresented = ({ credentials, verifierName, verifierPicture, type, viewInChatButton }: Props) => {
+const CredentialPresented = ({
+  credentials,
+  verifierName,
+  verifierPicture,
+  type,
+  presentedAt,
+  viewInChatButton,
+}: Props) => {
   const { t } = useTranslation()
   const theme = useTheme()
   const styles = getStyles(theme)
@@ -51,8 +60,15 @@ const CredentialPresented = ({ credentials, verifierName, verifierPicture, type,
               </Text>
             )}
           </Text>
-          {credentials.map((credential) => (
-            <CredentialMainInformation key={credential.id} credentialMainInfo={credential} />
+          {credentials.map(({ mainInfo, attributes }) => (
+            <View key={mainInfo.id}>
+              <CredentialMainInformation credentialMainInfo={mainInfo} />
+              {attributes && Object.keys(attributes).length > 0 && (
+                <View testID="credential-presented-claims" style={styles.claims}>
+                  <CredentialAttributes attributes={attributes} />
+                </View>
+              )}
+            </View>
           ))}
           <View style={styles.card}>
             <View style={styles.presentedDateContainer}>
@@ -62,7 +78,10 @@ const CredentialPresented = ({ credentials, verifierName, verifierPicture, type,
                   {t('presentationRequest.presented')}
                 </Text>
                 <Text style={styles.presentedText}>
-                  {dateToString(new Date(), `DD-MM-YYYY ${using24HourFormat ? 'HH:mm' : 'h:mm A'}`)}
+                  {dateToString(
+                    presentedAt ? new Date(presentedAt) : new Date(),
+                    `DD-MM-YYYY ${using24HourFormat ? 'HH:mm' : 'h:mm A'}`
+                  )}
                 </Text>
               </View>
             </View>
