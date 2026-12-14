@@ -207,10 +207,10 @@ jobs:
         env:
           SUMMARY_TITLE: E2E flows on iOS
         run: python3 e2e/ci/summary.py "$E2E_OUT"
-      - name: Upload the artifacts
-        if: always()
+      - name: Upload the files of the failed flows
+        if: ${{ !success() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: e2e-ios-out
           path: e2e-out
-          retention-days: 7
+          retention-days: 3

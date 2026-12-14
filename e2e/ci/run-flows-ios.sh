@@ -45,11 +45,12 @@ for flow in "${FLOWS[@]}"; do
   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/recordings/$name.mp4" >/dev/null 2>&1 &
   RECORDER=$!
 
+  passed=
   for attempt in 1 2 3; do
     perl -e 'alarm shift; exec @ARGV' 1500 maestro --device "$UDID" test \
       -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
       --format junit --output "$OUT/junit/$name.xml" \
-      --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
+      --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && passed=1 && break
     # The XCUITest driver sometimes drops between flows or times out snapshotting the screen
     if ((attempt < 3)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -qE "unreachable while processing|Timed out snapshotting" "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
       echo "the XCUITest driver dropped before $name, running it again"
@@ -69,6 +70,7 @@ for flow in "${FLOWS[@]}"; do
       rm -rf "$data/Documents/hologramLogs"/*
     fi
   done
+  [[ -n $passed ]] && rm -rf "$OUT/recordings/$name.mp4" "$OUT/maestro/$name" "$OUT/app-logs/$name"
 done
 
 kill "$LOGS" "$HELPER" 2>/dev/null
