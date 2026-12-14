@@ -1,8 +1,6 @@
 name: E2E release
 
 on:
-  push:
-    branches: [feature/545-e2e-release]
   workflow_call:
   workflow_dispatch:
 
