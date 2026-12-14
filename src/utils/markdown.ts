@@ -11,16 +11,23 @@ export type MarkdownSpan = {
 
 type SpanStyle = Omit<MarkdownSpan, 'text'>
 
-const URL_PATTERN = String.raw`https?:\/\/[^\s<>\\]+`
+const INVISIBLE = String.raw`\u0000-\u001F\u007F-\u009F\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF`
+const URL_PATTERN = String.raw`https?:\/\/[^\s<>\\${INVISIBLE}]+`
+const INVISIBLE_CHARACTERS = new RegExp(`[${INVISIBLE}]`, 'g')
+const LOOKS_LIKE_ADDRESS = /:\/\/|[^\s.]\.[^\s.]{2,}/
+const LINE_BREAK = /\r\n|[\n\r\u2028\u2029]/
+const TRAILING_PUNCTUATION = '.,;:!?\'"*_~'
 const QUOTE_BAR = '▎'
-// Matching is quadratic in the length of a line, and a peer chooses that length
+// A peer chooses the length of its messages, and matching is quadratic in the length of a line
+const MAX_FORMATTED_LENGTH = 20_000
 const MAX_FORMATTED_LINE_LENGTH = 1000
 const MAX_NESTING = 4
 const MAX_SPANS = 500
+const MAX_LABEL_LENGTH = 100
 const CODE_FENCE = /^\s*```/
-const HEADING = /^#{1,6}\s+(.+)$/
-const QUOTE = /^>\s+(.+)$/
-const BULLET = /^(\s*)[-*+]\s+(.+)$/
+const HEADING = /^#{1,6}\s+(\S.*)$/
+const QUOTE = /^>\s+(\S.*)$/
+const BULLET = /^(\s*)[-*+]\s+(\S.*)$/
 const URL_TOKEN = new RegExp(`(?<url>${URL_PATTERN})`, 'gu')
 const INLINE_TOKEN = new RegExp(
   [
@@ -40,8 +47,16 @@ const INLINE_TOKEN = new RegExp(
 const getUrlHost = (url: string) => url.replace(/^https?:\/\/(?:[^/?#]*@)?([^/?#]*).*$/i, '$1')
 
 const trimUrl = (url: string) => {
-  const trimmed = url.replace(/[.,;:!?'"*_~]+$/, '')
-  return trimmed.includes('(') ? trimmed : trimmed.replace(/\).*$/, '')
+  const trailing = url.includes('(') ? TRAILING_PUNCTUATION : `${TRAILING_PUNCTUATION})`
+  let end = url.length
+  while (end > 0 && trailing.includes(url[end - 1])) end--
+  return url.slice(0, end)
+}
+
+const getLinkText = (label: string, url: string) => {
+  const name = label.replace(INVISIBLE_CHARACTERS, '').replace(/\s+/g, ' ').trim().slice(0, MAX_LABEL_LENGTH)
+  // A label that is itself an address could pass for the real one
+  return !name || LOOKS_LIKE_ADDRESS.test(name) ? url : `${name} (${getUrlHost(url)})`
 }
 
 const parseInline = (text: string, style: SpanStyle = {}, nesting = 0): MarkdownSpan[] => {
@@ -62,8 +77,7 @@ const parseInline = (text: string, style: SpanStyle = {}, nesting = 0): Markdown
     if (groups.code) {
       spans.push({ ...style, text: groups.code, code: true })
     } else if (groups.target) {
-      // The host stays visible, so that a label can not pass for another site
-      spans.push({ ...style, text: `${groups.label} (${getUrlHost(groups.target)})`, url: groups.target })
+      spans.push({ ...style, text: getLinkText(groups.label, groups.target), url: groups.target })
     } else if (groups.url) {
       const url = trimUrl(groups.url)
       spans.push({ ...style, text: url, url })
@@ -84,6 +98,7 @@ const parseInline = (text: string, style: SpanStyle = {}, nesting = 0): Markdown
 }
 
 const parseLine = (line: string): MarkdownSpan[] => {
+  if (line.length > MAX_FORMATTED_LINE_LENGTH) return parseInline(line)
   const heading = HEADING.exec(line)
   if (heading) return parseInline(heading[1], { heading: true, bold: true })
   const quote = QUOTE.exec(line)
@@ -94,7 +109,8 @@ const parseLine = (line: string): MarkdownSpan[] => {
 }
 
 export const parseMarkdown = (text: string): MarkdownSpan[] => {
-  const lines = text.split('\n')
+  if (text.length > MAX_FORMATTED_LENGTH) return [{ text }]
+  const lines = text.split(LINE_BREAK)
   const blocks: MarkdownSpan[][] = []
   for (let index = 0; index < lines.length; index++) {
     let closing = index
