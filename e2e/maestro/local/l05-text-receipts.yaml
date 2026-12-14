@@ -86,3 +86,37 @@ tags: [local]
                   APP_ID: io.twentysixty.mobileagent.dev
 - assertVisible: { id: "message-state-viewed" }
 - takeScreenshot: l05-a-chat
+
+- repeat:
+    times: 4
+    commands:
+      - evalScript: ${output.markdownIndex = (output.markdownIndex ?? -1) + 1}
+      - evalScript: ${output.markdown = ['- see [our site](https://hologram.zone)', '> quoted ~~gone~~', 'snake_case_name 2*3*4', '**bold**, *italic* and `code`'][output.markdownIndex]}
+      - tapOn: { id: "composer-input" }
+      - inputText: ${output.markdown}
+      - tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "bold, italic and code"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: { id: "message-state-(submitted|received|viewed)" }
+    timeout: 30000
+- takeScreenshot: l05-a-markdown
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    visible: "bold, italic and code"
+    timeout: 60000
+- assertVisible: ".*our site \\(hologram\\.zone\\)"
+- assertVisible: ".*quoted gone"
+- assertVisible: "snake_case_name 2\\*3\\*4"
+- takeScreenshot: l05-b-markdown
+- tapOn: { id: "chat-back" }
+- extendedWaitUntil:
+    visible: { id: "chats-list" }
+    timeout: 20000
+- assertVisible: "bold, italic and code"
+- takeScreenshot: l05-b-preview

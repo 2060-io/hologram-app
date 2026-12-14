@@ -7,6 +7,7 @@ import {
   TextMessageMetadata,
   VideoMetadata,
 } from '@src/model'
+import { stripMarkdown } from '@src/utils/markdown'
 import { t } from 'i18next'
 
 /**
@@ -29,7 +30,7 @@ export function getLocalizedPreview(chatEntry: ChatEntryData) {
     [ChatEntryType.Invitation]: t('preview.invitation'),
     [ChatEntryType.Link]: t('preview.link'),
     [ChatEntryType.Question]: t('preview.question'),
-    [ChatEntryType.TextMessage]: (chatEntry.metadata as TextMessageMetadata).content,
+    [ChatEntryType.TextMessage]: stripMarkdown((chatEntry.metadata as TextMessageMetadata).content ?? ''),
     [ChatEntryType.Video]: t('preview.video'),
     [ChatEntryType.VoiceNote]: t('preview.voiceNote'),
     [ChatEntryType.ReportMessage]: t('preview.reportMessage'),
