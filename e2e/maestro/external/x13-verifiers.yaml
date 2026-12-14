@@ -52,6 +52,10 @@ tags: [external, svc-demo-issuer-accredited, svc-demo-verifier-accredited, svc-d
 - extendedWaitUntil:
     notVisible: { id: "proof-request-screen" }
     timeout: 30000
+- extendedWaitUntil:
+    visible: { id: "credential-presented-claims" }
+    timeout: 30000
+- takeScreenshot: x13-presented-claims
 
 - runScript:
     file: ../scripts/playground-offer.js
