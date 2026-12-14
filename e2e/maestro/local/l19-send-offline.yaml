@@ -15,6 +15,12 @@ tags: [local, android-only]
 - extendedWaitUntil:
     visible: "sent while offline"
     timeout: 15000
+- tapOn: { id: "composer-input" }
+- inputText: "second message offline"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "second message offline"
+    timeout: 15000
 # Long enough for a queue that retries offline to use all its attempts
 - runFlow:
     file: ../subflows/wait.yaml
@@ -25,7 +31,7 @@ tags: [local, android-only]
 
 - setAirplaneMode: disabled
 - extendedWaitUntil:
-    visible: { id: "message-state-(submitted|received|viewed)" }
+    visible: { id: "message-state-(submitted|received|viewed)", index: 1 }
     timeout: 90000
 - takeScreenshot: l19-a-sent
 
@@ -34,6 +40,8 @@ tags: [local, android-only]
     env:
       APP_ID: io.twentysixty.mobileagent.st
 - extendedWaitUntil:
-    visible: "sent while offline"
+    visible:
+      text: "second message offline"
+      below: "sent while offline"
     timeout: 60000
 - takeScreenshot: l19-b-received
