@@ -10,7 +10,7 @@ tags: [live]
     file: ../scripts/take.js
     env:
       KEY: invitation
-- openLink: ${output.taken.replace(/^https:\/\/[^?]+/, 'didcomm://')}
+- openLink: ${output.taken.replace(/^[^?]*/, 'didcomm://')}
 - extendedWaitUntil:
     visible: { id: "invitation-accept" }
     timeout: 60000

@@ -23,15 +23,18 @@ tags: [external, push]
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
     timeout: 60000
+# The chat of Bob shows the same text as the notification, so leave it first
+- pressKey: Home
 - runScript:
     file: ../scripts/notification.js
     env:
       APP_ID: io.twentysixty.mobileagent.dev
       TEXT: push from Bob
+- extendedWaitUntil:
+    visible: "push from Bob"
+    timeout: 15000
 - takeScreenshot: x17-notification
-- tapOn:
-    text: "push from Bob"
-    index: 0
+- tapOn: "push from Bob"
 - extendedWaitUntil:
     visible: "Hologram Locked|Authenticate to open .*"
     timeout: 10000
