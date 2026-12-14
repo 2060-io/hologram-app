@@ -86,3 +86,14 @@ tags: [external, svc-chatbot, known-issue]
     visible: ".*Verified: true.*"
     timeout: 120000
 - takeScreenshot: x06-g-verified
+
+- tapOn: { id: "chat-presentation-credential" }
+- extendedWaitUntil:
+    visible: { id: "credential-presented-claims" }
+    timeout: 30000
+- assertNotVisible: { id: "credential-presented-view-in-chat" }
+- takeScreenshot: x06-h-presented-claims
+- tapOn: { id: "credential-presented-done" }
+- extendedWaitUntil:
+    visible: { id: "chat-screen" }
+    timeout: 20000

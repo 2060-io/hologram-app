@@ -12,10 +12,9 @@ import {
 import { findAllByAssociatedRecordId, updateChatEntryMetadata } from '@src/hooks/agent/chat/services'
 import { useLocalRealm } from '@src/hooks/providers/RealmProvider'
 import { useVerifierAccreditation } from '@src/hooks/useAccreditation'
-import { ChatEntryType, ServiceInfo, ServiceStatus } from '@src/model'
-import { CredentialMainInfo } from '@src/services/agent/display'
+import { ChatEntryType, ServiceInfo, ServiceStatus, VPResponsePresentedCredential } from '@src/model'
 import { FormattedSubmission, formatDidcommPresentationSubmission } from '@src/services/agent/formatPresentation'
-import { presentProof } from '@src/services/agent/proofs'
+import { getPresentedClaims, presentProof } from '@src/services/agent/proofs'
 import { logError } from '@src/utils'
 import { toast } from '@src/utils/toast'
 import React, { useCallback, useMemo, useRef, useState, useTransition } from 'react'
@@ -123,15 +122,22 @@ const DidcommPresentationRequest: React.FC<Props> = ({ navigation, route }: Prop
   }
 
   const goToCredentialPresented = async () => {
-    if (!serviceInfo) return
-    const selectedCredentialsMainInfo: CredentialMainInfo[] = []
-    Object.entries(selectedCredentials.current).map(([entryId, credentialId]) => {
+    if (!serviceInfo || !agent) return
+    const presentedCredentials: VPResponsePresentedCredential[] = []
+    for (const [entryId, credentialId] of Object.entries(selectedCredentials.current)) {
       const currentEntry = submission?.entries.find((entry) => entry.id === entryId)
       const credentialSelected = currentEntry?.credentials.find((credential) => credential.id === credentialId)
-      if (credentialSelected) selectedCredentialsMainInfo.push(credentialSelected)
-    })
+      if (!credentialSelected || presentedCredentials.some(({ mainInfo }) => mainInfo.id === credentialSelected.id))
+        continue
+      const attributes = await getPresentedClaims({
+        agent,
+        proofRecordId,
+        credentialRecordId: credentialSelected.recordId,
+      })
+      presentedCredentials.push({ mainInfo: credentialSelected, attributes })
+    }
     navigation.replace('CredentialPresented', {
-      credentials: selectedCredentialsMainInfo,
+      credentials: presentedCredentials,
       verifier: serviceInfo,
     })
   }
