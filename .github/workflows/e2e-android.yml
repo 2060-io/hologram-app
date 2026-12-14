@@ -32,6 +32,11 @@ on:
         required: false
         type: boolean
         default: false
+      live:
+        description: Run the live mode flows on two emulators instead of the flows of the tags
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -370,10 +375,26 @@ jobs:
           key: ${{ steps.avd-cache.outputs.cache-primary-key }}
 
       - name: Boot the emulator
+        if: ${{ !inputs.live }}
         timeout-minutes: 15
         run: e2e/ci/boot-emulator.sh boot
 
+      - name: Boot the two emulators
+        if: inputs.live
+        timeout-minutes: 25
+        run: |
+          EMULATOR_PORT=5554 e2e/ci/boot-emulator.sh boot
+          EMULATOR_PORT=5556 e2e/ci/boot-emulator.sh boot
+          free -m
+
+      - name: Install one app on each emulator
+        if: inputs.live
+        run: |
+          adb -s emulator-5554 install -r e2e-apks/dev.apk
+          adb -s emulator-5556 install -r e2e-apks/staging.apk
+
       - name: Install the two apps
+        if: ${{ !inputs.live }}
         run: |
           adb install -r e2e-apks/dev.apk
           adb install -r e2e-apks/staging.apk
@@ -385,7 +406,13 @@ jobs:
           name: e2e-preflight
           path: e2e-out
 
+      - name: Run the live mode flows
+        if: inputs.live
+        timeout-minutes: 30
+        run: e2e/ci/run-live.sh
+
       - name: Run the flows
+        if: ${{ !inputs.live }}
         timeout-minutes: 45
         env:
           TAGS: ${{ inputs.tags }}

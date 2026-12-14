@@ -16,3 +16,16 @@ jobs:
       tags: upgrade
       start-stack: true
       last-release: true
+
+  live:
+    uses: ./.github/workflows/e2e-android.yml
+    with:
+      tags: live
+      start-stack: true
+      live: true
+
+  push:
+    uses: ./.github/workflows/e2e-android.yml
+    with:
+      tags: push
+      envfile: .env.e2e-dev
