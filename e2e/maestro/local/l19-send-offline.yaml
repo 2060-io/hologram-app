@@ -1,0 +1,39 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [local, android-only]
+---
+- runFlow: ../subflows/signup-both.yaml
+- runFlow: ../subflows/connect-peers.yaml
+
+- tapOn: "Bob"
+- extendedWaitUntil:
+    visible: { id: "composer-input" }
+    timeout: 20000
+- setAirplaneMode: enabled
+- tapOn: { id: "composer-input" }
+- inputText: "sent while offline"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "sent while offline"
+    timeout: 15000
+# Long enough for a queue that retries offline to use all its attempts
+- runFlow:
+    file: ../subflows/wait.yaml
+    env:
+      MS: 30000
+- assertNotVisible: { id: "message-state-(submitted|received|viewed)" }
+- takeScreenshot: l19-a-offline
+
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: { id: "message-state-(submitted|received|viewed)" }
+    timeout: 90000
+- takeScreenshot: l19-a-sent
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    visible: "sent while offline"
+    timeout: 60000
+- takeScreenshot: l19-b-received
