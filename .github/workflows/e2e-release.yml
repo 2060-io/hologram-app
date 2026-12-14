@@ -1,0 +1,18 @@
+name: E2E release
+
+on:
+  push:
+    branches: [feature/545-e2e-release]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    uses: ./.github/workflows/e2e-android.yml
+    with:
+      tags: upgrade
+      start-stack: true
+      last-release: true
