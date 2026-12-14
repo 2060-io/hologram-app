@@ -60,8 +60,10 @@ tags: [local]
 - tapOn: { id: "chat-message-list" }
 - waitForAnimationToEnd
 - tapOn: { id: "composer-input" }
-- longPressOn: { id: "composer-input" }
-- tapOn: "Paste"
+- runFlow:
+    file: ../subflows/paste-into.yaml
+    env:
+      FIELD: composer-input
 - assertVisible:
     id: "composer-input"
     text: "message from Bob"
