@@ -65,6 +65,28 @@ tags: [external, svc-demo-issuer-accredited]
     file: ../subflows/switch-app.yaml
     env:
       APP_ID: io.twentysixty.mobileagent.dev
+- back
+- tapOn: { id: "chats-tab" }
+- tapOn: "Bob"
+- tapOn: { id: "chat-presentation-credential" }
+- extendedWaitUntil:
+    visible: { id: "credential-presented-claims" }
+    timeout: 30000
+- assertVisible: "Playground Visitor"
+- assertNotVisible: { id: "credential-presented-view-in-chat" }
+- takeScreenshot: x16-a-chat-claims
+- tapOn: { id: "credential-presented-done" }
+- extendedWaitUntil:
+    visible: { id: "chat-screen" }
+    timeout: 20000
+- tapOn: { id: "chat-back" }
+- tapOn: { id: "wallet-tab" }
+- tapOn:
+    id: "wallet-credential-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: { id: "credential-details-screen" }
+    timeout: 20000
 - tapOn: { id: "credential-details-present" }
 - tapOn: { id: "present-select-all" }
 - tapOn: { id: "present-submit" }
@@ -93,7 +115,7 @@ tags: [external, svc-demo-issuer-accredited]
     env:
       APP_ID: io.twentysixty.mobileagent.dev
 - tapOn: { id: "credential-details-present" }
-- tapOn: { id: "present-select-all" }
+- tapOn: "Name"
 - tapOn: { id: "present-create-qr" }
 - extendedWaitUntil:
     visible: { id: "present-qr-code" }
@@ -157,6 +179,8 @@ tags: [external, svc-demo-issuer-accredited]
 - extendedWaitUntil:
     visible: { id: "credential-presented-claims" }
     timeout: 30000
+- assertVisible: "Playground Visitor"
+- assertNotVisible: "Demo id"
 - takeScreenshot: x16-a-presented
 - runFlow:
     file: ../subflows/wait.yaml
