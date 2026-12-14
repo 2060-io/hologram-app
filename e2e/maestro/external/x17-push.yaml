@@ -1,0 +1,53 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [external, push]
+---
+- runFlow: ../subflows/signup-both.yaml
+- runFlow: ../subflows/connect-peers.yaml
+
+- tapOn: "Bob"
+- extendedWaitUntil:
+    visible: { id: "composer-input" }
+    timeout: 30000
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+# The app closes its mediator socket in the background, and a message that comes before that sends no push
+- runFlow:
+    file: ../subflows/wait.yaml
+    env:
+      MS: 10000
+- tapOn: { id: "composer-input" }
+- inputText: "push from Bob"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: { id: "message-state-(submitted|received|viewed)" }
+    timeout: 60000
+# The chat of Bob shows the same text as the notification, so leave it first
+- pressKey: Home
+- runScript:
+    file: ../scripts/notification.js
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      TEXT: push from Bob
+- extendedWaitUntil:
+    visible: "push from Bob"
+    timeout: 15000
+- takeScreenshot: x17-notification
+- tapOn: "push from Bob"
+- extendedWaitUntil:
+    visible: "Hologram Locked|Authenticate to open .*"
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      visible: "Hologram Locked|Authenticate to open .*"
+    file: ../subflows/unlock.yaml
+- extendedWaitUntil:
+    visible: { id: "chat-screen" }
+    timeout: 30000
+- assertVisible: "Bob"
+- extendedWaitUntil:
+    visible: "push from Bob"
+    timeout: 30000
+- takeScreenshot: x17-chat

@@ -20,8 +20,4 @@ The suites run on Android only. On iOS, check the flows of these two tables by h
 - [ ] Share text, an image and a video from another app on iOS (share extension)
 - [ ] Push notification on iOS while the app is in the background
 - [ ] MRZ scan and eMRTD read through NFC
-
-## Until the release job exists (#545)
-
-- [ ] Upgrade: with the previous release, add a P2P contact and exchange a video, an image and a voice note, then get a credential from the demo chatbot and present it. Install the new build over it. Everything is still there and more messages go through.
-- [ ] Push notification on Android while the app is in the background
+- [ ] Upgrade: with the previous release, send a video and a voice note to a P2P contact, and get a credential from the demo chatbot. Install the new build over it. The media still opens, and the chatbot accepts the credential.

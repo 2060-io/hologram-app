@@ -10,9 +10,15 @@ const MEDIA = {
   png: { mime: 'image/png', table: 'images' },
   mp4: { mime: 'video/mp4', table: 'video' },
 }
+const APKS = ['dev.apk', 'staging.apk']
 const AUDIO_START = /^.* player piid:(\d+) event:started/gm
 const AUDIO_START_TIMEOUT_MS = 15000
 const AUDIO_POLL_MS = 500
+const NOTIFICATION_TIMEOUT_MS = 90000
+const NOTIFICATION_POLL_MS = 2000
+// Maestro closes a request after 5 minutes
+const TAKE_TIMEOUT_MS = 240000
+const TAKE_POLL_MS = 500
 
 const adbShell = (args) => execFileSync('adb', ['shell', ...args], { encoding: 'utf8', timeout: 30000 })
 
@@ -64,6 +70,17 @@ const view = ({ appId, link }) => {
   return amStart(['-a', 'android.intent.action.VIEW', '-d', `'${link}'`, '-p', appId])
 }
 
+const install = ({ build }) => {
+  const dir = { previous: 'e2e-apks-previous', current: 'e2e-apks' }[build]
+  if (!dir) throw new Error(`unknown build ${build}`)
+  if (build === 'previous') {
+    for (const appId of APP_IDS) execFileSync('adb', ['uninstall', appId], { timeout: 60000 })
+  }
+  return APKS.map((apk) =>
+    execFileSync('adb', ['install', '-r', `${dir}/${apk}`], { encoding: 'utf8', timeout: 120000 })
+  ).join('')
+}
+
 const uidOf = (appId) => {
   if (!APP_IDS.has(appId)) throw new Error(`unknown app ${appId}`)
   const uid = adbShell(['cmd', 'package', 'list', 'packages', '-U', appId])
@@ -102,6 +119,36 @@ const audioPlayed = async ({ appId }) => {
   throw new Error(`${appId} started no audio player in ${AUDIO_START_TIMEOUT_MS / 1000} s`)
 }
 
+const notification = async ({ appId, text }) => {
+  if (!APP_IDS.has(appId)) throw new Error(`unknown app ${appId}`)
+  const deadline = Date.now() + NOTIFICATION_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    const records = adbShell(['dumpsys', 'notification', '--noredact']).split('NotificationRecord(')
+    if (records.some((record) => record.includes(`pkg=${appId} `) && record.includes(text))) {
+      adbShell(['cmd', 'statusbar', 'expand-notifications'])
+      return `${appId} shows ${text}`
+    }
+    await sleep(NOTIFICATION_POLL_MS)
+  }
+  throw new Error(`${appId} shows no notification with "${text}" after ${NOTIFICATION_TIMEOUT_MS / 1000} s`)
+}
+
+const shared = new Map()
+
+const put = ({ key, value }) => {
+  shared.set(key, value)
+  return `put ${key}`
+}
+
+const take = async ({ key }) => {
+  const deadline = Date.now() + TAKE_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    if (shared.has(key)) return shared.get(key)
+    await sleep(TAKE_POLL_MS)
+  }
+  throw new Error(`the other device did not put ${key} in ${TAKE_TIMEOUT_MS / 1000} s`)
+}
+
 const readBody = async (req) => {
   let body = ''
   for await (const chunk of req) body += chunk
@@ -110,7 +157,16 @@ const readBody = async (req) => {
 
 createServer(async (req, res) => {
   try {
-    const route = { '/share': share, '/view': view, '/audio-arm': audioArm, '/audio-played': audioPlayed }[req.url]
+    const route = {
+      '/share': share,
+      '/view': view,
+      '/install': install,
+      '/audio-arm': audioArm,
+      '/audio-played': audioPlayed,
+      '/notification': notification,
+      '/put': put,
+      '/take': take,
+    }[req.url]
     if (req.method !== 'POST' || !route) throw new Error(`no route ${req.method} ${req.url}`)
     const output = await route(await readBody(req))
     res.writeHead(200).end(output)
