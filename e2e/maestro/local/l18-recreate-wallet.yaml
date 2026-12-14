@@ -1,0 +1,50 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [local, android-only]
+---
+- runFlow:
+    file: ../subflows/signup.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      NAME: Alice
+
+- tapOn: { id: "settings-tab" }
+- scrollUntilVisible:
+    element: { id: "settings-delete-wallet" }
+- tapOn: { id: "settings-delete-wallet" }
+- waitForAnimationToEnd
+- tapOn: { id: "modal-confirm" }
+- waitForAnimationToEnd
+- tapOn: "Yes, delete"
+- runFlow:
+    file: ../subflows/signup-again.yaml
+    env:
+      NAME: Carol
+- takeScreenshot: l18-after-settings-delete
+
+- tapOn: { id: "settings-tab" }
+- scrollUntilVisible:
+    element: { id: "settings-display-name" }
+    direction: UP
+- assertVisible: "Carol"
+- tapOn:
+    id: "settings-display-name"
+    repeat: 7
+    delay: 200
+- extendedWaitUntil:
+    visible: "Developer mode enabled"
+    timeout: 10000
+- tapOn: "OK"
+- scrollUntilVisible:
+    element: { id: "settings-developer" }
+- tapOn: { id: "settings-developer" }
+- scrollUntilVisible:
+    element: { id: "developer-delete-wallet" }
+- tapOn: { id: "developer-delete-wallet" }
+- waitForAnimationToEnd
+- tapOn: "Yes, delete"
+- tapOn: "Skip, I want a new wallet"
+- runFlow:
+    file: ../subflows/signup-again.yaml
+    env:
+      NAME: Dave
+- takeScreenshot: l18-after-developer-delete
