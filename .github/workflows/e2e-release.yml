@@ -10,12 +10,13 @@ permissions:
   contents: read
 
 jobs:
-  upgrade:
+  local:
     uses: ./.github/workflows/e2e-android.yml
     with:
-      tags: upgrade
+      tags: smoke,local,upgrade
       start-stack: true
       last-release: true
+      shards: '[1, 2, 3, 4]'
 
   live:
     uses: ./.github/workflows/e2e-android.yml
@@ -23,9 +24,3 @@ jobs:
       tags: live
       start-stack: true
       live: true
-
-  push:
-    uses: ./.github/workflows/e2e-android.yml
-    with:
-      tags: push
-      envfile: .env.e2e-dev

@@ -12,7 +12,16 @@ env:
   MINIO_USERNAME: ${{ secrets.MINIO_USERNAME }}
   MINIO_PASSWORD: ${{ secrets.MINIO_PASSWORD }}
 jobs:
+  e2e:
+    uses: ./.github/workflows/e2e-release.yml
+
+  # A failure of any earlier job skips the builds, so no job may depend on the external suite
+  e2e-external:
+    uses: ./.github/workflows/e2e-external.yml
+
+  # The E2E suite runs first, because semantic-release creates the tag of the version
   semantic-release:
+    needs: [e2e]
     runs-on: ubuntu-latest
     outputs:
       new-release-version: ${{ steps.semantic.outputs.new_release_version }}
