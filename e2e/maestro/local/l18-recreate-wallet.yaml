@@ -42,6 +42,7 @@ tags: [local, android-only]
 - tapOn: { id: "developer-delete-wallet" }
 - waitForAnimationToEnd
 - tapOn: "Yes, delete"
+- tapOn: "Skip, I want a new wallet"
 - runFlow:
     file: ../subflows/signup-again.yaml
     env:
