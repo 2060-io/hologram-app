@@ -2,7 +2,14 @@ name: E2E local iOS
 
 on:
   push:
-    branches: [feature/544-e2e-ios]
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'patches/**'
+      - 'e2e/**'
+      - '.github/workflows/e2e-local-ios.yml'
   pull_request:
     branches: [main]
     paths:
@@ -19,30 +26,32 @@ permissions:
 
 concurrency:
   group: e2e-local-ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   HOLOGRAM_E2E: '1'
 
 jobs:
-  e2e:
-    name: Build the apps and run the flows
+  build:
+    name: Build the apps
     runs-on: macos-latest
-    timeout-minutes: 250
+    timeout-minutes: 120
+    outputs:
+      app-key: ${{ steps.app-cache.outputs.cache-primary-key }}
     env:
-      E2E_OUT: ${{ github.workspace }}/e2e-out
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_MAXSIZE: 1500M
     steps:
       - name: Checkout hologram-app
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-      - name: Restore the apps
+      - name: Look for the apps in the cache
         id: app-cache
         uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: e2e-apps
           key: e2e-ios-apps-${{ hashFiles('ios/**', 'src/**', 'modules/**', 'patches/**', 'shims/**', 'package.json', 'pnpm-lock.yaml', 'index.js', 'app.json', 'firebase.json', 'metro.config.js', 'babel.config.js', 'react-native.config.js', '.env.e2e-*', 'e2e/ci/build-ios.sh') }}
+          lookup-only: true
       - name: Setup pnpm
         if: steps.app-cache.outputs.cache-hit != 'true'
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
@@ -105,7 +114,7 @@ jobs:
         if: steps.app-cache.outputs.cache-hit != 'true'
         run: ccache -s
       - name: Save the apps
-        if: github.event_name != 'pull_request' && steps.app-cache.outputs.cache-hit != 'true'
+        if: steps.app-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: e2e-apps
@@ -124,6 +133,37 @@ jobs:
         with:
           path: ~/Library/Caches/ccache
           key: ${{ steps.ccache-cache.outputs.cache-primary-key }}
+
+  flows:
+    name: Run the flows (shard ${{ matrix.shard }})
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      E2E_OUT: ${{ github.workspace }}/e2e-out
+    steps:
+      - name: Checkout hologram-app
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - name: Restore the apps
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: e2e-apps
+          key: ${{ needs.build.outputs.app-key }}
+          fail-on-cache-miss: true
+      - name: Setup Node.js v22
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org/'
+          package-manager-cache: false
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: '26.6.0'
       - name: Install MinIO, Caddy, zbar and Postgres
         run: brew install minio minio-mc caddy zbar postgresql@17
       - name: Restore the stack builds
@@ -141,7 +181,7 @@ jobs:
           sudo scutil --set HostName hologram-e2e && sudo hostname hologram-e2e
           e2e/stack/start-native.sh
       - name: Save the stack builds
-        if: github.event_name != 'pull_request' && steps.stack-cache.outputs.cache-hit != 'true'
+        if: steps.stack-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
@@ -190,8 +230,11 @@ jobs:
           echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
           echo "MAESTRO_DRIVER_STARTUP_TIMEOUT=300000" >> "$GITHUB_ENV"
       - name: Run the flows
-        timeout-minutes: 170
-        run: e2e/ci/run-flows-ios.sh smoke,local
+        timeout-minutes: 75
+        env:
+          SHARD: ${{ strategy.job-index }}
+          SHARDS: ${{ strategy.job-total }}
+        run: e2e/ci/run-flows-ios.sh smoke,local "$SHARD" "$SHARDS"
       - name: Stop the stack and collect the crash reports
         if: always()
         run: |
@@ -208,12 +251,12 @@ jobs:
       - name: Summary
         if: always()
         env:
-          SUMMARY_TITLE: E2E flows on iOS
+          SUMMARY_TITLE: iOS shard ${{ matrix.shard }}
         run: python3 e2e/ci/summary.py "$E2E_OUT"
       - name: Upload the files of the failed flows
         if: ${{ !success() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: e2e-ios-out
+          name: e2e-ios-out-${{ matrix.shard }}
           path: e2e-out
           retention-days: 3

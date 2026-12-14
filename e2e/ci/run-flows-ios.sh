@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
-TAGS=${1:?usage: run-flows-ios.sh <maestro tags>}
+TAGS=${1:?usage: run-flows-ios.sh <maestro tags> [shard index] [shard count]}
+SHARD=${2:-0}
+SHARDS=${3:-1}
 UDID=${UDID:?UDID is required}
 OUT=${E2E_OUT:-e2e-out}
 [[ $OUT = /* ]] || OUT=$PWD/$OUT
@@ -24,8 +26,11 @@ for flow in e2e/maestro/*/*.yaml; do
   done
 done
 SELECTED=()
+i=0
 while read -r flow; do
-  [[ -n $flow ]] && SELECTED+=("$flow")
+  [[ -z $flow ]] && continue
+  ((i % SHARDS == SHARD)) && SELECTED+=("$flow")
+  i=$((i + 1))
 done < <(printf '%s\n' ${FLOWS[@]+"${FLOWS[@]}"} | grep -E "${FLOW_FILTER:-.}" | sort)
 FLOWS=(${SELECTED[@]+"${SELECTED[@]}"})
 ((${#FLOWS[@]} == 0)) && { echo "no flow with the tags $TAGS matches ${FLOW_FILTER:-.}"; exit 1; }
