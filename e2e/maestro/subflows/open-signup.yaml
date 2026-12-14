@@ -6,6 +6,7 @@ appId: ${APP_A}
 # An open prompt that an earlier flow left behind stays over every app
 - runFlow:
     when:
+      platform: iOS
       visible: "Open in .*\\?"
     commands:
       - tapOn: "Cancel"

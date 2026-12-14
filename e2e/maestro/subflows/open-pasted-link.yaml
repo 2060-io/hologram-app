@@ -1,9 +1,14 @@
 appId: ${APP_A}
 ---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - longPressOn: { id: "scan-link-input" }
 # The slow iOS simulator can drop a long press or a tap, so each step retries until its screen shows
 - repeat:
     times: 3
     while:
+      platform: iOS
       notVisible: "Paste"
     commands:
       - longPressOn: { id: "scan-link-input" }
@@ -12,9 +17,14 @@ appId: ${APP_A}
           timeout: 5000
           optional: true
 - tapOn: "Paste"
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "scan-link-open" }
 - repeat:
     times: 3
     while:
+      platform: iOS
       notVisible: { id: "invitation-screen" }
     commands:
       - tapOn: { id: "scan-link-open" }

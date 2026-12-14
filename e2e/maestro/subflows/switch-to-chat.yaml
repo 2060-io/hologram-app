@@ -7,6 +7,7 @@ appId: ${APP_A}
 # iOS can kill a backgrounded app, and the relaunch opens on the chat list
 - runFlow:
     when:
+      platform: iOS
       visible: { id: "chats-list" }
       notVisible: { id: "chat-screen" }
     commands:
