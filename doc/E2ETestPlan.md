@@ -399,8 +399,8 @@ sends.
 | Workflow | Trigger | Jobs | Run time (estimate) |
 | --- | --- | --- | --- |
 | `ci.yml` (exists) | Each PR | Style, types | 3 min |
-| `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 85 min with a cold build and about 75 min with warm caches, if each flow signs up and connects again (estimate, section 11.1) |
-| `e2e-local-ios.yml` | PRs that change native iOS files (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`), on request | iOS simulator build, native stack, local suite | 60–80 min |
+| `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 45 min with an app build, 30 min with the cached app (4 emulators) |
+| `e2e-local-ios.yml` | PRs that change native iOS files or the flows (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`, `e2e/**`), on request | iOS simulator build, native stack, local suite | About 100 min with an app build, 60 min with the cached app (4 simulators) |
 | `e2e-external.yml` | On request (`workflow_dispatch`, or the label `e2e-external` on a PR) | Preflight, Android `devE2e` with `.env.e2e-dev`, external suite | 40–60 min |
 | `e2e-release.yml` | Called by the release workflows | Local suite (Android and iOS), L17 (upgrade), two-emulator live mode, external suite | 90–120 min |
 
