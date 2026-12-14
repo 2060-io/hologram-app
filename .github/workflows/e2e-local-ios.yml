@@ -138,7 +138,7 @@ jobs:
     name: Run the flows (shard ${{ matrix.shard }})
     needs: build
     runs-on: macos-latest
-    timeout-minutes: 110
+    timeout-minutes: 135
     strategy:
       fail-fast: false
       matrix:
@@ -230,7 +230,7 @@ jobs:
           echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
           echo "MAESTRO_DRIVER_STARTUP_TIMEOUT=300000" >> "$GITHUB_ENV"
       - name: Run the flows
-        timeout-minutes: 75
+        timeout-minutes: 100
         env:
           SHARD: ${{ strategy.job-index }}
           SHARDS: ${{ strategy.job-total }}
@@ -253,8 +253,8 @@ jobs:
         env:
           SUMMARY_TITLE: iOS shard ${{ matrix.shard }}
         run: python3 e2e/ci/summary.py "$E2E_OUT"
-      - name: Upload the files of the failed flows
-        if: ${{ !success() }}
+      - name: Upload the files of the failed and repeated flows
+        if: ${{ !success() || hashFiles('e2e-out/retried.txt') != '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: e2e-ios-out-${{ matrix.shard }}

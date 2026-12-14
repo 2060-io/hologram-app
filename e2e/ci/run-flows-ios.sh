@@ -56,9 +56,18 @@ for flow in "${FLOWS[@]}"; do
       -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
       --format junit --output "$OUT/junit/$name.xml" \
       --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && passed=1 && break
+    if (($? == 142)); then
+      echo "$name ran past 25 minutes"
+      CODE=1
+      break
+    fi
     # The XCUITest driver sometimes drops between flows or times out snapshotting the screen
     if ((attempt < 3)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -qE "unreachable while processing|Timed out snapshotting" "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
       echo "the XCUITest driver dropped before $name, running it again"
+      echo "$name" >>"$OUT/retried.txt"
+      mkdir -p "$OUT/maestro/$name"
+      mv "$OUT/junit/$name.xml" "$OUT/maestro/$name/" 2>/dev/null
+      mv "$OUT/maestro/$name" "$OUT/maestro/$name.attempt$attempt"
       continue
     fi
     CODE=1
@@ -75,7 +84,7 @@ for flow in "${FLOWS[@]}"; do
       rm -rf "$data/Documents/hologramLogs"/*
     fi
   done
-  [[ -n $passed ]] && rm -rf "$OUT/recordings/$name.mp4" "$OUT/maestro/$name" "$OUT/app-logs/$name"
+  [[ -n $passed ]] && ! grep -qx "$name" "$OUT/retried.txt" 2>/dev/null && rm -rf "$OUT/recordings/$name.mp4" "$OUT/maestro/$name" "$OUT/app-logs/$name"
 done
 
 kill "$LOGS" "$HELPER" 2>/dev/null
