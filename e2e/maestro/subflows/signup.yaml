@@ -10,6 +10,7 @@ appId: ${APP_A}
 - repeat:
     times: 3
     while:
+      platform: iOS
       notVisible: { id: "profile-name-input", text: "${NAME}" }
     commands:
       - eraseText: 20

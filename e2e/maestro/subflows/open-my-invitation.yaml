@@ -1,9 +1,14 @@
 appId: ${APP_A}
 ---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "settings-my-invitation" }
 # The slow iOS simulator can drop a tap, so it retries until the invitation screen shows
 - repeat:
     times: 3
     while:
+      platform: iOS
       notVisible: { id: "my-invitation-close" }
     commands:
       - runFlow:

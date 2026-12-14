@@ -7,6 +7,7 @@ appId: ${APP_A}
 # The simulator sometimes kills the app right after it comes to the front, leaving the home screen
 - runFlow:
     when:
+      platform: iOS
       visible: { id: "spotlight-pill" }
     commands:
       - launchApp:
@@ -16,4 +17,20 @@ appId: ${APP_A}
 - runFlow:
     file: unlock.yaml
     when:
+      platform: iOS
       visible: "Hologram Locked|Authenticate to open .*|Face ID"
+# A when condition that does not match waits 7 s, so Android looks for the lock with a short timeout
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          optional: true
+          commands:
+            - extendedWaitUntil:
+                visible: "Hologram Locked|Authenticate to open .*"
+                timeout: 1500
+            - runFlow: unlock.yaml
+      - extendedWaitUntil:
+          notVisible: "Hologram Locked|Authenticate to open .*"
+          timeout: 20000

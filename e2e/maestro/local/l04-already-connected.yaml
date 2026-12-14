@@ -64,10 +64,15 @@ tags: [local]
     visible: { id: "invitation-accept" }
     timeout: 30000
 - assertNotVisible: { id: "invitation-already-connected" }
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "invitation-accept" }
 # A tap on the iOS simulator is sometimes lost
 - repeat:
     times: 3
     while:
+      platform: iOS
       visible: { id: "invitation-accept" }
     commands:
       - tapOn: { id: "invitation-accept" }
