@@ -44,6 +44,7 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "developer-env-option" }
     timeout: 10000
+- waitForAnimationToEnd
 - tapOn: "https://webrtc.2060.io"
 - extendedWaitUntil:
     notVisible: { id: "developer-env-option" }

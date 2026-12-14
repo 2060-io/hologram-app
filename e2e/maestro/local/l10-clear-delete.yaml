@@ -19,6 +19,7 @@ tags: [local]
 - assertVisible: "message before clear"
 
 - tapOn: { id: "chat-header-name" }
+- waitForAnimationToEnd
 - tapOn: { id: "connection-details-clear-chat" }
 - waitForAnimationToEnd
 - tapOn: { id: "modal-confirm" }
@@ -32,6 +33,7 @@ tags: [local]
 - takeScreenshot: l10-a-cleared
 
 - tapOn: { id: "chat-header-name" }
+- waitForAnimationToEnd
 - tapOn: { id: "connection-details-delete" }
 - waitForAnimationToEnd
 - tapOn: { id: "modal-confirm" }

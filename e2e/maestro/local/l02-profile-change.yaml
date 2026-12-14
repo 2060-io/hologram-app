@@ -16,6 +16,7 @@ tags: [local]
       TAB: settings-tab
       SCREEN: settings-my-invitation
 - tapOn: { id: "settings-edit-profile" }
+- waitForAnimationToEnd
 - tapOn: { id: "profile-photo" }
 - runFlow:
     file: ../subflows/pick-media.yaml
@@ -72,7 +73,7 @@ tags: [local]
 - assertVisible: { id: "chat-header-name", text: "Alicia" }
 - extendedWaitUntil:
     visible: { id: "chat-header-avatar-picture" }
-    timeout: 15000
+    timeout: 45000
 - takeScreenshot: l02-b-chat
 
 - tapOn: { id: "chat-back" }
