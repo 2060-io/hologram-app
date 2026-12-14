@@ -30,6 +30,7 @@ appId: ${APP_A}
     env:
       TAB: scan-tab
       SCREEN: scan-link-tab
+- waitForAnimationToEnd
 - tapOn: { id: "scan-link-tab" }
 - runFlow: open-pasted-link.yaml
 - extendedWaitUntil:

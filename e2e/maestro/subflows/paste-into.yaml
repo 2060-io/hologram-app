@@ -11,6 +11,7 @@ appId: ${APP_A}
       platform: iOS
       notVisible: "Paste"
     commands:
+      - waitForAnimationToEnd
       - longPressOn: { id: "${FIELD}" }
       - extendedWaitUntil:
           visible: "Paste"

@@ -1,6 +1,7 @@
 appId: ${APP_A}
 ---
 - tapOn: { id: "composer-attach" }
+- waitForAnimationToEnd
 - tapOn: { id: "attachment-file-gallery" }
 - runFlow:
     file: pick-media.yaml

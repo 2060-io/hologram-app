@@ -15,7 +15,9 @@ tags: [local]
 - scrollUntilVisible:
     element: { id: "settings-privacy" }
 - tapOn: { id: "settings-privacy" }
+- waitForAnimationToEnd
 - tapOn: { id: "privacy-screen-lock-timeout" }
+- waitForAnimationToEnd
 - tapOn: { id: "privacy-timeout-0" }
 - extendedWaitUntil:
     visible: ".*Inst"
