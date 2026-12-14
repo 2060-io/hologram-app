@@ -1,0 +1,22 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "${TAB}", retryTapIfNoChange: true }
+# The slow iOS simulator can drop the tap
+- repeat:
+    times: 3
+    while:
+      platform: iOS
+      notVisible: { id: "${SCREEN}" }
+    commands:
+      - tapOn: { id: "${TAB}" }
+      - extendedWaitUntil:
+          visible: { id: "${SCREEN}" }
+          timeout: 5000
+          optional: true
+- runFlow:
+    when: {platform: iOS}
+    commands:
+      - assertVisible: { id: "${SCREEN}" }

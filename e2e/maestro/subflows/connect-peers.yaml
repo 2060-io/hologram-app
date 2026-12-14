@@ -4,20 +4,32 @@ appId: ${APP_A}
     file: switch-app.yaml
     env:
       APP_ID: ${APP_A}
-- tapOn: { id: "settings-tab", retryTapIfNoChange: true }
+- runFlow:
+    file: open-tab.yaml
+    env:
+      TAB: settings-tab
+      SCREEN: settings-my-invitation
 - runFlow: open-my-invitation.yaml
 - extendedWaitUntil:
     visible: { id: "my-invitation-share" }
     timeout: 20000
 - runFlow: copy-invitation.yaml
 - tapOn: { id: "my-invitation-close" }
-- tapOn: { id: "chats-tab", retryTapIfNoChange: true }
+- runFlow:
+    file: open-tab.yaml
+    env:
+      TAB: chats-tab
+      SCREEN: chats-list
 
 - runFlow:
     file: switch-app.yaml
     env:
       APP_ID: ${APP_B}
-- tapOn: { id: "scan-tab", retryTapIfNoChange: true }
+- runFlow:
+    file: open-tab.yaml
+    env:
+      TAB: scan-tab
+      SCREEN: scan-link-tab
 - tapOn: { id: "scan-link-tab" }
 - runFlow: open-pasted-link.yaml
 - extendedWaitUntil:
