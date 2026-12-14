@@ -41,3 +41,11 @@ export async function closeMediatorSocket(agent: MobileAgent, reasons: string, o
   agent.config.logger.warn(`Reconnecting to the mediator (${reasons})`)
   wsTransport.closeSocketByConnectionId(mediatorConnection.id)
 }
+
+export async function isMediatorDown(agent: MobileAgent): Promise<boolean> {
+  const mediatorConnection = await agent.didcomm.mediationRecipient.findDefaultMediatorConnection()
+  const wsTransport = agent.didcomm.outboundTransports.find(
+    (transport): transport is MobileWsOutboundTransport => transport instanceof MobileWsOutboundTransport
+  )
+  return Boolean(mediatorConnection && wsTransport && !wsTransport.isConnectedTo(mediatorConnection.id))
+}
