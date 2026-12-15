@@ -41,6 +41,18 @@ tags: [local]
     timeout: 10000
 - assertVisible: { id: "chat-row-.*" }
 
+# A second tap on a slow phone must not open the same chat twice
+- doubleTapOn: { id: "chat-row-.*" }
+- extendedWaitUntil:
+    visible: { id: "composer-input" }
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: { id: "chat-back" }
+- extendedWaitUntil:
+    notVisible: { id: "chat-back" }
+    timeout: 10000
+- assertVisible: { id: "chat-row-.*" }
+
 - swipe:
     from: { id: "chat-row-.*" }
     direction: LEFT
