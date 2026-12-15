@@ -82,4 +82,9 @@ tags: [local]
     visible: "sent after unblock"
     timeout: 60000
 - assertNotVisible: "sent while blocked"
+# The first features answer of B was sent while B was blocked, so A has to ask again
+- extendedWaitUntil:
+    visible: { id: "composer-attach" }
+    timeout: 60000
+- assertVisible: { id: "composer-mic" }
 - takeScreenshot: l09-a-unblocked

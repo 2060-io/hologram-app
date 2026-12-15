@@ -8,6 +8,7 @@ import { NavigationStackParams } from '@src/components/Navigation/NavigationProp
 import { IS_IOS } from '@src/constants'
 import { useChats, useConnectionByParentConnectionId, useMobileAgent, useUserProfile } from '@src/hooks/agent'
 import { deleteConnection } from '@src/hooks/agent/connections'
+import { useUnblockConnection } from '@src/hooks/agent/useUnblockConnection'
 import { useTheme } from '@src/hooks/providers/ThemeProvider'
 import { useScrollSwipeDown } from '@src/hooks/useScrollSwipeDown'
 import { createOobInvitation, MobileAgent } from '@src/services/agent'
@@ -18,7 +19,6 @@ import {
   isBlocked,
   isService,
   isTerminated,
-  unblockConnection,
 } from '@src/utils/connectionUtils'
 import { markNewConnectionNotificationAsViewed } from '@src/utils/pushNotificationsUtils'
 import { screenHeight } from '@src/utils/responsiveUtils'
@@ -57,6 +57,7 @@ const BaseConnectionDetails = ({
   const theme = useTheme()
   const styles = getStyles(theme)
   const { agent } = useMobileAgent()
+  const unblockConnection = useUnblockConnection()
   const { userProfileData } = useUserProfile()
   const { clearChat, findOrCreateThread } = useChats()
   const { handleScrollBeginDrag, handleScrollEndDrag } = useScrollSwipeDown({
