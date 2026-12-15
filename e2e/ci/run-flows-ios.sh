@@ -44,6 +44,14 @@ xcrun simctl spawn "$UDID" log stream --style compact \
   --predicate 'process == "Dev" OR process == "Staging" OR category == "pinningDb" OR ((process == "runningboardd" OR process == "SpringBoard") AND eventMessage CONTAINS "mobileagent")' >"$OUT/simulator.log" 2>&1 &
 LOGS=$!
 
+# A simulator that just booted can starve the runner for minutes, and the first flow then times out
+for _ in {1..20}; do
+  load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+  echo "load $load before the first flow"
+  ((load < 12)) && break
+  sleep 15
+done
+
 CODE=0
 for flow in "${FLOWS[@]}"; do
   name=$(basename "$flow" .yaml)

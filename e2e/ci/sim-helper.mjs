@@ -20,9 +20,9 @@ const view = ({ appId, link }) => {
 const faceId = () => {
   for (let attempt = 1; ; attempt++) {
     try {
-      return simctl(['spawn', UDID, 'notifyutil', '-p', 'com.apple.BiometricKit_Sim.pearl.match'], 15000)
+      return simctl(['spawn', UDID, 'notifyutil', '-p', 'com.apple.BiometricKit_Sim.pearl.match'], 20000)
     } catch (error) {
-      if (attempt === 2) throw error
+      if (attempt === 5) throw error
     }
   }
 }
