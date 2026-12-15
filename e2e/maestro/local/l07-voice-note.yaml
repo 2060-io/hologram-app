@@ -67,9 +67,7 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "chat-voice-note" }
     timeout: 60000
-- extendedWaitUntil:
-    notVisible: { id: "message-state-created" }
-    timeout: 120000
+- runFlow: ../subflows/wait-upload.yaml
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
     timeout: 30000

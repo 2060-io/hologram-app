@@ -82,6 +82,8 @@ for flow in "${FLOWS[@]}"; do
     break
   done
 
+  grep -qE 'Tap on id: chat-.*-retry COMPLETED' "$OUT/maestro/$name/maestro.log" 2>/dev/null && echo "an upload failed in $name and the retry button was used"
+
   kill -INT "$RECORDER" 2>/dev/null
   wait "$RECORDER" 2>/dev/null
   mkdir -p "$OUT/app-logs/$name"

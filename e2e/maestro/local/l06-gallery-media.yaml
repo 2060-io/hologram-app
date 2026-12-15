@@ -41,9 +41,10 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "chat-image" }
     timeout: 60000
+- runFlow: ../subflows/wait-upload.yaml
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
-    timeout: 120000
+    timeout: 30000
 - runFlow:
     file: ../subflows/send-gallery-media.yaml
     env:
@@ -52,9 +53,7 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "chat-video" }
     timeout: 120000
-- extendedWaitUntil:
-    notVisible: { id: "message-state-created" }
-    timeout: 180000
+- runFlow: ../subflows/wait-upload.yaml
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
     timeout: 30000
@@ -127,9 +126,7 @@ tags: [local]
       id: "chat-image"
       below: "marker one from Bob"
     timeout: 60000
-- extendedWaitUntil:
-    notVisible: { id: "message-state-created" }
-    timeout: 120000
+- runFlow: ../subflows/wait-upload.yaml
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
     timeout: 30000
@@ -192,9 +189,7 @@ tags: [local]
       id: "chat-video"
       below: "marker two from Bob"
     timeout: 120000
-- extendedWaitUntil:
-    notVisible: { id: "message-state-created" }
-    timeout: 180000
+- runFlow: ../subflows/wait-upload.yaml
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
     timeout: 30000
