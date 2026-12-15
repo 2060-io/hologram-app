@@ -158,6 +158,8 @@ export const FileUploadDownloadProvider: React.FC<Props> = ({ children }) => {
           throw e
         }
 
+        // setMetadata rewrites the whole record, so a late progress write would undo the paths and the state
+        let progressWrite = Promise.resolve()
         const { promise } = downloadFile({
           fromUrl: uri,
           toFile: downloadLocalFilePath,
@@ -166,12 +168,14 @@ export const FileUploadDownloadProvider: React.FC<Props> = ({ children }) => {
           progress: (progress) => {
             if (item.byteCount) {
               const currentProgress = Math.ceil((progress.bytesWritten / item.byteCount) * 100)
-              agent.modules.media.setMetadata(mediaRecord.id, 'mediaDownloadProgress', currentProgress)
+              progressWrite = progressWrite
+                .then(() => agent.modules.media.setMetadata(mediaRecord.id, 'mediaDownloadProgress', currentProgress))
+                .catch((error) => logError(`Error saving the download progress of ${mediaRecord.id}`, error))
               log(`Download media from ${uri} progress: ${currentProgress}%`)
             }
           },
         })
-        const result = await promise
+        const result = await promise.finally(() => progressWrite)
         if (result.statusCode !== 200 || result.bytesWritten === 0) {
           throw new Error(`Download failed for file ${uri} with next result: ${JSON.stringify(result)}`)
         }
