@@ -323,7 +323,7 @@ must decide if the flows that need a connection can share one (section 8).
 | L02 | Change the profile. The peer sees the new name and picture. | Settings: modify profile |
 | L03 | A shares its invitation link (system "Copy"). B pastes it in the Scan "link" tab. The connection completes on the two sides. | P2P connection |
 | L04 | B opens the same link again: "You are already connected". A refreshes the invitation. B connects as a new contact. | Settings: invitation |
-| L05 | Text, in the two directions. Receipts (ticks). | Chat |
+| L05 | Text, in the two directions. Receipts (ticks). Messages with basic markdown show formatted in the chat and as plain text in the chat list. | Chat |
 | L06 | Image and video from the gallery, in the two directions. Download and preview on the receiver. | Chat |
 | L07 | Voice note (long press). The receiver gets it. The emulator records no host audio, so the flow does not examine the sound. | Chat |
 | L08 | Reaction, reply, copy, delete, report | Chat screen features |
