@@ -45,17 +45,20 @@ tags: [local]
     timeout: 10000
 - assertVisible: { id: "chat-row-.*" }
 
-# A second tap on a slow phone must not open the same chat twice
-- doubleTapOn: { id: "chat-row-.*" }
+# Opening the chat from its contact details must not add a second copy of it
+- tapOn: { id: "chat-row-.*" }
+- tapOn: { id: "chat-header-name" }
+- tapOn: { id: "connection-action-text" }
 - extendedWaitUntil:
     visible: { id: "composer-input" }
     timeout: 20000
 - waitForAnimationToEnd
 - tapOn: { id: "chat-back" }
+- tapOn: { id: "connection-details-done" }
 - extendedWaitUntil:
-    notVisible: { id: "chat-back" }
+    visible: { id: "chats-filter" }
     timeout: 10000
-- assertVisible: { id: "chat-row-.*" }
+- assertNotVisible: { id: "chat-back" }
 
 - swipe:
     from: { id: "chat-row-.*" }

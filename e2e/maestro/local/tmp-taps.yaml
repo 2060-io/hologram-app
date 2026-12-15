@@ -1,0 +1,17 @@
+appId: ${APP_A}
+tags: [local]
+---
+- runFlow: ../subflows/signup-both.yaml
+- runFlow: ../subflows/connect-peers.yaml
+- tapOn:
+    id: "chat-row-.*"
+    repeat: 4
+    delay: 10
+- extendedWaitUntil:
+    visible: { id: "composer-input" }
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: { id: "chat-back" }
+- extendedWaitUntil:
+    visible: { id: "chats-filter" }
+    timeout: 10000
