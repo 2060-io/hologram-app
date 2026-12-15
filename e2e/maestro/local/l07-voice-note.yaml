@@ -52,6 +52,18 @@ tags: [local]
                 env:
                   MS: 5000
             - tapOn: { id: "composer-mic" }
+# The first use of the simulator microphone starts slowly, so a 3 s press can record under the 1 s minimum
+- repeat:
+    times: 2
+    while:
+      platform: iOS
+      notVisible: { id: "chat-voice-note" }
+    commands:
+      - longPressOn: { id: "composer-mic" }
+      - extendedWaitUntil:
+          visible: { id: "chat-voice-note" }
+          timeout: 10000
+          optional: true
 - extendedWaitUntil:
     visible: { id: "chat-voice-note" }
     timeout: 60000
