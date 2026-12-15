@@ -25,8 +25,11 @@ tags: [local]
       APP_ID: ${APP_B}
       PEER_APP_ID: ${APP_A}
 
-- tapOn: { id: "composer-input" }
-- inputText: "message from Bob"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "message from Bob"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
@@ -64,6 +67,7 @@ tags: [local]
     file: ../subflows/paste-into.yaml
     env:
       FIELD: composer-input
+      TEXT: "message from Bob"
 - assertVisible:
     id: "composer-input"
     text: "message from Bob"
@@ -77,8 +81,11 @@ tags: [local]
 - assertVisible:
     text: "message from Bob"
     index: 1
-- tapOn: { id: "composer-input" }
-- inputText: "reply from Alice"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "reply from Alice"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
@@ -119,10 +126,14 @@ tags: [local]
     timeout: 15000
 - takeScreenshot: l08-a-deleted
 - waitForAnimationToEnd
-- tapOn: { id: "composer-input" }
-- inputText: "sent after delete"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "sent after delete"
 - runFlow:
     when:
+      platform: Android
       notVisible: { id: "composer-send" }
     commands:
       - tapOn: { id: "composer-input" }

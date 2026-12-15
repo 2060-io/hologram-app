@@ -108,8 +108,11 @@ tags: [local]
     timeout: 15000
 
 # A's own media is above the markers, so anything below a marker was sent by B
-- tapOn: { id: "composer-input" }
-- inputText: "marker one from Bob"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "marker one from Bob"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
@@ -170,8 +173,11 @@ tags: [local]
     file: ../subflows/switch-to-chat.yaml
     env:
       APP_ID: ${APP_B}
-- tapOn: { id: "composer-input" }
-- inputText: "marker two from Bob"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "marker two from Bob"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }

@@ -39,7 +39,11 @@ tags: [local]
     timeout: 20000
 - tapOn: { id: "profile-name-input" }
 - eraseText
-- inputText: "Alicia"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: profile-name-input
+      TEXT: "Alicia"
 - tapOn: { id: "profile-done" }
 - extendedWaitUntil:
     visible: { id: "settings-display-name", text: "Alicia" }

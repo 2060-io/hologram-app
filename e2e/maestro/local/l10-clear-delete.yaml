@@ -10,8 +10,11 @@ tags: [local]
     env:
       APP_ID: ${APP_A}
       PEER_APP_ID: ${APP_B}
-- tapOn: { id: "composer-input" }
-- inputText: "message before clear"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "message before clear"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
