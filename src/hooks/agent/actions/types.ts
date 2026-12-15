@@ -1,7 +1,6 @@
 import { DidCommCallType } from '@credo-ts/didcomm-calls'
 import { DidCommMessageReactionOptions } from '@credo-ts/didcomm-reactions'
 import { DidCommMessageReceiptOptions } from '@credo-ts/didcomm-receipts'
-import { DidCommUserProfileData } from '@credo-ts/didcomm-user-profile'
 
 import { CallInfo } from '@src/hooks/providers/useVideoCallContext'
 
@@ -83,7 +82,6 @@ type DeclineProofRequestParameters = BaseProofParameters
 type SendUserProfileParameters = ConnectionIdParameter & {
   threadId?: string
   parentThreadId?: string
-  profileData?: Partial<DidCommUserProfileData> | Record<string, unknown>
   sendBackYours?: boolean
 }
 

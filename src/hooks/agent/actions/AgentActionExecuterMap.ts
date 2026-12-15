@@ -37,6 +37,7 @@ import { DidCommProfileMessage, DidCommRequestProfileMessage } from '@credo-ts/d
 import { createOobInvitation, MobileAgent } from '@src/services/agent'
 import { acceptProofRequestOrReportNoCompatible } from '@src/services/agent/proofPresentation'
 import { log, logWarn } from '@src/utils'
+import { language } from '@src/utils/language'
 import { Platform } from 'react-native'
 import { AgentAction, AgentActionType } from './AgentAction'
 import {
@@ -297,7 +298,11 @@ export const AgentActionExecuterMap: Record<AgentActionType, ActionFactory> = {
   [AgentActionType.SendUserProfile]: (action) => {
     return async (options: { agent: MobileAgent }) => {
       const parameters = action.parameters as SendUserProfileParameters
-      await options.agent.modules.profile.sendUserProfile(parameters)
+      const { profile } = options.agent.modules
+      await profile.sendUserProfile({
+        ...parameters,
+        profileData: { ...(await profile.getUserProfileData()), preferredLanguage: language },
+      })
       return { outgoingMessageTypes: [DidCommProfileMessage.type.messageTypeUri] }
     }
   },
