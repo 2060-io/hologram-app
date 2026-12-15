@@ -6,6 +6,7 @@ tags: [local]
 - runFlow:
     when:
       platform: iOS
+      true: ${DEBUG_LOGS != 'true'}
     file: ../subflows/enable-logs.yaml
 - runFlow: ../subflows/connect-peers.yaml
 

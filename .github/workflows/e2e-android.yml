@@ -27,6 +27,16 @@ on:
         required: false
         type: string
         default: '[1]'
+      flows:
+        description: Regex of the flow files to run, such as l05|l08. Every shard then runs all of them
+        required: false
+        type: string
+        default: ''
+      debug_logs:
+        description: Turn on the debug logs of both apps in the flows that sign up two, and keep the files of every flow
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -287,8 +297,10 @@ jobs:
         timeout-minutes: 45
         env:
           TAGS: ${{ inputs.tags }}
-          SHARD: ${{ strategy.job-index }}
-          SHARDS: ${{ strategy.job-total }}
+          FLOW_FILTER: ${{ inputs.flows }}
+          DEBUG_LOGS: ${{ inputs.debug_logs }}
+          SHARD: ${{ inputs.flows && '0' || strategy.job-index }}
+          SHARDS: ${{ inputs.flows && '1' || strategy.job-total }}
         run: e2e/ci/run-flows.sh "$TAGS" "$SHARD" "$SHARDS"
 
       - name: Collect the container logs

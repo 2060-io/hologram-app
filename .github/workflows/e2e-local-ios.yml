@@ -25,12 +25,16 @@ on:
         description: Regex of the flow files to run, such as l05|l08. Every shard then runs all of them
         type: string
         default: ''
+      debug_logs:
+        description: Turn on the debug logs of both apps in the flows that sign up two, and keep the files of every flow
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-local-ios-${{ github.ref }}
+  group: e2e-local-ios-${{ github.ref }}-${{ inputs.flows }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -238,6 +242,7 @@ jobs:
         timeout-minutes: 100
         env:
           FLOW_FILTER: ${{ inputs.flows }}
+          DEBUG_LOGS: ${{ inputs.debug_logs || false }}
           SHARD: ${{ inputs.flows && '0' || strategy.job-index }}
           SHARDS: ${{ inputs.flows && '1' || strategy.job-total }}
         run: e2e/ci/run-flows-ios.sh smoke,local "$SHARD" "$SHARDS"
@@ -260,7 +265,7 @@ jobs:
           SUMMARY_TITLE: iOS shard ${{ matrix.shard }}
         run: python3 e2e/ci/summary.py "$E2E_OUT"
       - name: Upload the files of the failed and repeated flows
-        if: ${{ !success() || hashFiles('e2e-out/retried.txt') != '' }}
+        if: ${{ !success() || inputs.debug_logs || hashFiles('e2e-out/retried.txt') != '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: e2e-ios-out-${{ matrix.shard }}
