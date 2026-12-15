@@ -243,7 +243,9 @@ jobs:
 
       - name: Check the flow syntax
         if: strategy.job-index == 0
+        # The first start of Maestro unpacks its files, which fails when four do it at once
         run: |
+          maestro --version
           find e2e/maestro -name '*.yaml' ! -name config.yaml -print0 | xargs -0 -n1 -P4 maestro check-syntax
 
       - name: Enable KVM
