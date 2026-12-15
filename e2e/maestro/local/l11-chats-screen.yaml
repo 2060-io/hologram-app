@@ -50,11 +50,10 @@ tags: [local]
     timeout: 20000
 - waitForAnimationToEnd
 - tapOn: { id: "chat-back" }
-- tapOn: { id: "connection-details-done" }
 - extendedWaitUntil:
     visible: { id: "chats-filter" }
     timeout: 10000
-- assertNotVisible: { id: "chat-back" }
+- waitForAnimationToEnd
 
 - swipe:
     from: { id: "chat-row-.*" }

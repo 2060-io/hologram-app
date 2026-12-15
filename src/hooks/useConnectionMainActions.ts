@@ -1,5 +1,6 @@
-import { StackActions } from '@react-navigation/native'
+import { NavigatorScreenParams, StackActions } from '@react-navigation/native'
 import { ActionProps, ConnectionMainActionsProps } from '@src/components/common/ConnectionMainActions/Props'
+import { ChatStackParams } from '@src/components/Navigation/NavigationProps'
 import { isBlocked, isService, supportsAudioCalls, supportsVideoCalls } from '@src/utils/connectionUtils'
 import { useMemo } from 'react'
 import { useChats } from './agent/ChatsProvider'
@@ -17,7 +18,20 @@ export const useConnectionMainActions = ({ connection, navigation, includeDefaul
 
   const goToChat = () => {
     const chatThreadId = findOrCreateThread({ connection }).id
-    navigation.dispatch(StackActions.push('ChatStack', { screen: 'Chat', params: { chatThreadId } }))
+    navigation.dispatch((state) => {
+      const openChatIndex = state.routes.findIndex(({ name, params }) => {
+        const chatStackParams = params as NavigatorScreenParams<ChatStackParams> | undefined
+        return (
+          name === 'ChatStack' &&
+          chatStackParams?.screen === 'Chat' &&
+          chatStackParams.params?.chatThreadId === chatThreadId
+        )
+      })
+      if (openChatIndex === -1) {
+        return StackActions.push('ChatStack', { screen: 'Chat', params: { chatThreadId } })
+      }
+      return StackActions.pop(state.index - openChatIndex)
+    })
   }
   const defaultActions: ActionProps[] = includeDefaultActions ? [{ value: 'text', onPress: goToChat }] : []
 
