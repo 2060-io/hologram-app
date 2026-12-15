@@ -53,7 +53,7 @@ for flow in "${FLOWS[@]}"; do
   passed=
   for attempt in 1 2 3; do
     perl -e 'alarm shift; exec @ARGV' 1500 maestro --device "$UDID" test \
-      -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
+      -e "DEBUG_LOGS=${DEBUG_LOGS:-false}" -e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st \
       --format junit --output "$OUT/junit/$name.xml" \
       --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && passed=1 && break
     if (($? == 142)); then
@@ -84,7 +84,7 @@ for flow in "${FLOWS[@]}"; do
       rm -rf "$data/Documents/hologramLogs"/*
     fi
   done
-  [[ -n $passed ]] && ! grep -qx "$name" "$OUT/retried.txt" 2>/dev/null && rm -rf "$OUT/recordings/$name.mp4" "$OUT/maestro/$name" "$OUT/app-logs/$name"
+  [[ -n $passed && ${DEBUG_LOGS:-false} != true ]] && ! grep -qx "$name" "$OUT/retried.txt" 2>/dev/null && rm -rf "$OUT/recordings/$name.mp4" "$OUT/maestro/$name" "$OUT/app-logs/$name"
 done
 
 kill "$LOGS" "$HELPER" 2>/dev/null
