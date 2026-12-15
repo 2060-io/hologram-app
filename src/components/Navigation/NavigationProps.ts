@@ -1,4 +1,5 @@
 import { DidCommConnectionRecord, DidCommOutOfBandRecord, DidCommProofState } from '@credo-ts/didcomm'
+import { NavigatorScreenParams } from '@react-navigation/native'
 
 import { ChatEntryData, ServiceInfo } from '@src/model'
 import { CredentialMainInfo } from '@src/services/agent/display'
@@ -25,7 +26,7 @@ export type NavigationStackParams = {
   Connections: undefined
   ConnectionsForNewChat: undefined
   Privacy: undefined
-  ChatStack: undefined
+  ChatStack: NavigatorScreenParams<ChatStackParams> | undefined
   OpenIdCredentialOffer: { url: string }
   OpenIdPresentationRequest: { url: string }
   DidcommCredentialOffer: { credentialRecordId: string; did?: string }

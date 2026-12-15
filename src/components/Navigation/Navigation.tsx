@@ -110,7 +110,12 @@ const Navigation = ({ isSignedUp, agent, theme }: NavigationProps) => {
           })}
         >
           <Stack.Screen name="Home" component={InitialComponent} options={{ headerShown: false }} />
-          <Stack.Screen name="ChatStack" component={ChatStackNavigator} options={{ headerShown: false }} />
+          <Stack.Screen
+            name="ChatStack"
+            component={ChatStackNavigator}
+            getId={({ params }) => (params?.screen === 'Chat' ? params.params?.chatThreadId : undefined)}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen name="ProfileCreation" component={ProfileCreation} />
           <Stack.Screen
             name="RestoreWalletBackup"
