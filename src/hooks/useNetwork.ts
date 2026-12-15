@@ -18,7 +18,7 @@ export const useNetwork = () => {
 
   useEffect(() => {
     // Subscribe to network state changes (also fetches initial state)
-    const unsubscribe = addEventListener(setNetInfo)
+    const unsubscribe = addEventListener((state) => setTimeout(() => setNetInfo(state), 5000))
 
     // Re-fetch when app comes to foreground as a safety net
     // in case a native event was missed while backgrounded
