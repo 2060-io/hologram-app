@@ -97,8 +97,20 @@ for flow in "${FLOWS[@]}"; do
   ) &
   RECORDER=$!
 
-  timeout 900 maestro test "${MAESTRO_ENV[@]}" --format junit --output "$OUT/junit/$name.xml" \
-    --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" || CODE=1
+  for attempt in 1 2 3; do
+    timeout 900 maestro test "${MAESTRO_ENV[@]}" --format junit --output "$OUT/junit/$name.xml" \
+      --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" && break
+    log=$OUT/maestro/$name/maestro.log
+    if ((attempt < 3)) && grep -q DeviceServerDiedException "$log" 2>/dev/null && ! grep -q onCommandStart "$log"; then
+      echo "maestro lost its driver before the first step of $name, trying again"
+      echo "$name" >>"$OUT/retried.txt"
+      mv "$OUT/junit/$name.xml" "$OUT/maestro/$name/" 2>/dev/null
+      mv "$OUT/maestro/$name" "$OUT/maestro/$name.attempt$attempt"
+      continue
+    fi
+    CODE=1
+    break
+  done
 
   if [[ $(adb get-state 2>/dev/null) != device ]]; then
     echo "the emulator is gone after $name"
