@@ -1,34 +1,63 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
-- addMedia:
-    - ../fixtures/avatar.png
+# simctl addmedia hangs after the first call, so the iOS workflow loads the fixtures at boot
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - addMedia:
+          - ../fixtures/avatar.png
 - runFlow: ../subflows/signup-both.yaml
+# Bob once got the new picture of Alice without her new name, and only the debug logs can show why
+- runFlow:
+    when:
+      platform: iOS
+      true: ${DEBUG_LOGS != 'true'}
+    file: ../subflows/enable-logs.yaml
+- runFlow:
+    when:
+      platform: iOS
+      true: ${DEBUG_LOGS != 'true'}
+    file: ../subflows/enable-logs.yaml
+    env:
+      APP_A: ${APP_B}
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: { id: "settings-tab" }
+- runFlow:
+    file: ../subflows/open-tab.yaml
+    env:
+      TAB: settings-tab
+      SCREEN: settings-my-invitation
 - tapOn: { id: "settings-edit-profile" }
+- waitForAnimationToEnd
 - tapOn: { id: "profile-photo" }
-- extendedWaitUntil:
-    visible: "Photo taken on .*"
-    timeout: 30000
-- tapOn:
-    text: "Photo taken on .*"
-    index: 0
+- runFlow:
+    file: ../subflows/pick-media.yaml
+    env:
+      LABEL: "Photo taken on .*"
+      ALBUM: Recents
 - extendedWaitUntil:
     visible: { id: "profile-picture-remove" }
     timeout: 20000
 - tapOn: { id: "profile-name-input" }
 - eraseText
-- inputText: "Alicia"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: profile-name-input
+      TEXT: "Alicia"
 - tapOn: { id: "profile-done" }
 - extendedWaitUntil:
     visible: { id: "settings-display-name", text: "Alicia" }
     timeout: 20000
 
 # The app sends its profile to a peer when the chat with that peer opens
-- tapOn: { id: "chats-tab" }
-- tapOn: "Bob"
+- runFlow:
+    file: ../subflows/open-tab.yaml
+    env:
+      TAB: chats-tab
+      SCREEN: chats-list
+- tapOn: ".*Bob.*"
 - extendedWaitUntil:
     visible: { id: "composer-input" }
     timeout: 30000
@@ -43,9 +72,9 @@ tags: [local]
           timeout: 10000
           optional: true
       - runFlow:
-          file: ../subflows/switch-app.yaml
+          file: ../subflows/switch-to-chat.yaml
           env:
-            APP_ID: io.twentysixty.mobileagent.st
+            APP_ID: ${APP_B}
       - extendedWaitUntil:
           visible: "Alicia"
           timeout: 20000
@@ -55,20 +84,30 @@ tags: [local]
             notVisible: "Alicia"
           commands:
             - runFlow:
-                file: ../subflows/switch-app.yaml
+                file: ../subflows/switch-to-chat.yaml
                 env:
-                  APP_ID: io.twentysixty.mobileagent.dev
+                  APP_ID: ${APP_A}
 - assertVisible: { id: "chat-header-name", text: "Alicia" }
 - extendedWaitUntil:
     visible: { id: "chat-header-avatar-picture" }
-    timeout: 15000
+    timeout: 45000
 - takeScreenshot: l02-b-chat
 
 - tapOn: { id: "chat-back" }
-- tapOn: { id: "chats-tab" }
+# iOS returns to the Scanner link tab, whose keyboard covers the tab bar and ignores hideKeyboard
+- runFlow:
+    when:
+      visible: { id: "scan-link-input" }
+    commands:
+      - tapOn: { id: "scan-camera-tab" }
+- runFlow:
+    file: ../subflows/open-tab.yaml
+    env:
+      TAB: chats-tab
+      SCREEN: chats-list
 - extendedWaitUntil:
     visible: { id: "chats-list" }
     timeout: 20000
-- assertVisible: "Alicia"
+- assertVisible: ".*Alicia.*"
 - assertVisible: { id: "chat-thread-avatar-picture" }
 - takeScreenshot: l02-b-chats

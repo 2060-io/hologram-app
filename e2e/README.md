@@ -167,6 +167,16 @@ run or in several. Cancelled and skipped attempts do not count. The script print
 it measured, the flaky ones with their share, and the ones that only failed. It warns below 50
 commits, because the rate means little with so few. It needs a logged-in `gh`.
 
+To test the fix of a flow, run only that flow. Each of the four shards runs it once, so one run
+repeats it four times. Use `e2e-local.yml` for Android:
+
+```sh
+gh workflow run e2e-local-ios.yml --ref <branch> -f flows='l05|l08'
+```
+
+Add `-f debug_logs=true` to look for a bug. It turns on the debug logs of both apps in the flows
+that sign up two, and keeps the recordings, screens and logs of the flows that pass too.
+
 A flaky flow gets a fix, or we remove it. The `known-issue` tag is not for flaky flows: it is only
 for a flow that always fails because of a bug with a linked issue.
 

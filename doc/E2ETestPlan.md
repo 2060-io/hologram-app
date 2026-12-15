@@ -398,8 +398,8 @@ sends.
 | Workflow | Trigger | Jobs | Run time (estimate) |
 | --- | --- | --- | --- |
 | `ci.yml` (exists) | Each PR | Style, types | 3 min |
-| `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 85 min with a cold build and about 75 min with warm caches, if each flow signs up and connects again (estimate, section 11.1) |
-| `e2e-local-ios.yml` | PRs that change native iOS files (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`), on request | iOS simulator build, native stack, local suite | 60–80 min |
+| `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 45 min with an app build, 30 min with the cached app (4 emulators) |
+| `e2e-local-ios.yml` | PRs that change native iOS files or the flows (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`, `e2e/**`), on request | iOS simulator build, native stack, local suite | About 100 min with an app build, 60 min with the cached app (4 simulators) |
 | `e2e-external.yml` | On request (`workflow_dispatch`, or the label `e2e-external` on a PR) | Preflight, Android `devE2e` with `.env.e2e-dev`, external suite | 40–60 min |
 | `e2e-release.yml` | Called by the release workflows | Local suite (Android and iOS), L17 (upgrade), two-emulator live mode, external suite | 90–120 min |
 
@@ -416,8 +416,8 @@ Facts from the spike for the jobs:
 - Set `ANDROID_AVD_HOME`. Runners set `XDG_CONFIG_HOME`, so `avdmanager` writes under `~/.config`
   and the emulator reads `~/.android`. Add `platform-tools` to `GITHUB_PATH`.
 - Give `adb wait-for-device` a timeout. Without one, the job hangs until its own timeout.
-- Save the AVD cache just after the snapshot is created. At the end of the job, the emulator is
-  running and holds locks in the AVD.
+- Do not cache the AVD. It takes 3.7 GB of the 10 GB of the repository, and a restore (64-186 s) is
+  not faster than a new AVD (113-132 s).
 - Run `maestro check-syntax` on the flows before the emulator starts. An invalid flow costs a
   full run.
 

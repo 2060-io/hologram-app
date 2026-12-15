@@ -1,0 +1,18 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "my-invitation-close" }
+# The slow iOS simulator can drop the tap on Done
+- repeat:
+    times: 3
+    while:
+      platform: iOS
+      visible: { id: "my-invitation-close" }
+    commands:
+      - tapOn: { id: "my-invitation-close" }
+      - extendedWaitUntil:
+          notVisible: { id: "my-invitation-close" }
+          timeout: 10000
+          optional: true

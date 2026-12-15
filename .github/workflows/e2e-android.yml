@@ -27,6 +27,16 @@ on:
         required: false
         type: string
         default: '[1]'
+      flows:
+        description: Regex of the flow files to run, such as l05|l08. Every shard then runs all of them
+        required: false
+        type: string
+        default: ''
+      debug_logs:
+        description: Turn on the debug logs of both apps in the flows that sign up two, and keep the files of every flow
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -151,7 +161,7 @@ jobs:
         run: e2e/ci/check-release-clean.sh
 
       - name: Save the APKs
-        if: github.ref == 'refs/heads/main' && steps.apk-cache.outputs.cache-hit != 'true'
+        if: steps.apk-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: e2e-apks
@@ -242,8 +252,11 @@ jobs:
           echo "MAESTRO_CLI_NO_ANALYTICS=1" >> "$GITHUB_ENV"
 
       - name: Check the flow syntax
+        if: strategy.job-index == 0
+        # The first start of Maestro unpacks its files, which fails when four do it at once
         run: |
-          find e2e/maestro -name '*.yaml' ! -name config.yaml -print0 | xargs -0 -n1 maestro check-syntax
+          maestro --version
+          find e2e/maestro -name '*.yaml' ! -name config.yaml -print0 | xargs -0 -n1 -P4 maestro check-syntax
 
       - name: Enable KVM
         run: |
@@ -260,33 +273,9 @@ jobs:
           echo "DNS_BIND_IP=$DNS_BIND_IP" >> "$GITHUB_ENV"
           DNS_BIND_IP=$DNS_BIND_IP e2e/stack/start.sh
 
-      - name: Restore the AVD
-        id: avd-cache
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: |
-            ~/.android/avd
-            ~/.android/adb*
-            /usr/local/lib/android/sdk/system-images/android-34
-            /usr/local/lib/android/sdk/emulator
-          key: e2e-avd-api34-google_apis-x86_64-${{ hashFiles('e2e/ci/boot-emulator.sh') }}
-
       - name: Create the AVD
-        if: steps.avd-cache.outputs.cache-hit != 'true'
         timeout-minutes: 25
         run: e2e/ci/boot-emulator.sh create
-
-      # Saved here because at the end of the job the running emulator holds locks inside the AVD
-      - name: Save the AVD
-        if: github.ref == 'refs/heads/main' && steps.avd-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: |
-            ~/.android/avd
-            ~/.android/adb*
-            /usr/local/lib/android/sdk/system-images/android-34
-            /usr/local/lib/android/sdk/emulator
-          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
 
       - name: Boot the emulator
         timeout-minutes: 15
@@ -308,8 +297,10 @@ jobs:
         timeout-minutes: 45
         env:
           TAGS: ${{ inputs.tags }}
-          SHARD: ${{ strategy.job-index }}
-          SHARDS: ${{ strategy.job-total }}
+          FLOW_FILTER: ${{ inputs.flows }}
+          DEBUG_LOGS: ${{ inputs.debug_logs }}
+          SHARD: ${{ inputs.flows && '0' || strategy.job-index }}
+          SHARDS: ${{ inputs.flows && '1' || strategy.job-total }}
         run: e2e/ci/run-flows.sh "$TAGS" "$SHARD" "$SHARDS"
 
       - name: Collect the container logs
