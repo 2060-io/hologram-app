@@ -7,12 +7,17 @@ appId: ${APP_A}
     while:
       notVisible: "Add a connection to start chatting"
     commands:
+      # XCUITest can miss the 5 s error toast, but a failed signup also brings Get started back
       - extendedWaitUntil:
-          visible: "Add a connection to start chatting|An error has occurred"
+          visible: "Add a connection to start chatting|An error has occurred|Get started"
           timeout: 90000
+      - extendedWaitUntil:
+          visible: "Add a connection to start chatting"
+          timeout: 5000
+          optional: true
       - runFlow:
           when:
-            visible: "An error has occurred"
+            visible: { id: "signup-get-started" }
           commands:
             - runFlow: get-started.yaml
 - extendedWaitUntil:
