@@ -20,8 +20,9 @@ appId: ${APP_A}
 - scrollUntilVisible:
     element: { id: "settings-developer" }
 - tapOn: { id: "settings-developer" }
-- scrollUntilVisible:
-    element: { id: "developer-logs-switch" }
+- extendedWaitUntil:
+    visible: { id: "developer-logs-switch" }
+    timeout: 10000
 - tapOn: { id: "developer-logs-switch" }
 - extendedWaitUntil:
     visible: "To see your changes reflected.*"
