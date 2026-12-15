@@ -11,6 +11,7 @@ import {
   ActionExecutionStatus,
   AgentAction,
   AgentActionOptions,
+  AgentActionType,
   OutboundMessageContextData,
   RetryAgentAction,
 } from '@src/hooks/agent/actions/AgentAction'
@@ -104,6 +105,17 @@ export class AgentActionQueueSingleton {
             if (error instanceof ActionExecutionError) {
               const remainingAttempts = job.payload.attempts - 1
               if (remainingAttempts < 1) return
+
+              // A retry runs after the jobs queued meanwhile, so an old profile would replace a newer one
+              if (job.payload.type === AgentActionType.SendUserProfile) {
+                queue.addJob<AgentAction>(
+                  'AgentAction',
+                  { ...job.payload, attempts: remainingAttempts },
+                  { attempts: 0, timeout: AGENT_ACTION_JOB_TIMEOUT_MS, priority: 0 },
+                  false
+                )
+                return
+              }
 
               const retryAction = {
                 outboundMessageContextData: error.outboundMessageContextData,

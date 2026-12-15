@@ -15,14 +15,12 @@ import {
 import {
   DidCommConnectionProfileUpdatedEvent,
   DidCommProfileEventTypes,
-  DidCommUserProfileApi,
   DidCommUserProfileRequestedEvent,
 } from '@credo-ts/didcomm-user-profile'
 import { AgentActionQueueSingleton } from '@src/services/AgentActionQueueSingleton'
 import AgentSingleton from '@src/services/AgentSingleton'
 import RealmSingleton from '@src/services/RealmSingleton'
 import { isMediatorConnection, isService, supportsUserProfile } from '@src/utils/connectionUtils'
-import { language } from '@src/utils/language'
 import { log } from '@src/utils/log'
 import { AgentActionType } from '../actions/AgentAction'
 import {
@@ -46,7 +44,6 @@ export function subscribeToAgentConnectionEvents(context: AgentContext) {
   const disclosureListener = async (event: DidCommDiscoverFeaturesDisclosureReceivedEvent) => {
     const connection = event.payload.connection
     const connectionService = context.dependencyManager.resolve(DidCommConnectionService)
-    const userProfileApi = context.dependencyManager.resolve(DidCommUserProfileApi)
 
     const features = event.payload.disclosures
     features.forEach((item) => connection.metadata.add(`features-${item.type}`, { [item.id]: item.toJSON() }))
@@ -63,34 +60,24 @@ export function subscribeToAgentConnectionEvents(context: AgentContext) {
           parameters: {
             connectionId: connection.id,
             sendBackYours: true,
-            profileData: {
-              ...(await userProfileApi.getUserProfileData()),
-              preferredLanguage: language,
-            },
           },
         })
       }
     }
   }
 
-  const profileRequestListener = async (event: DidCommUserProfileRequestedEvent) => {
-    const userProfileApi = context.dependencyManager.resolve(DidCommUserProfileApi)
+  const profileRequestListener = (event: DidCommUserProfileRequestedEvent) => {
     agentActionQueueSingleton.addJob({
       type: AgentActionType.SendUserProfile,
       parameters: {
         connectionId: event.payload.connection.id,
         sendBackYours: false,
         threadId: event.payload.threadId,
-        profileData: {
-          ...(await userProfileApi.getUserProfileData()),
-          preferredLanguage: language,
-        },
       },
     })
   }
 
-  const profileUpdatedListener = async (event: DidCommConnectionProfileUpdatedEvent) => {
-    const userProfileApi = context.dependencyManager.resolve(DidCommUserProfileApi)
+  const profileUpdatedListener = (event: DidCommConnectionProfileUpdatedEvent) => {
     if (event.payload.sendBackYoursRequested) {
       agentActionQueueSingleton.addJob({
         type: AgentActionType.SendUserProfile,
@@ -98,10 +85,6 @@ export function subscribeToAgentConnectionEvents(context: AgentContext) {
           connectionId: event.payload.connection.id,
           sendBackYours: false,
           threadId: event.payload.threadId,
-          profileData: {
-            ...(await userProfileApi.getUserProfileData()),
-            preferredLanguage: language,
-          },
         },
       })
     }
