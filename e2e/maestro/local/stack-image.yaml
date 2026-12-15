@@ -28,6 +28,7 @@ tags: [local]
 - extendedWaitUntil:
     visible: { id: "chat-image" }
     timeout: 60000
+- runFlow: ../subflows/wait-upload.yaml
 - takeScreenshot: a-sent-image
 
 - runFlow:
