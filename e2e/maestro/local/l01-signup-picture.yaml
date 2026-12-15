@@ -22,8 +22,11 @@ tags: [local]
     visible: { id: "profile-picture-remove" }
     timeout: 20000
 
-- tapOn: { id: "profile-name-input" }
-- inputText: Alice
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: profile-name-input
+      TEXT: "Alice"
 - runFlow: ../subflows/finish-signup.yaml
 
 - runFlow:

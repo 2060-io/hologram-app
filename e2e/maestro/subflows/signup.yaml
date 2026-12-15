@@ -4,15 +4,9 @@ appId: ${APP_A}
     file: open-signup.yaml
     env:
       APP_ID: ${APP_ID}
-- tapOn: { id: "profile-name-input" }
-- inputText: ${NAME}
-# The iOS simulator can drop keystrokes, which saves a truncated name
-- repeat:
-    times: 3
-    while:
-      platform: iOS
-      notVisible: { id: "profile-name-input", text: "${NAME}" }
-    commands:
-      - eraseText: 20
-      - inputText: ${NAME}
+- runFlow:
+    file: type-into.yaml
+    env:
+      FIELD: profile-name-input
+      TEXT: ${NAME}
 - runFlow: finish-signup.yaml

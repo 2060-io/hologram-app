@@ -21,8 +21,11 @@ tags: [local]
       APP_ID: ${APP_B}
       PEER_APP_ID: ${APP_A}
 
-- tapOn: { id: "composer-input" }
-- inputText: "hello from Bob"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "hello from Bob"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
@@ -35,8 +38,11 @@ tags: [local]
 - extendedWaitUntil:
     visible: "hello from Bob"
     timeout: 60000
-- tapOn: { id: "composer-input" }
-- inputText: "hello from Alice"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "hello from Alice"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }

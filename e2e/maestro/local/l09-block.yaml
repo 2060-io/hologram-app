@@ -34,8 +34,11 @@ tags: [local]
       notVisible: { id: "composer-input" }
     commands:
       - tapOn: ".*Alice.*"
-- tapOn: { id: "composer-input" }
-- inputText: "sent while blocked"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "sent while blocked"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: "sent while blocked"
@@ -79,8 +82,11 @@ tags: [local]
       notVisible: { id: "composer-input" }
     commands:
       - tapOn: ".*Alice.*"
-- tapOn: { id: "composer-input" }
-- inputText: "sent after unblock"
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "sent after unblock"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: "sent after unblock"

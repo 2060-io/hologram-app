@@ -4,6 +4,7 @@ appId: ${APP_A}
     file: paste-into.yaml
     env:
       FIELD: scan-link-input
+      TEXT: ".+"
 - runFlow:
     when: {platform: Android}
     commands:
