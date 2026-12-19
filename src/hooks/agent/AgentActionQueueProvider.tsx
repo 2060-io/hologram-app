@@ -63,11 +63,9 @@ export const AgentActionQueueProvider: React.FC<PropsWithChildren> = ({ children
     }
   }, [agent?.isInitialized, realm])
 
-  // Always pass `startQueue: true`. `configureQueue()` already issues a
-  // start() and `start()` is idempotent, so this guarantees the job is picked
-  // up even if a previous `stop()` left the queue paused.
+  // Offline, the job waits in the queue until the network effect above starts it again
   const addAgentActionToQueue = useCallback((action: AgentActionOptions) => {
-    agentActionQueueSingleton.addJob(action, true)
+    agentActionQueueSingleton.addJob(action, lastConnectedRef.current !== false)
   }, [])
 
   const value = useMemo(() => ({ addAgentActionToQueue }), [addAgentActionToQueue])
