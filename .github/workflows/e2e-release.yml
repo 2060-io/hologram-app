@@ -1,0 +1,24 @@
+name: E2E release
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local:
+    uses: ./.github/workflows/e2e-android.yml
+    with:
+      tags: smoke,local,upgrade
+      start-stack: true
+      last-release: true
+      shards: '[1, 2, 3, 4]'
+
+  live:
+    uses: ./.github/workflows/e2e-android.yml
+    with:
+      tags: live
+      start-stack: true
+      live: true

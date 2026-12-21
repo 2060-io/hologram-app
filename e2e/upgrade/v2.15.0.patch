@@ -1,0 +1,796 @@
+diff --git a/.env.e2e-local b/.env.e2e-local
+new file mode 100644
+index 0000000..7096bfd
+--- /dev/null
++++ b/.env.e2e-local
+@@ -0,0 +1,14 @@
++APP_NAME=Hologram
++BASE_INVITATION_URL=https://hologram.zone
++S3_SERVER_URL=https://s3.hologram.test
++MEDIATOR_PUBLIC_DID=did:web:mediator.hologram.test
++DEFAULT_SERVICE_PUBLIC_DID=
++DEFAULT_SERVICE_ALIAS=
++INDY_VDR_PROXY_BASE_URL=https://indyvdrproxy.ca.dev.2060.io
++BACKUP_NAME=Hologram-wallet-backup-e2e.zip
++WEBRTC_SERVER_BASE_URL=https://webrtc.dev.2060.io
++INDY_VDR_PROXY_BASE_URL=https://indyvdrproxy.ca.dev.2060.io
++SUPPORTED_DIDCOMM_VERSIONS=v1
++APP_CHECK_DEBUG_MODE=true
++ANDROID_FIREBASE_DEBUG_TOKEN=8305FD57-71EF-476A-AC15-32482CAECC44
++IOS_FIREBASE_DEBUG_TOKEN=CED23F53-F6B4-4D58-AEB3-EDBADC2BDAE3
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+index ec2fbf4..deaa1c7 100644
+--- a/android/app/build.gradle
++++ b/android/app/build.gradle
+@@ -8,7 +8,9 @@ project.ext.envConfigFiles = [
+    devrelease: ".env.dev",
+    devdebug: ".env.dev",
+    stagingrelease: ".env.staging",
+-   stagingdebug: ".env.staging"
++   stagingdebug: ".env.staging",
++   deve2e: ".env.e2e-local",
++   staginge2e: ".env.e2e-local"
+ ]
+ 
+ apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+@@ -130,6 +132,13 @@ android {
+             shrinkResources enableShrinkResources
+             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+         }
++        e2e {
++            initWith release
++            signingConfig signingConfigs.debug
++            matchingFallbacks = ['release']
++            // The RN Gradle plugin only sets this placeholder for debug and release, after initWith ran
++            manifestPlaceholders = [usesCleartextTraffic: "false"]
++        }
+     }
+ 
+     flavorDimensions "default"
+@@ -211,4 +220,11 @@ def isNewArchitectureEnabled() {
+ 
+ def isNewHermesEnabled() {
+     return project.hasProperty("hermesEnabled") && project.hermesEnabled == "true"
+-}
+\ No newline at end of file
++}
++
++androidComponents {
++    beforeVariants(selector().withBuildType('e2e')) { variant ->
++        // Keeps the test CA out of any build with the production application ID
++        if (variant.flavorName == 'prod') variant.enable = false
++    }
++}
+diff --git a/android/app/src/e2e/AndroidManifest.xml b/android/app/src/e2e/AndroidManifest.xml
+new file mode 100644
+index 0000000..af844af
+--- /dev/null
++++ b/android/app/src/e2e/AndroidManifest.xml
+@@ -0,0 +1,4 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++  <!-- Hermes 250829098 crashes on x86_64 emulators when GWP-ASan samples the app, meta/hermes#1873 -->
++  <application android:networkSecurityConfig="@xml/network_security_config" android:gwpAsanMode="never" />
++</manifest>
+diff --git a/android/app/src/e2e/res/raw/e2e_test_ca.pem b/android/app/src/e2e/res/raw/e2e_test_ca.pem
+new file mode 100644
+index 0000000..b9e4277
+--- /dev/null
++++ b/android/app/src/e2e/res/raw/e2e_test_ca.pem
+@@ -0,0 +1,22 @@
++-----BEGIN CERTIFICATE-----
++MIIDmjCCAoKgAwIBAgIUaMojU0YVUFnX+ZjteOTVBpr3tsQwDQYJKoZIhvcNAQEL
++BQAwQzEVMBMGA1UECgwMSG9sb2dyYW0gRTJFMSowKAYDVQQDDCFIb2xvZ3JhbSBF
++MkUgVGVzdCBDQSAodGVzdHMgb25seSkwHhcNMjYxMTA1MDg0NTIzWhcNMzYxMTAy
++MDg0NTIzWjBDMRUwEwYDVQQKDAxIb2xvZ3JhbSBFMkUxKjAoBgNVBAMMIUhvbG9n
++cmFtIEUyRSBUZXN0IENBICh0ZXN0cyBvbmx5KTCCASIwDQYJKoZIhvcNAQEBBQAD
++ggEPADCCAQoCggEBALht6vRvdLw/vWmArMHCXxI17WuOziF8qATFxMfky+xJa2N9
++J26uUddIunOCbhne7atgAJ/GX2Wtk6zpwLw6hEsCLnoerF7t1JKiwyAuquiWY7UY
++UWH/luVGaaQjef335BS7Byrpn7Oni59tdz5G5kNtgBNLEDip1UuEZUNP4roSZfoO
++Uf9iq8cKFWL4nZgCyawoJt4DjnqJV+pMbDqHveWIJudJlDV9zctokqnfs66Iwckt
++EEihgkuexKgq3RBs2XX4CAtS1YEwywIuM2AyJuzqT1MmqkD6cqHpob++vEgFa0Nr
++wMdm3WbEe8TWWdu0HrIXAkNT32mROIIb/isSoM0CAwEAAaOBhTCBgjAdBgNVHQ4E
++FgQUwujnFAtG9EIsgjM1N2m85GZQF24wHwYDVR0jBBgwFoAUwujnFAtG9EIsgjM1
++N2m85GZQF24wDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwHwYDVR0e
++AQH/BBUwE6ARMA+CDWhvbG9ncmFtLnRlc3QwDQYJKoZIhvcNAQELBQADggEBAJOZ
++TIjHXfdqlWwutsV2DZ5devJ+lmcDRm74hYtVYDHta+2zJsknbkWJh9baqQS/aP+o
++0WmKRws0WrWX+yt6gZqnvvKTGvx36QPuibuPpTsIF6Ie4z2yEBA9EZRmBibXgOEz
++UTQZRr+W9tDzegJjTda+Iu8fOkIRiylufmUSbKTy9u+Lc0iOXqACT4rF7FuSEIfB
++BTadiV4fknTzm2O9C+XVu83Gw+bVwEPP5VTxgZvsgXCNvhEXgzwFpMDC6k8jHj7a
++1ff68cjXaNphjXW7JtwPR2jbRbQ9hXD5zKtawDwV/le3adgxn03CyTGylrAuMB8n
++QbjhMOX5ogKHYnarM3s=
++-----END CERTIFICATE-----
+diff --git a/android/app/src/e2e/res/xml/network_security_config.xml b/android/app/src/e2e/res/xml/network_security_config.xml
+new file mode 100644
+index 0000000..5af7b73
+--- /dev/null
++++ b/android/app/src/e2e/res/xml/network_security_config.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<network-security-config>
++  <base-config cleartextTrafficPermitted="false">
++    <trust-anchors>
++      <certificates src="system" />
++    </trust-anchors>
++  </base-config>
++  <domain-config cleartextTrafficPermitted="false">
++    <domain includeSubdomains="true">hologram.test</domain>
++    <trust-anchors>
++      <certificates src="@raw/e2e_test_ca" />
++    </trust-anchors>
++  </domain-config>
++</network-security-config>
+diff --git a/src/components/Authentication/Authentication.tsx b/src/components/Authentication/Authentication.tsx
+index e2b92aa..7c212e2 100644
+--- a/src/components/Authentication/Authentication.tsx
++++ b/src/components/Authentication/Authentication.tsx
+@@ -46,7 +46,7 @@ const Authentication = ({ isAppActive, makeAutomaticAuth }: Props) => {
+   }
+ 
+   return (
+-    <View style={styles.container}>
++    <View testID="auth-screen" style={styles.container}>
+       <View style={styles.fullOverlay}>
+         <View style={styles.containerBgView}>
+           <View style={styles.containerAuthCard}>
+@@ -57,7 +57,12 @@ const Authentication = ({ isAppActive, makeAutomaticAuth }: Props) => {
+             {userHasBiometricAuthEnable ? (
+               <>
+                 <Text style={styles.enableText}>{t(`authentication.${promptMessage.current}`)}</Text>
+-                <TouchableOpacity onPress={makeBiometricAuth} activeOpacity={0.5} style={styles.containerBtnAuth}>
++                <TouchableOpacity
++                  testID="auth-unlock"
++                  onPress={makeBiometricAuth}
++                  activeOpacity={0.5}
++                  style={styles.containerBtnAuth}
++                >
+                   <SvgIcon name="authBlocked" fill={theme.colors.white} />
+                   <Text fontFamily="EuclidCircularA-Medium" style={styles.btnAuthText}>
+                     {t('authentication.auth')}
+@@ -72,7 +77,12 @@ const Authentication = ({ isAppActive, makeAutomaticAuth }: Props) => {
+                   </View>
+                   <Text style={styles.enableErrorText}>{t(`authentication.${promptMessage.current}`)}</Text>
+                 </View>
+-                <TouchableOpacity onPress={makeBiometricAuth} activeOpacity={0.5} style={styles.containerBtnRetry}>
++                <TouchableOpacity
++                  testID="auth-retry"
++                  onPress={makeBiometricAuth}
++                  activeOpacity={0.5}
++                  style={styles.containerBtnRetry}
++                >
+                   <Text fontFamily="EuclidCircularA-Medium" style={styles.btnRetryText}>
+                     {t('authentication.retry')}
+                   </Text>
+diff --git a/src/components/ChatThread/ChatThread.tsx b/src/components/ChatThread/ChatThread.tsx
+index 542225c..24b39a0 100644
+--- a/src/components/ChatThread/ChatThread.tsx
++++ b/src/components/ChatThread/ChatThread.tsx
+@@ -16,6 +16,7 @@ interface Props extends ChatThreadData {
+ }
+ 
+ const ChatThread = ({
++  id,
+   picture,
+   lastActivityAt,
+   lastChildActivityAt,
+@@ -36,8 +37,14 @@ const ChatThread = ({
+   const lastActivityDate = hasChildren ? lastChildActivityAt : lastActivityAt
+ 
+   return (
+-    <TouchableOpacity activeOpacity={0.5} onPress={onPressChatThread} style={styles.container}>
++    <TouchableOpacity
++      testID={`chat-row-${id}`}
++      activeOpacity={0.5}
++      onPress={onPressChatThread}
++      style={styles.container}
++    >
+       <Avatar
++        testID="chat-thread-avatar"
+         uri={picture}
+         label={topic}
+         size="13%"
+diff --git a/src/components/UserProfileForm/UserProfileForm.tsx b/src/components/UserProfileForm/UserProfileForm.tsx
+index d850ce6..458c82f 100644
+--- a/src/components/UserProfileForm/UserProfileForm.tsx
++++ b/src/components/UserProfileForm/UserProfileForm.tsx
+@@ -50,7 +50,12 @@ const UserProfileForm: React.FC<Props> = (props) => {
+       <Text style={styles.textInputDescription}>{t('signUp.textInputNicknameDescription')}</Text>
+       <View style={styles.containerRootAvatar}>
+         {imgUrl?.length && (
+-          <TouchableOpacity style={styles.btnClose} onPress={() => onHandleChangePicture(null)} activeOpacity={0.6}>
++          <TouchableOpacity
++            testID="profile-picture-remove"
++            style={styles.btnClose}
++            onPress={() => onHandleChangePicture(null)}
++            activeOpacity={0.6}
++          >
+             <SvgIcon name="close" fill={theme.colors.lightGrey} />
+           </TouchableOpacity>
+         )}
+@@ -63,6 +68,7 @@ const UserProfileForm: React.FC<Props> = (props) => {
+       <View style={styles.containerOptions}>
+         <View style={styles.containerOption}>
+           <TouchableOpacity
++            testID="profile-camera"
+             onPress={() => onTakePhotoOrGallery('Camera')}
+             style={styles.containerOptionIcon}
+             activeOpacity={0.7}
+@@ -75,6 +81,7 @@ const UserProfileForm: React.FC<Props> = (props) => {
+         </View>
+         <View style={styles.containerOption}>
+           <TouchableOpacity
++            testID="profile-photo"
+             onPress={() => onTakePhotoOrGallery('Gallery')}
+             style={styles.containerOptionIcon}
+             activeOpacity={0.7}
+@@ -87,6 +94,7 @@ const UserProfileForm: React.FC<Props> = (props) => {
+         </View>
+       </View>
+       <TextInput
++        testID="profile-name-input"
+         value={displayName}
+         style={styles.textInput}
+         onChangeText={onHandleChangeName}
+diff --git a/src/components/common/Avatar/Avatar.tsx b/src/components/common/Avatar/Avatar.tsx
+index 839eae8..517f6bc 100644
+--- a/src/components/common/Avatar/Avatar.tsx
++++ b/src/components/common/Avatar/Avatar.tsx
+@@ -23,6 +23,7 @@ type Props = {
+   bgAvatarInitials?: string
+   onImagePressed?: (imageUri: string) => void
+   enableImageRefresh?: boolean
++  testID?: string
+ }
+ 
+ const Avatar: React.FC<Props> = ({
+@@ -33,6 +34,7 @@ const Avatar: React.FC<Props> = ({
+   bgAvatarInitials,
+   onImagePressed,
+   enableImageRefresh = true,
++  testID,
+ }) => {
+   const imageUri = useRef(uri)
+   const [isValidImageUrl, setIsValidImageUrl] = useState<boolean>(true)
+@@ -53,6 +55,7 @@ const Avatar: React.FC<Props> = ({
+ 
+   const renderAvatar = () => (
+     <TouchableOpacity
++      testID={testID ? `${testID}-picture` : undefined}
+       style={[styles.containerAvatar, avatarDimensions, borderStyle]}
+       disabled={!onImagePressed}
+       onPress={() => onImagePressed?.(imageUri.current ?? '')}
+@@ -71,6 +74,7 @@ const Avatar: React.FC<Props> = ({
+ 
+   const renderNameInitials = () => (
+     <View
++      testID={testID ? `${testID}-initials` : undefined}
+       style={[
+         styles.containerAvatar,
+         { backgroundColor: bgAvatarInitials ?? '#E5E9EA' },
+diff --git a/src/components/common/OptionsList/OptionsList.tsx b/src/components/common/OptionsList/OptionsList.tsx
+index c5631a7..34f7c15 100644
+--- a/src/components/common/OptionsList/OptionsList.tsx
++++ b/src/components/common/OptionsList/OptionsList.tsx
+@@ -15,6 +15,7 @@ const OptionsList = ({ options }: Props) => {
+         const isNotLast = options.length !== index + 1
+         return (
+           <TouchableOpacity
++            testID={option.testID}
+             key={option.text}
+             style={[styles.optionContainer, isNotLast && styles.itemSeparator]}
+             onPress={option?.onPress}
+diff --git a/src/components/common/OptionsList/OptionsListProps.ts b/src/components/common/OptionsList/OptionsListProps.ts
+index b1c98a6..d946460 100644
+--- a/src/components/common/OptionsList/OptionsListProps.ts
++++ b/src/components/common/OptionsList/OptionsListProps.ts
+@@ -6,6 +6,7 @@ export type Option = {
+   text: string
+   onPress?: () => void
+   rightContent?: () => ReactElement
++  testID?: string
+ }
+ 
+ export type Props = {
+diff --git a/src/pages/Chat/AttachmentOptions/AttachmentOptions.tsx b/src/pages/Chat/AttachmentOptions/AttachmentOptions.tsx
+index 7363043..1431d87 100644
+--- a/src/pages/Chat/AttachmentOptions/AttachmentOptions.tsx
++++ b/src/pages/Chat/AttachmentOptions/AttachmentOptions.tsx
+@@ -84,7 +84,11 @@ const AttachmentOptions: React.FC<Props> = ({
+     <View style={styles.container}>
+       {options.map((option) => (
+         <View style={styles.containerOptionCard} key={option.id}>
+-          <TouchableOpacity style={styles.containerOption} onPress={onSelectedOption[option.id]}>
++          <TouchableOpacity
++            testID={`attachment-${option.id}`}
++            style={styles.containerOption}
++            onPress={onSelectedOption[option.id]}
++          >
+             <SvgIcon name={option.icon} fill={theme.colors.primaryText} />
+             <Text style={styles.optionText}>{label[option.id]}</Text>
+           </TouchableOpacity>
+diff --git a/src/pages/Chat/Chat.tsx b/src/pages/Chat/Chat.tsx
+index 6160694..dbb4d8b 100644
+--- a/src/pages/Chat/Chat.tsx
++++ b/src/pages/Chat/Chat.tsx
+@@ -376,7 +376,7 @@ const Chat = ({ chatEntries, chatThread, navigation, loadMoreMessages, redirectT
+ 
+   return (
+     <>
+-      <SafeAreaView style={styles.container}>
++      <SafeAreaView testID="chat-screen" style={styles.container}>
+         <KeyboardAvoidingView behavior={IS_IOS ? 'padding' : 'height'} style={styles.subContainer}>
+           {header}
+           {showStickyDate && (
+diff --git a/src/pages/Chat/ComposerInput/ComposerInput.tsx b/src/pages/Chat/ComposerInput/ComposerInput.tsx
+index 19498e1..cc18a22 100644
+--- a/src/pages/Chat/ComposerInput/ComposerInput.tsx
++++ b/src/pages/Chat/ComposerInput/ComposerInput.tsx
+@@ -39,6 +39,7 @@ const ComposerInput: React.FC<Props> = ({
+       <TextInput
+         ref={textInputRef}
+         accessible
++        testID="composer-input"
+         accessibilityLabel={placeholder}
+         placeholder={placeholder}
+         placeholderTextColor="#807F85"
+diff --git a/src/pages/Chat/Header/CustomChatHeader.tsx b/src/pages/Chat/Header/CustomChatHeader.tsx
+index 9359216..bdbca67 100644
+--- a/src/pages/Chat/Header/CustomChatHeader.tsx
++++ b/src/pages/Chat/Header/CustomChatHeader.tsx
+@@ -60,10 +60,11 @@ const CustomChatHeader: React.FC<Props> = ({
+   return (
+     <View style={styles.container}>
+       <View style={styles.containerHeader}>
+-        <TouchableOpacity activeOpacity={0.4} onPress={goBack} style={styles.rowContainer}>
++        <TouchableOpacity testID="chat-back" activeOpacity={0.4} onPress={goBack} style={styles.rowContainer}>
+           <SvgIcon name="arrowBack" width={28} height={28} fill={theme.colors.primaryText} />
+           <View style={styles.containerAvatar}>
+             <Avatar
++              testID="chat-header-avatar"
+               uri={chatThread.picture}
+               label={chatThread.topic}
+               size="9.50%"
+@@ -72,6 +73,7 @@ const CustomChatHeader: React.FC<Props> = ({
+           </View>
+         </TouchableOpacity>
+         <TouchableOpacity
++          testID="chat-header-name"
+           disabled={isConnectionDeleted}
+           activeOpacity={0.4}
+           style={styles.displayName}
+@@ -90,7 +92,7 @@ const CustomChatHeader: React.FC<Props> = ({
+           <ConnectionMainActions connectionId={connection.id} navigation={navigation} includeDefaultActions={false} />
+         )}
+         {showMenuIcon && (
+-          <TouchableOpacity onPress={handleShowContextMenu} style={styles.containerIconMenu}>
++          <TouchableOpacity testID="chat-menu" onPress={handleShowContextMenu} style={styles.containerIconMenu}>
+             <SvgIcon name="menuOutline" fill={theme.colors.primaryText} />
+           </TouchableOpacity>
+         )}
+diff --git a/src/pages/Chat/ImageChatView/ImageChatView.tsx b/src/pages/Chat/ImageChatView/ImageChatView.tsx
+index bd446ce..a859624 100644
+--- a/src/pages/Chat/ImageChatView/ImageChatView.tsx
++++ b/src/pages/Chat/ImageChatView/ImageChatView.tsx
+@@ -74,6 +74,7 @@ const ImageChatView = (props: ImageProps) => {
+ 
+   return (
+     <View
++      testID="chat-image"
+       style={[
+         displayTimeAndTicks ? styles.withTimeAndTicksContainer : styles.withoutTimeAndTicksContainer,
+         { width: imageStyle.width },
+@@ -119,7 +120,7 @@ const ImageChatView = (props: ImageProps) => {
+                 </Text>
+               </React.Fragment>
+             ) : (
+-              <TouchableOpacity style={styles.btnDownload} onPress={downloadMedia}>
++              <TouchableOpacity testID="chat-image-download" style={styles.btnDownload} onPress={downloadMedia}>
+                 <Icon as="Ionicons" name="arrow-down-circle" size={30} color={theme.colors.primaryText} />
+                 {byteCount && (
+                   <Text fontFamily="EuclidCircularA-Medium" style={styles.textsize}>
+diff --git a/src/pages/Chat/ImageChatView/ImageView.tsx b/src/pages/Chat/ImageChatView/ImageView.tsx
+index c337ff2..12be790 100644
+--- a/src/pages/Chat/ImageChatView/ImageView.tsx
++++ b/src/pages/Chat/ImageChatView/ImageView.tsx
+@@ -44,11 +44,11 @@ const ImageView = memo((props: ImageView) => {
+           )
+         }
+       >
+-        <TouchableOpacity onPress={handleControls} activeOpacity={1}>
++        <TouchableOpacity testID="chat-image-lightbox" onPress={handleControls} activeOpacity={1}>
+           <UniversalImage source={{ uri: imageUri }} style={styles.imageLightbox} />
+         </TouchableOpacity>
+       </LightboxModal>
+-      <TouchableOpacity onPress={onToggleModalLightbox} onLongPress={onLongPress}>
++      <TouchableOpacity testID="chat-image-open" onPress={onToggleModalLightbox} onLongPress={onLongPress}>
+         <UniversalImage style={props.style} source={{ uri: imagePreviewUri }} />
+       </TouchableOpacity>
+     </>
+diff --git a/src/pages/Chat/InputToolbarView/InputToolbarView.tsx b/src/pages/Chat/InputToolbarView/InputToolbarView.tsx
+index ce5cc4a..ffcaeec 100644
+--- a/src/pages/Chat/InputToolbarView/InputToolbarView.tsx
++++ b/src/pages/Chat/InputToolbarView/InputToolbarView.tsx
+@@ -146,7 +146,12 @@ const InputToolbarView = (props: Props) => {
+       <View style={styles.subContainer}>
+         <View style={styles.leftAndCenterContainer}>
+           {showMediaOptions && (
+-            <TouchableOpacity style={styles.iconContainer} onPress={onShowMediaOptions} activeOpacity={0.7}>
++            <TouchableOpacity
++              testID="composer-attach"
++              style={styles.iconContainer}
++              onPress={onShowMediaOptions}
++              activeOpacity={0.7}
++            >
+               <SvgIcon name="add" fill={theme.colors.primaryText} />
+             </TouchableOpacity>
+           )}
+@@ -160,7 +165,7 @@ const InputToolbarView = (props: Props) => {
+             <Icon as="FontAwesome" name="microphone" size={20} color={theme.colors.red} />
+             <Text style={styles.recordTime}>{recordTime}</Text>
+             {isAutomaticRecording ? (
+-              <TouchableOpacity onPress={cancelAudioRecording}>
++              <TouchableOpacity testID="composer-recording-cancel" onPress={cancelAudioRecording}>
+                 <Text style={styles.cancelVoiceRecord}>{t('general.cancel')}</Text>
+               </TouchableOpacity>
+             ) : (
+diff --git a/src/pages/Chat/InputToolbarView/components/AudioButton.tsx b/src/pages/Chat/InputToolbarView/components/AudioButton.tsx
+index 8f9f8a4..245188b 100644
+--- a/src/pages/Chat/InputToolbarView/components/AudioButton.tsx
++++ b/src/pages/Chat/InputToolbarView/components/AudioButton.tsx
+@@ -52,6 +52,7 @@ const AudioButton = ({
+ 
+   return (
+     <Pressable
++      testID="composer-mic"
+       delayLongPress={150}
+       onTouchStart={onTouchStart}
+       onLongPress={onLongPress}
+diff --git a/src/pages/Chat/InputToolbarView/components/SendButton.tsx b/src/pages/Chat/InputToolbarView/components/SendButton.tsx
+index cc15807..caadadb 100644
+--- a/src/pages/Chat/InputToolbarView/components/SendButton.tsx
++++ b/src/pages/Chat/InputToolbarView/components/SendButton.tsx
+@@ -19,6 +19,7 @@ const SendButton = memo((props: Props) => {
+     <TouchableOpacity
+       style={[styles.iconContainer, { backgroundColor: buttonColor }]}
+       accessible
++      testID="composer-send"
+       accessibilityLabel="send"
+       activeOpacity={0.6}
+       disabled={!props.hasContentTextInput}
+diff --git a/src/pages/Chat/TicksView/TicksView.tsx b/src/pages/Chat/TicksView/TicksView.tsx
+index d4d5765..a4cfdb9 100644
+--- a/src/pages/Chat/TicksView/TicksView.tsx
++++ b/src/pages/Chat/TicksView/TicksView.tsx
+@@ -2,6 +2,7 @@ import { MessageStateIcon } from '@src/components/common'
+ import { useTheme } from '@src/hooks/providers/ThemeProvider'
+ import { ChatEntryRole, ChatEntryState } from '@src/model'
+ import React from 'react'
++import { View } from 'react-native'
+ 
+ type Props = {
+   role: ChatEntryRole
+@@ -12,7 +13,11 @@ const TicksView: React.FC<Props> = ({ role, state }) => {
+   const theme = useTheme()
+   if (role === ChatEntryRole.Receiver) return null
+ 
+-  return <MessageStateIcon theme={theme} state={state} />
++  return (
++    <View testID={`message-state-${state}`}>
++      <MessageStateIcon theme={theme} state={state} />
++    </View>
++  )
+ }
+ 
+ export default TicksView
+diff --git a/src/pages/Chat/VoiceNoteChatView/VoiceNoteChatView.tsx b/src/pages/Chat/VoiceNoteChatView/VoiceNoteChatView.tsx
+index 266beae..f53b6cb 100644
+--- a/src/pages/Chat/VoiceNoteChatView/VoiceNoteChatView.tsx
++++ b/src/pages/Chat/VoiceNoteChatView/VoiceNoteChatView.tsx
+@@ -140,7 +140,7 @@ const VoiceNoteChatView = memo(
+     }
+ 
+     return (
+-      <View style={styles.container}>
++      <View testID="chat-voice-note" style={styles.container}>
+         <View style={styles.subContainer}>
+           <View style={styles.containerButtonPlay}>
+             {isDownloading ? (
+@@ -150,12 +150,15 @@ const VoiceNoteChatView = memo(
+                 isRetryingUpload ? (
+                   <ActivityIndicator color={theme.colors.white} />
+                 ) : (
+-                  <TouchableOpacity onPress={retryMediaUpload}>
++                  <TouchableOpacity testID="chat-voice-note-retry" onPress={retryMediaUpload}>
+                     <Icon as="MaterialCommunityIcons" name="upload" size={24} color={theme.colors.white} />
+                   </TouchableOpacity>
+                 )
+               ) : (
+-                <TouchableOpacity onPress={handlePlayPause}>
++                <TouchableOpacity
++                  testID={playerState === PlayerState.playing ? 'chat-voice-note-pause' : 'chat-voice-note-play'}
++                  onPress={handlePlayPause}
++                >
+                   <Icon
+                     as="MaterialCommunityIcons"
+                     name={playerState === PlayerState.playing ? 'pause' : 'play'}
+@@ -165,7 +168,7 @@ const VoiceNoteChatView = memo(
+                 </TouchableOpacity>
+               )
+             ) : (
+-              <TouchableOpacity onPress={downloadMedia}>
++              <TouchableOpacity testID="chat-voice-note-download" onPress={downloadMedia}>
+                 <Icon as="MaterialCommunityIcons" name="arrow-down" size={24} color={theme.colors.white} />
+               </TouchableOpacity>
+             )}
+diff --git a/src/pages/ConnectionInvitation/BaseConnectionInvitation.tsx b/src/pages/ConnectionInvitation/BaseConnectionInvitation.tsx
+index d926604..92c19ec 100644
+--- a/src/pages/ConnectionInvitation/BaseConnectionInvitation.tsx
++++ b/src/pages/ConnectionInvitation/BaseConnectionInvitation.tsx
+@@ -170,7 +170,7 @@ const BaseConnectionInvitation = ({
+     navigation.setOptions({
+       headerTitle: () => <HeaderTitle title={headerTitles[invitationType]} theme={theme} />,
+       headerLeft: () => (
+-        <TouchableOpacity style={styles.btnRefuse} onPress={onPressHeaderLeftButton}>
++        <TouchableOpacity testID="invitation-refuse" style={styles.btnRefuse} onPress={onPressHeaderLeftButton}>
+           <Text fontFamily="EuclidCircularA-Medium" style={styles.headerBtnText}>
+             {isAlreadyConnected ? t('general.cancel') : t('general.refuse')}
+           </Text>
+@@ -178,7 +178,11 @@ const BaseConnectionInvitation = ({
+       ),
+       headerRight: () =>
+         isResolvingTrust && !isAlreadyConnected ? null : (
+-          <TouchableOpacity style={styles.btnAccept} onPress={onPressHeaderRightButton}>
++          <TouchableOpacity
++            testID={canConnect ? 'invitation-accept' : 'invitation-done'}
++            style={styles.btnAccept}
++            onPress={onPressHeaderRightButton}
++          >
+             <Text
+               fontFamily="EuclidCircularA-Medium"
+               style={[styles.headerBtnText, canConnect && !isSafeToConnect && styles.unsafeBtnText]}
+@@ -193,7 +197,7 @@ const BaseConnectionInvitation = ({
+   useLayoutEffect(handleChangeHeaderOptions, [canConnect, isSafeToConnect, isResolvingTrust, theme.colors])
+ 
+   return (
+-    <SafeAreaView style={styles.container} edges={['bottom']}>
++    <SafeAreaView testID="invitation-screen" style={styles.container} edges={['bottom']}>
+       <ScrollView
+         showsVerticalScrollIndicator={false}
+         contentContainerStyle={{ minHeight: screenHeight + 1 }}
+@@ -205,6 +209,7 @@ const BaseConnectionInvitation = ({
+           visible={showModalUnsafeConnect}
+           title={t('invitation.confirmUnsafeConnect')}
+           subTitle=""
++          confirmTestID="invitation-connect-anyway"
+           confirmText={t('invitation.connectAnyway')}
+           cancelText={t('general.cancel')}
+           onClose={() => setShowModalUnsafeConnect(false)}
+diff --git a/src/pages/HomeMain/HomeMain.tsx b/src/pages/HomeMain/HomeMain.tsx
+index fa1495b..25cd171 100644
+--- a/src/pages/HomeMain/HomeMain.tsx
++++ b/src/pages/HomeMain/HomeMain.tsx
+@@ -56,6 +56,7 @@ const HomeMain = (props: HomeTabProps) => {
+       initialRouteName="Chats"
+       screenOptions={({ route }) => ({
+         tabBarLabel: t(`navigation.${route.name}`),
++        tabBarButtonTestID: `${route.name.toLowerCase()}-tab`,
+         tabBarAccessibilityLabel: 'icon',
+         tabBarAllowFontScaling: true,
+         tabBarStyle: styles.tabBarStyle,
+diff --git a/src/pages/Scan/Scan.tsx b/src/pages/Scan/Scan.tsx
+index d1e100c..315cbe6 100644
+--- a/src/pages/Scan/Scan.tsx
++++ b/src/pages/Scan/Scan.tsx
+@@ -140,6 +140,7 @@ const Scan = ({ navigation }: Props) => {
+     <View style={styles.containerTabs}>
+       <TouchableOpacity
+         activeOpacity={0.8}
++        testID="scan-camera-tab"
+         onPress={() => setTabType('scanner')}
+         style={[styles.containerTab, isTabSelected('scanner') && styles.containerSelectedTab]}
+       >
+@@ -147,6 +148,7 @@ const Scan = ({ navigation }: Props) => {
+       </TouchableOpacity>
+       <TouchableOpacity
+         activeOpacity={0.8}
++        testID="scan-link-tab"
+         onPress={() => setTabType('link')}
+         style={[styles.containerTab, isTabSelected('link') && styles.containerSelectedTab]}
+       >
+@@ -171,6 +173,7 @@ const Scan = ({ navigation }: Props) => {
+           <Text style={styles.textDescriptionLink}>{t('scan.textDescriptionLink')}</Text>
+           <View style={styles.containerInput}>
+             <TextInput
++              testID="scan-link-input"
+               value={scannedCode}
+               multiline={true}
+               numberOfLines={6}
+@@ -180,6 +183,7 @@ const Scan = ({ navigation }: Props) => {
+             />
+           </View>
+           <MainButton
++            testID="scan-link-open"
+             text={t('general.open')}
+             onPress={() => onCodeScanned(scannedCode)}
+             activeOpacity={0.5}
+diff --git a/src/pages/Settings/Settings.tsx b/src/pages/Settings/Settings.tsx
+index 916b675..86b78a4 100644
+--- a/src/pages/Settings/Settings.tsx
++++ b/src/pages/Settings/Settings.tsx
+@@ -102,12 +102,14 @@ const Settings = ({ navigation }: Props) => {
+     const developerModeOptions: Option[] = [
+       {
+         iconName: 'cloudDownload',
++        testID: 'settings-backup',
+         text: t('settings.backup'),
+         onPress: () => navigateTo('WalletBackup'),
+         rightContent: () => optionRightContent(),
+       },
+       {
+         iconName: 'developer',
++        testID: 'settings-developer',
+         text: t('settings.developer'),
+         onPress: () => navigateTo('Developer'),
+         rightContent: () => optionRightContent(),
+@@ -127,30 +129,35 @@ const Settings = ({ navigation }: Props) => {
+   const fixedOptions: Option[] = [
+     {
+       iconName: 'notifications',
++      testID: 'settings-notifications',
+       text: t('settings.notifications'),
+       onPress: () => navigateTo('Notifications'),
+       rightContent: () => optionRightContent(),
+     },
+     {
+       iconName: 'users',
++      testID: 'settings-connections',
+       text: t('settings.connections'),
+       onPress: () => navigateTo('Connections'),
+       rightContent: () => optionRightContent(),
+     },
+     {
+       iconName: 'lock',
++      testID: 'settings-privacy',
+       text: t('settings.privacyAndDataUse'),
+       onPress: () => navigateTo('Privacy'),
+       rightContent: () => optionRightContent(),
+     },
+     {
+       iconName: 'people',
++      testID: 'settings-parental-control',
+       text: t('navigation.ParentalControl'),
+       onPress: () => navigateTo('ParentalControl'),
+       rightContent: () => optionRightContent(),
+     },
+     {
+       iconName: 'trash',
++      testID: 'settings-delete-wallet',
+       text: t('settings.deleteWallet'),
+       onPress: () => setShowConfirmationDeleteModal(true),
+     },
+@@ -167,12 +174,22 @@ const Settings = ({ navigation }: Props) => {
+   const handleChangeHeaderOptions = () => {
+     navigation.setOptions({
+       headerLeft: () => (
+-        <TouchableOpacity style={styles.btnQr} onPress={goToUserInvitation} activeOpacity={0.6}>
++        <TouchableOpacity
++          testID="settings-my-invitation"
++          style={styles.btnQr}
++          onPress={goToUserInvitation}
++          activeOpacity={0.6}
++        >
+           <SvgIcon name="qrcode" fill={theme.colors.primaryText} />
+         </TouchableOpacity>
+       ),
+       headerRight: () => (
+-        <TouchableOpacity style={styles.btnEdit} activeOpacity={0.7} onPress={goToUserProfile}>
++        <TouchableOpacity
++          testID="settings-edit-profile"
++          style={styles.btnEdit}
++          activeOpacity={0.7}
++          onPress={goToUserProfile}
++        >
+           <SvgIcon name="edit" fill={theme.colors.primaryText} />
+         </TouchableOpacity>
+       ),
+@@ -236,14 +253,16 @@ const Settings = ({ navigation }: Props) => {
+                 onImagePressed={onAvatarImagePressed}
+               />
+               {userProfileData?.displayName && (
+-                <Text fontFamily="EuclidCircularA-Medium" style={styles.displayName}>
++                <Text testID="settings-display-name" fontFamily="EuclidCircularA-Medium" style={styles.displayName}>
+                   {userProfileData?.displayName}
+                 </Text>
+               )}
+             </View>
+             <OptionsList options={options} />
+             <View style={styles.appVersionContainer}>
+-              <Text style={styles.appVersionText}>{version}</Text>
++              <Text testID="settings-version" style={styles.appVersionText}>
++                {version}
++              </Text>
+               {VERANA_NETWORKS.map((network) => (
+                 <Text key={network.id} style={styles.appVersionText}>
+                   {`${network.label} · ${network.indexerUrl}`}
+diff --git a/src/pages/SignUp/ProfileCreation/ProfileCreation.tsx b/src/pages/SignUp/ProfileCreation/ProfileCreation.tsx
+index dee0031..c6225b2 100644
+--- a/src/pages/SignUp/ProfileCreation/ProfileCreation.tsx
++++ b/src/pages/SignUp/ProfileCreation/ProfileCreation.tsx
+@@ -117,6 +117,7 @@ const ProfileCreation = ({ navigation }: Props) => {
+               onHandleChangePicture={setDisplayPicture}
+             />
+             <MainButton
++              testID="signup-get-started"
+               text={t('signUp.getStarted')}
+               activeOpacity={0.6}
+               disabled={disableGetStartedBtn}
+diff --git a/src/pages/SignUp/SignUpMain/SignUpMain.tsx b/src/pages/SignUp/SignUpMain/SignUpMain.tsx
+index 8d703cf..b85b341 100644
+--- a/src/pages/SignUp/SignUpMain/SignUpMain.tsx
++++ b/src/pages/SignUp/SignUpMain/SignUpMain.tsx
+@@ -30,6 +30,7 @@ const SignUpMain = ({ navigation }: Props) => {
+       <View style={styles.containerNavigationOptions}>
+         <TouchableOpacity
+           activeOpacity={0.5}
++          testID="signup-restore-backup"
+           onPress={goToRestoreBackup}
+           style={[styles.containerOption, styles.itemSeparator]}
+         >
+@@ -39,7 +40,12 @@ const SignUpMain = ({ navigation }: Props) => {
+             <SvgIcon name="chevronForward" width={20} height={20} fill={theme.colors.primaryText} />
+           </View>
+         </TouchableOpacity>
+-        <TouchableOpacity activeOpacity={0.5} onPress={goToProfileCreation} style={styles.containerOption}>
++        <TouchableOpacity
++          testID="signup-create-wallet"
++          activeOpacity={0.5}
++          onPress={goToProfileCreation}
++          style={styles.containerOption}
++        >
+           <SvgIcon name="addWallet" fill={theme.colors.primaryText} />
+           <Text style={styles.optionText}>{t('signUp.createNewWallet')}</Text>
+           <View style={styles.containerIconChevronForward}>
+diff --git a/src/pages/UserInvitation/UserInvitation.tsx b/src/pages/UserInvitation/UserInvitation.tsx
+index 465a3a3..82b07d4 100644
+--- a/src/pages/UserInvitation/UserInvitation.tsx
++++ b/src/pages/UserInvitation/UserInvitation.tsx
+@@ -23,7 +23,7 @@ const UserInvitation = ({ navigation, invitation, userProfileData, createNewInvi
+   useEffect(() => {
+     navigation.setOptions({
+       headerLeft: () => (
+-        <TouchableOpacity style={styles.btnDone} onPress={() => navigation.goBack()}>
++        <TouchableOpacity testID="my-invitation-close" style={styles.btnDone} onPress={() => navigation.goBack()}>
+           <Text fontFamily="EuclidCircularA-Medium" style={styles.headerText}>
+             {t('chat.done')}
+           </Text>
+@@ -31,7 +31,7 @@ const UserInvitation = ({ navigation, invitation, userProfileData, createNewInvi
+       ),
+       headerStyle: globalStyles.headerStyle,
+       headerRight: () => (
+-        <TouchableOpacity style={styles.btnRefresh} onPress={createNewInvitation}>
++        <TouchableOpacity testID="my-invitation-refresh" style={styles.btnRefresh} onPress={createNewInvitation}>
+           <Text fontFamily="EuclidCircularA-Medium" style={styles.headerText}>
+             {t('invitation.refresh')}
+           </Text>
+@@ -74,7 +74,7 @@ const UserInvitation = ({ navigation, invitation, userProfileData, createNewInvi
+         {userProfileData?.displayName}
+       </Text>
+       <View>
+-        <View style={styles.containerCardQR}>
++        <View testID="my-invitation-qr" style={styles.containerCardQR}>
+           <QRCode
+             size={widthPercentageToDP('70%')}
+             color={theme.colors.black}
+@@ -84,7 +84,12 @@ const UserInvitation = ({ navigation, invitation, userProfileData, createNewInvi
+         </View>
+         <Text style={styles.pressRefreshText}>{t('invitation.pressRefresh')}</Text>
+       </View>
+-      <MainButton onPress={shareInvitation} text={t('connection.share')} iconName="shareSocial" />
++      <MainButton
++        testID="my-invitation-share"
++        onPress={shareInvitation}
++        text={t('connection.share')}
++        iconName="shareSocial"
++      />
+     </View>
+   )
+ }

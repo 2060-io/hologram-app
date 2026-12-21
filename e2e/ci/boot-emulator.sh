@@ -10,24 +10,27 @@ export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 OUT=${E2E_OUT:-e2e-out}
 mkdir -p "$OUT"
+LOG=$OUT/emulator${EMULATOR_PORT:+-$EMULATOR_PORT}.log
+[[ -n ${EMULATOR_PORT:-} ]] && export ANDROID_SERIAL=emulator-$EMULATOR_PORT
 
 start_emulator() {
   # The emulator's host-backed goldfish H.264 decoder throws CodecException at random during video compression
   nohup emulator -avd "$AVD" -no-window -no-boot-anim -accel on -gpu guest -feature -HardwareDecoder \
-    ${DNS_BIND_IP:+-dns-server "$DNS_BIND_IP"} "$@" >>"$OUT/emulator.log" 2>&1 &
+    ${EMULATOR_PORT:+-port "$EMULATOR_PORT" -read-only} \
+    ${DNS_BIND_IP:+-dns-server "$DNS_BIND_IP"} "$@" >>"$LOG" 2>&1 &
 }
 
 wait_boot() {
   local start=$SECONDS
   if ! timeout 300 adb wait-for-device; then
     echo "no adb device after 300 s" >&2
-    tail -40 "$OUT/emulator.log" >&2
+    tail -40 "$LOG" >&2
     exit 1
   fi
   until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
     if [ $((SECONDS - start)) -gt 600 ]; then
       echo "emulator did not boot in 600 s" >&2
-      tail -40 "$OUT/emulator.log" >&2
+      tail -40 "$LOG" >&2
       exit 1
     fi
     sleep 2

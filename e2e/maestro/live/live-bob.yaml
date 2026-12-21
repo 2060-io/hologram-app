@@ -1,0 +1,55 @@
+appId: io.twentysixty.mobileagent.st
+tags: [live]
+---
+- runFlow:
+    file: ../subflows/signup.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+      NAME: Bob
+- runScript:
+    file: ../scripts/take.js
+    env:
+      KEY: invitation
+- openLink: ${output.taken.replace(/^[^?]*/, 'didcomm://')}
+- extendedWaitUntil:
+    visible: { id: "invitation-accept" }
+    timeout: 60000
+- tapOn: { id: "invitation-accept" }
+- extendedWaitUntil:
+    visible: { id: "chat-screen" }
+    timeout: 30000
+- extendedWaitUntil:
+    visible: { id: "composer-attach" }
+    timeout: 120000
+- runScript:
+    file: ../scripts/put.js
+    env:
+      KEY: bob-in-chat
+      VALUE: "yes"
+- runScript:
+    file: ../scripts/take.js
+    env:
+      KEY: alice-in-chat
+
+- extendedWaitUntil:
+    visible: "live one from Alice"
+    timeout: 60000
+- tapOn: { id: "composer-input" }
+- inputText: "live one from Bob"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: { id: "message-state-viewed" }
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "live two from Alice"
+    timeout: 60000
+- tapOn: { id: "composer-input" }
+- inputText: "live two from Bob"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "live two from Bob"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: { id: "message-state-created" }
+    timeout: 30000
+- takeScreenshot: live-bob-final

@@ -172,7 +172,7 @@ Notes:
   both can be on one emulator. Maestro moves from A to B. The device clipboard carries the
   invitation link from A to B. This uses fewer resources than two emulators. It does not test
   delivery in live mode while the two apps are in the foreground at the same time. A job with
-  two emulators on a larger runner covers live mode before a release.
+  two emulators covers live mode before a release.
 - **Foreground turns.** In the background, the app closes its mediator socket
   (`useMessagePickup`), and the local mediator sends no pushes. So an app receives messages only
   in the foreground, and each reply needs a turn of the other app. A connection needs three
@@ -335,7 +335,7 @@ must decide if the flows that need a connection can share one (section 8).
 | L14 | Delete the wallet. The app shows the sign-up screen. | Settings |
 | L15 | Share text and an image from another app (`am start -a android.intent.action.SEND`) (Android only) | Share from other apps |
 | L16 | Screen lock: "instant" asks for the PIN when the app comes back. "Off" does not ask when the app comes back, but a cold start always asks. (Android only) | Privacy |
-| L17 | Upgrade: install the build of the last release, make data with L03–L07, install the new build over it, then exchange more messages (Android only, before a release) | Wallet restore with migration |
+| L17 | Upgrade: install the build of the last release, connect two apps and send text and an image, install the new build over it. The chat is still there and more messages go through. (Android only, before a release) | Wallet restore with migration |
 | L19 | Offline: send two messages in airplane mode. After the reconnect, app B gets them in order. Delete the connection in airplane mode. After the reconnect, app B shows that it is terminated. (Android only) | Chat |
 
 ### 7.2 External suite (does not block a merge)
@@ -360,7 +360,7 @@ The "C" codes refer to the chatbot changes in section 6.1.
 | X14 | Untrusted service: the invitation screen shows "untrusted" | Playground `demo-untrusted` |
 | X15 | Parental control: turn it on with a PIN, and set a kid birthday for an age below 18. The app does not connect to the chatbot (C10). Turn it off: the app connects. | 2060 chatbot |
 | X16 | Wallet: list, details, delete. Present to a connection (accept and refuse on app B). Present as a link to app B. | Credential from X06 or X10 |
-| X17 | Push: send the app to the background. The bot sends a message. The notification appears. (Android only) | 2060 chatbot through the dev mediator |
+| X17 | Push: app A goes to the background and app B sends a message. The notification appears, and a tap on it opens the chat. (Android only) | App B through the dev mediator |
 | X18 | Decode a QR code from a screenshot of "Present as QR" (optional) | — |
 
 A flow that the preflight marks as unhealthy gets the result **skipped: infra**. A failure of
@@ -379,8 +379,7 @@ the app gets the result **failed**. The job summary gives the two lists apart.
 The smoke test template (`.github/PULL_REQUEST_TEMPLATE/smoke_test.md`) keeps these items, links
 the CI runs, and asks for a manual check of each flow that failed, that was `skipped: infra`, or
 that a known issue stops. A failed external flow with no linked issue blocks the release. It has no
-third-party services (BCGov showcase, Gov ID Issuer). Until #545 is done it also keeps the upgrade
-test and push on Android, and until #544 is done the flows of the two suites are manual on iOS.
+third-party services (BCGov showcase, Gov ID Issuer). Until #544 is done the flows of the two suites are manual on iOS.
 
 ### 7.4 Coverage of the smoke test
 
@@ -402,7 +401,7 @@ sends.
 | `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 85 min with a cold build and about 75 min with warm caches, if each flow signs up and connects again (estimate, section 11.1) |
 | `e2e-local-ios.yml` | PRs that change native iOS files (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`), on request | iOS simulator build, native stack, local suite | 60–80 min |
 | `e2e-external.yml` | On request (`workflow_dispatch`, or the label `e2e-external` on a PR) | Preflight, Android `devE2e` with `.env.e2e-dev`, external suite | 40–60 min |
-| `e2e-release.yml` | Called by the release workflows | Local suite (Android and iOS), L17 (upgrade), two-emulator live mode, external suite | 90–120 min |
+| `e2e-release.yml` | Called by the release workflows, which also call `e2e-external.yml` | Local suite, L17 (upgrade), two-emulator live mode | 90–120 min |
 
 The release workflows stop when the local suite fails. They do not stop when the external
 suite fails. The release manager reads the external report and decides.
@@ -487,7 +486,7 @@ phases 0 to 2.
 | R1 | The emulator does not use dnsmasq through `-dns-server`. | Writable system image with `/etc/hosts`. Or a public DNS record that points to `10.0.2.2`. |
 | R2 | OkHttp or another native client does not trust the test CA. | The spike examines fetch, WebSocket and the download in `react-native-fs`. |
 | R3 | `firebase-admin` does not verify App Check tokens with only a project ID. | Use `APP_CHECK_VERIFY=false` in hologram-server (section 6.3). |
-| R4 | Two apps on one emulator are not the same as two devices (background sockets). | The release job runs two emulators on a larger runner. |
+| R4 | Two apps on one emulator are not the same as two devices (background sockets). | The release job runs two emulators on one standard runner. |
 | R5 | No audio input on a headless emulator, so L07 cannot record. | Use a virtual audio input. Or test only voice notes that the app receives (X03 with an audio file). |
 | R6 | External services are down, or a person deployed a new version. | Preflight, "skipped: infra", no merge block, versions in the job summary. One owner for each service in `services.json`. |
 | R7 | The trust cache of 1 hour, or a new deployment of the cast, gives a wrong trust state. | Read the trust verdict in the preflight. Examine the state that the indexer gives, not a fixed state. |
