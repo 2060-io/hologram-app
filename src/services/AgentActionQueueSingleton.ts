@@ -20,7 +20,10 @@ import { ChatEntry, ChatEntryState } from '@src/model'
 import { log, logError } from '@src/utils'
 import queue, { Worker } from 'react-native-job-queue'
 import AgentSingleton from './AgentSingleton'
+import { MobileAgent } from './agent'
+import { isMediatorDown } from './agent/reconnectMediator'
 import RealmSingleton from './RealmSingleton'
+import { MediatorEventTypes } from './transport/MediatorEventTypes'
 
 // Hard ceilings enforced by `react-native-job-queue`. If the executer promise
 // doesn't settle within these, the library rejects the job via Promise.race,
@@ -51,16 +54,19 @@ const withTimeout = <T>(promise: Promise<T>, ms: number, label: string): Promise
   })
 
 class ActionExecutionError extends Error {
-  public outboundMessageContextData?: OutboundMessageContextData
-  constructor(message: string, outboundMessageContextData?: OutboundMessageContextData) {
+  constructor(
+    message: string,
+    public readonly mediatorDown: boolean,
+    public readonly outboundMessageContextData?: OutboundMessageContextData
+  ) {
     super(message)
-    this.outboundMessageContextData = outboundMessageContextData
   }
 }
 
 export class AgentActionQueueSingleton {
   private static agentActionQueueInstance: AgentActionQueueSingleton
   private isConfigured = false
+  private removeMediatorListener?: () => void
 
   static get instance() {
     if (!AgentActionQueueSingleton.agentActionQueueInstance) {
@@ -96,28 +102,17 @@ export class AgentActionQueueSingleton {
         async (payload: AgentAction) => {
           const result = await runner.execute({ agent, realm, action: payload })
           if (result.status === ActionExecutionStatus.Failed) {
-            throw new ActionExecutionError('Execution error', result.outboundMessageContextData)
+            throw new ActionExecutionError(
+              'Execution error',
+              await isMediatorDown(agent),
+              result.outboundMessageContextData
+            )
           }
         },
         {
-          onFailure(job, error) {
+          onFailure: (job, error) => {
             if (error instanceof ActionExecutionError) {
-              const remainingAttempts = job.payload.attempts - 1
-              if (remainingAttempts < 1) return
-
-              const retryAction = {
-                outboundMessageContextData: error.outboundMessageContextData,
-                remainingAttempts,
-              } as RetryAgentAction
-
-              // Synchronous enqueue: if we delay via setTimeout, the retry is
-              // lost when the OS suspends/kills the process before it fires.
-              queue.addJob<RetryAgentAction>(
-                'RetryAgentAction',
-                retryAction,
-                { attempts: 0, timeout: RETRY_ACTION_JOB_TIMEOUT_MS, priority: 0 },
-                false
-              )
+              this.retry(agent, error, job.payload.attempts)
             } else {
               logError(`AgentAction ${job.payload.type} failed unrecoverably: ${error}`)
             }
@@ -180,32 +175,17 @@ export class AgentActionQueueSingleton {
             }
           } catch (error) {
             logError(`error trying resending message: ${error}`)
-            throw new ActionExecutionError('Execution error', payload.outboundMessageContextData)
+            throw new ActionExecutionError(
+              'Execution error',
+              await isMediatorDown(agent),
+              payload.outboundMessageContextData
+            )
           }
         },
         {
-          onFailure(job, error) {
+          onFailure: (job, error) => {
             if (error instanceof ActionExecutionError) {
-              const remainingAttempts = job.payload.remainingAttempts - 1
-              if (remainingAttempts < 1) {
-                logError('retry message error. No more attempts left')
-                return
-              }
-
-              logError('retry message error. re-adding to queue')
-              const newRetryAction = {
-                outboundMessageContextData: error.outboundMessageContextData,
-                remainingAttempts,
-              } as RetryAgentAction
-
-              // Synchronous enqueue so the retry survives the app being killed
-              // before a setTimeout could fire.
-              queue.addJob<RetryAgentAction>(
-                'RetryAgentAction',
-                newRetryAction,
-                { attempts: 0, timeout: RETRY_ACTION_JOB_TIMEOUT_MS, priority: 0 },
-                false
-              )
+              this.retry(agent, error, job.payload.remainingAttempts)
             } else {
               logError(`RetryAgentAction failed unrecoverably: ${error}`)
             }
@@ -213,12 +193,43 @@ export class AgentActionQueueSingleton {
         }
       )
     )
+    const startQueue = () => {
+      queue.start()
+    }
+    this.removeMediatorListener?.()
+    agent.events.on(MediatorEventTypes.MediatorConnected, startQueue)
+    this.removeMediatorListener = () => agent.events.off(MediatorEventTypes.MediatorConnected, startQueue)
     this.isConfigured = true
     // Kick the queue as soon as it is configured. `start()` is idempotent (it
     // no-ops if already active), so this protects against the provider's
     // network-gated effect racing with `setIsReady(true)` and never issuing a
     // `start()`.
     queue.start()
+  }
+
+  private retry(agent: MobileAgent, error: ActionExecutionError, attempts: number) {
+    const remainingAttempts = error.mediatorDown ? attempts : attempts - 1
+    if (remainingAttempts < 1) {
+      logError('retry message error. No more attempts left')
+      return
+    }
+
+    logError(`message not sent, ${remainingAttempts} attempts left${error.mediatorDown ? ', mediator is down' : ''}`)
+    // Synchronous enqueue: if we delay via setTimeout, the retry is
+    // lost when the OS suspends/kills the process before it fires.
+    queue.addJob<RetryAgentAction>(
+      'RetryAgentAction',
+      { outboundMessageContextData: error.outboundMessageContextData, remainingAttempts } as RetryAgentAction,
+      { attempts: 0, timeout: RETRY_ACTION_JOB_TIMEOUT_MS, priority: 0 },
+      false
+    )
+    if (error.mediatorDown) this.pauseUntilMediatorConnects(agent)
+  }
+
+  private async pauseUntilMediatorConnects(agent: MobileAgent) {
+    queue.stop()
+    // The mediator can connect between the failure and the stop, and its event is then already gone
+    if (!(await isMediatorDown(agent))) queue.start()
   }
 
   getQueue() {
@@ -233,6 +244,7 @@ export class AgentActionQueueSingleton {
    * agent instance.
    */
   reset() {
+    this.removeMediatorListener?.()
     queue.stop()
     for (const worker of Object.keys(queue.registeredWorkers)) {
       queue.removeWorker(worker)

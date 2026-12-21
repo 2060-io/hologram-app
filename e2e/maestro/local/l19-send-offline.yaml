@@ -1,0 +1,83 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [local, android-only]
+---
+- runFlow: ../subflows/signup-both.yaml
+- runFlow: ../subflows/connect-peers.yaml
+
+- tapOn: "Bob"
+# The ticks of a message show only after the features of the peer arrive
+- runFlow:
+    file: ../subflows/wait-peer-features.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      PEER_APP_ID: io.twentysixty.mobileagent.st
+- setAirplaneMode: enabled
+- tapOn: { id: "composer-input" }
+- inputText: "sent while offline"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "sent while offline"
+    timeout: 15000
+- tapOn: { id: "composer-input" }
+- inputText: "second message offline"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "second message offline"
+    timeout: 15000
+# Long enough for a queue that retries offline to use all its attempts
+- runFlow:
+    file: ../subflows/wait.yaml
+    env:
+      MS: 30000
+- assertVisible: { id: "message-state-created" }
+- assertNotVisible: { id: "message-state-(submitted|received|viewed)" }
+- takeScreenshot: l19-a-offline
+
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: { id: "message-state-(submitted|received|viewed)" }
+    timeout: 90000
+- takeScreenshot: l19-a-sent
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    visible:
+      text: "second message offline"
+      below: "sent while offline"
+    timeout: 60000
+- takeScreenshot: l19-b-received
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+- setAirplaneMode: enabled
+- tapOn: { id: "chat-header-name" }
+- tapOn: { id: "connection-details-delete" }
+- waitForAnimationToEnd
+- tapOn: { id: "modal-confirm" }
+- extendedWaitUntil:
+    visible: { id: "chat-screen" }
+    timeout: 20000
+- runFlow:
+    file: ../subflows/wait.yaml
+    env:
+      MS: 15000
+- takeScreenshot: l19-a-deleted-offline
+- setAirplaneMode: disabled
+- tapOn: { id: "chat-back" }
+- extendedWaitUntil:
+    visible: "This connection has been deleted"
+    timeout: 90000
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    visible: "This connection has been terminated"
+    timeout: 60000
+- takeScreenshot: l19-b-terminated
