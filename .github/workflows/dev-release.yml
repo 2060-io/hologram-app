@@ -6,6 +6,9 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   MINIO_HOST: ${{ secrets.MINIO_HOST }}
   MINIO_USERNAME: ${{ secrets.MINIO_USERNAME }}
@@ -13,6 +16,9 @@ env:
 jobs:
   semantic-release:
     runs-on: ubuntu-latest
+    # Pushes the release tag (semantic-release, or the experimental tag below)
+    permissions:
+      contents: write
     outputs:
       new-release-version: ${{ steps.release.outputs.release-version }}
       new-release-published: ${{ steps.release.outputs.new-release-published }}
