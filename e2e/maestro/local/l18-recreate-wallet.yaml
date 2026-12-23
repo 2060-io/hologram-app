@@ -1,5 +1,5 @@
 appId: io.twentysixty.mobileagent.dev
-tags: [local, android-only]
+tags: [local]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
@@ -42,7 +42,7 @@ tags: [local, android-only]
 - tapOn: { id: "developer-delete-wallet" }
 - waitForAnimationToEnd
 - tapOn: "Yes, delete"
-- tapOn: "Skip, I want a new wallet"
+- tapOn: { id: "signup-create-wallet" }
 - runFlow:
     file: ../subflows/signup-again.yaml
     env:
