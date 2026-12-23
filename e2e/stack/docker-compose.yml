@@ -25,7 +25,7 @@ services:
       - NET_ADMIN
 
   mediator:
-    image: io2060/didcomm-mediator:v2.0.0
+    image: io2060/didcomm-mediator:v2.1.0
     environment:
       AGENT_NAME: Hologram E2E Mediator
       AGENT_PUBLIC_DID: did:web:mediator.hologram.test

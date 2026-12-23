@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 STACK=$PWD
 NATIVE=$STACK/.native
 LOGS=${E2E_OUT:-$STACK/../../e2e-out}/stack
-MEDIATOR_REF=v2.0.0
+MEDIATOR_REF=v2.1.0
 SERVER_REF=v1.1.0
 mkdir -p "$NATIVE" "$LOGS"
 
@@ -86,14 +86,6 @@ curl -sS --retry 30 --retry-connrefused --retry-delay 2 --max-time 60 -o /dev/nu
 
 mc mb --ignore-existing e2e/hologram-media-sharing >/dev/null
 mc anonymous set download e2e/hologram-media-sharing >/dev/null
-
-# FIXME: remove when didcomm-mediator#73 is fixed (https://github.com/2060-io/didcomm-mediator/issues/73)
-# did.json requested while the mediator provisions its store crashes it, so nothing may reach it before this line
-for i in $(seq 1 90); do
-  grep -q 'initialized OK' "$LOGS/mediator.log" && break
-  [ "$i" -lt 90 ] || { tail -40 "$LOGS/mediator.log"; echo "mediator did not initialize" >&2; exit 1; }
-  sleep 2
-done
 
 CURL=(curl -sS --cacert certs/test-ca.crt)
 
