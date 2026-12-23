@@ -80,7 +80,7 @@ tags: [local]
     visible: { id: "chat-image-lightbox" }
     timeout: 15000
 - takeScreenshot: l06-b-image-lightbox
-- tapOn: { id: "chat-image-lightbox-back" }
+- runFlow: ../subflows/close-lightbox.yaml
 - extendedWaitUntil:
     notVisible: { id: "chat-image-lightbox" }
     timeout: 15000
@@ -101,7 +101,7 @@ tags: [local]
     timeout: 30000
 - assertNotVisible: "There was a problem loading the video."
 - takeScreenshot: l06-b-video-player
-- tapOn: { id: "chat-image-lightbox-back" }
+- runFlow: ../subflows/close-lightbox.yaml
 - extendedWaitUntil:
     notVisible: { id: "chat-video-player" }
     timeout: 15000
@@ -161,7 +161,7 @@ tags: [local]
     visible: { id: "chat-image-lightbox" }
     timeout: 15000
 - takeScreenshot: l06-a-image-lightbox
-- tapOn: { id: "chat-image-lightbox-back" }
+- runFlow: ../subflows/close-lightbox.yaml
 - extendedWaitUntil:
     notVisible: { id: "chat-image-lightbox" }
     timeout: 15000
@@ -225,7 +225,7 @@ tags: [local]
     timeout: 30000
 - assertNotVisible: "There was a problem loading the video."
 - takeScreenshot: l06-a-video-player
-- tapOn: { id: "chat-image-lightbox-back" }
+- runFlow: ../subflows/close-lightbox.yaml
 - extendedWaitUntil:
     notVisible: { id: "chat-video-player" }
     timeout: 15000
