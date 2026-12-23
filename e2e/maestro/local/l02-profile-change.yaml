@@ -8,19 +8,6 @@ tags: [local]
       - addMedia:
           - ../fixtures/avatar.png
 - runFlow: ../subflows/signup-both.yaml
-# Bob once got the new picture of Alice without her new name, and only the debug logs can show why
-- runFlow:
-    when:
-      platform: iOS
-      true: ${DEBUG_LOGS != 'true'}
-    file: ../subflows/enable-logs.yaml
-- runFlow:
-    when:
-      platform: iOS
-      true: ${DEBUG_LOGS != 'true'}
-    file: ../subflows/enable-logs.yaml
-    env:
-      APP_A: ${APP_B}
 - runFlow: ../subflows/connect-peers.yaml
 
 - runFlow:

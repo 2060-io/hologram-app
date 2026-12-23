@@ -2,12 +2,6 @@ appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
-# Debug logs for the reply that stays in created on iOS
-- runFlow:
-    when:
-      platform: iOS
-      true: ${DEBUG_LOGS != 'true'}
-    file: ../subflows/enable-logs.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
 - tapOn: ".*Bob.*"
