@@ -76,9 +76,7 @@ The main decisions are:
   random SCID, so CI must use **did:web** (for example `did:web:mediator.hologram.test`).
 - Without Firebase, it does not send pushes. Thus the local suite cannot test push.
 - It supports DIDComm v1 and v2, and HTTP and WebSocket on one port.
-- Its HTTP routes start before its store is ready. A request to `/.well-known/did.json` at this
-  time stops the container (`no such table: config`). Thus the stack waits for the log line
-  `initialized OK` before it sends a request.
+- Its HTTP routes answer 503 until its store is ready. The stack waits for the DID document.
 
 ### 3.3 Deployed demo services
 
@@ -325,7 +323,7 @@ must decide if the flows that need a connection can share one (section 8).
 | L04 | B opens the same link again: "You are already connected". A refreshes the invitation. B connects as a new contact. | Settings: invitation |
 | L05 | Text, in the two directions. Receipts (ticks). | Chat |
 | L06 | Image and video from the gallery, in the two directions. Download and preview on the receiver. | Chat |
-| L07 | Voice note (long press). The receiver gets it. The emulator records no host audio, so the flow does not examine the sound. | Chat |
+| L07 | Voice note (long press). The receiver gets it. The emulator records no host audio, so the flow does not examine the sound. On iOS the flow does not check the playback: the simulator records about 1 s, which can end before the check. | Chat |
 | L08 | Reaction, reply, copy, delete, report | Chat screen features |
 | L09 | Block: B cannot send. Unblock: B can send. | Connection details |
 | L10 | Clear the conversation. Delete the connection. | Connection details |
