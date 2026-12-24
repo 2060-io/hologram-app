@@ -70,7 +70,7 @@ for flow in "${FLOWS[@]}"; do
       break
     fi
     # The XCUITest driver sometimes drops between flows or times out snapshotting the screen
-    if ((attempt < 3)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -qE "unreachable while processing|Timed out snapshotting" "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
+    if ((attempt < 3)) && { [[ ! -s $OUT/junit/$name.xml ]] || grep -qE "unreachable while processing|Timed out snapshotting|XCTPerformOnMainRunLoop work timed out" "$OUT/maestro/$name/maestro.log" 2>/dev/null; }; then
       echo "the XCUITest driver dropped before $name, running it again"
       echo "$name" >>"$OUT/retried.txt"
       mkdir -p "$OUT/maestro/$name"
