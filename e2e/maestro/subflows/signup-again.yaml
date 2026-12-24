@@ -1,0 +1,14 @@
+appId: io.twentysixty.mobileagent.dev
+---
+- extendedWaitUntil:
+    visible: { id: "profile-name-input" }
+    timeout: 60000
+- tapOn: { id: "profile-name-input" }
+- eraseText: 20
+- inputText: ${NAME}
+# ProfileCreation has no keyboardShouldPersistTaps, so a tap with the keyboard open only closes the keyboard
+- tapOn: "Welcome to Hologram!"
+- tapOn: { id: "signup-get-started" }
+- extendedWaitUntil:
+    visible: "Add a connection to start chatting"
+    timeout: 90000
