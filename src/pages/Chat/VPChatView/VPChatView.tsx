@@ -15,6 +15,8 @@ import { useLocalRealm } from '@src/hooks/providers/RealmProvider'
 import { useTheme } from '@src/hooks/providers/ThemeProvider'
 import { ChatEntryRole, VPResponseMetadata, VPResponsePresentedCredential } from '@src/model'
 import { MobileAgent } from '@src/services/agent'
+import { CredentialMainInfo } from '@src/services/agent/display'
+import { getPresentedClaims } from '@src/services/agent/proofs'
 import { toast } from '@src/utils/toast'
 import React, { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -28,9 +30,10 @@ type Props = {
   agent?: MobileAgent
   proofRecordId: string
   chatEntryId: string
+  createdAt: number
 }
 
-const VPChatView = ({ metadata, role, agent, proofRecordId, chatEntryId }: Props) => {
+const VPChatView = ({ metadata, role, agent, proofRecordId, chatEntryId, createdAt }: Props) => {
   const { t } = useTranslation()
   const theme = useTheme()
   const styles = getStyles(theme)
@@ -58,7 +61,7 @@ const VPChatView = ({ metadata, role, agent, proofRecordId, chatEntryId }: Props
 
   const chooseWhereToGo = (credential: VPResponsePresentedCredential) => {
     if (isSender) {
-      verifyCanGoToCredentialDetails(credential.mainInfo.recordId)
+      goToPresentedCredential(credential.mainInfo)
     } else {
       goToPresentation(credential)
     }
@@ -71,6 +74,20 @@ const VPChatView = ({ metadata, role, agent, proofRecordId, chatEntryId }: Props
       credentialAttributes: credential.attributes ?? {},
       proofState,
       proofRecordId,
+    })
+  }
+
+  const goToPresentedCredential = async (mainInfo: CredentialMainInfo) => {
+    if (!agent) return
+    const attributes = await getPresentedClaims({ agent, proofRecordId, credentialRecordId: mainInfo.recordId })
+    if (!Object.keys(attributes).length) {
+      verifyCanGoToCredentialDetails(mainInfo.recordId)
+      return
+    }
+    navigation.navigate('CredentialPresented', {
+      verifier: { name: otherSidesName ?? '', logoUrl: chatThread?.data.picture },
+      credentials: [{ mainInfo, attributes }],
+      presentedAt: createdAt,
     })
   }
 
@@ -153,6 +170,7 @@ const VPChatView = ({ metadata, role, agent, proofRecordId, chatEntryId }: Props
           return (
             <CredentialMainInformation
               key={mainInfo.id}
+              testID="chat-presentation-credential"
               credentialMainInfo={mainInfo}
               containerStyle={isLast ? styles.lastCredential : styles.credential}
               onPress={() => {

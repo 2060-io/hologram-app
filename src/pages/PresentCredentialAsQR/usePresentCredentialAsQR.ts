@@ -27,9 +27,10 @@ import {
   ProofSendProblemReportParameters,
 } from '@src/hooks/agent/actions/types'
 import { deleteConnection } from '@src/hooks/agent/connections'
+import { VPResponsePresentedCredential } from '@src/model'
 import { createInvitation } from '@src/services/agent'
-import { CredentialMainInfo, getCredentialMainInfo } from '@src/services/agent/display'
-import { createProofProposal } from '@src/services/agent/proofs'
+import { getCredentialMainInfo } from '@src/services/agent/display'
+import { createProofProposal, getPresentedClaims } from '@src/services/agent/proofs'
 import { log, logError } from '@src/utils'
 import { getConnectionDisplayName, getConnectionDisplayPicture } from '@src/utils/connectionUtils'
 import { toast } from '@src/utils/toast'
@@ -78,7 +79,7 @@ export const usePresentCredentialAsQR = ({
   const ephemeralConnection = useRef<DidCommConnectionRecord>(undefined)
   const defaultMediatorConnection = useRef<DidCommConnectionRecord>(null)
   const [credentialPresentedInfo, setPresentedCredentialInfo] = useState<{
-    credentials: CredentialMainInfo[]
+    credentials: VPResponsePresentedCredential[]
     verifierName: string
     verifierPicture: string
   }>({ credentials: [], verifierName: '', verifierPicture: '' })
@@ -271,9 +272,12 @@ export const usePresentCredentialAsQR = ({
         filter(
           (event) =>
             event.payload.proofRecord.connectionId === connection.id &&
-            [DidCommProofState.RequestReceived, DidCommProofState.Abandoned, DidCommProofState.Done].includes(
-              event.payload.proofRecord.state
-            )
+            [
+              DidCommProofState.RequestReceived,
+              DidCommProofState.PresentationSent,
+              DidCommProofState.Abandoned,
+              DidCommProofState.Done,
+            ].includes(event.payload.proofRecord.state)
         ),
         timeout(MAX_TIME_TO_WAIT_VERIFIER_RESPONSE),
         catchError(onObservableOfProofStateChangedTimeout)
@@ -289,8 +293,19 @@ export const usePresentCredentialAsQR = ({
           const presentedCredential = getCredentialMainInfo(credentialRecord.current!)
           setPresentedCredentialInfo((prevState) => ({
             ...prevState,
-            credentials: [presentedCredential],
+            credentials: [{ mainInfo: presentedCredential }],
           }))
+          break
+        }
+        case DidCommProofState.PresentationSent: {
+          if (!agent) return
+          const mainInfo = getCredentialMainInfo(credentialRecord.current!)
+          const attributes = await getPresentedClaims({
+            agent,
+            proofRecordId: proofRecord.id,
+            credentialRecordId: mainInfo.recordId,
+          })
+          setPresentedCredentialInfo((prevState) => ({ ...prevState, credentials: [{ mainInfo, attributes }] }))
           break
         }
         case DidCommProofState.Abandoned: {
@@ -298,7 +313,7 @@ export const usePresentCredentialAsQR = ({
           const presentedCredential = getCredentialMainInfo(credentialRecord.current!)
           setPresentedCredentialInfo((prevState) => ({
             ...prevState,
-            credentials: [presentedCredential],
+            credentials: [{ mainInfo: presentedCredential }],
           }))
           removeObservableOfProofStateChangedEvent()
           break

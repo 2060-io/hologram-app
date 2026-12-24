@@ -1,5 +1,6 @@
 import { AnonCredsSelectedCredentials } from '@credo-ts/anoncreds'
 import { AnonCredsDidCommProofFormat, AnonCredsPresentationPreviewAttribute } from '@credo-ts/anoncreds/didcomm'
+import { W3cCredentialRepository } from '@credo-ts/core'
 import { DidCommMessage, DidCommProofExchangeRecord, DidCommProofFormatPayload } from '@credo-ts/didcomm'
 import { ServiceStatus } from '@src/model'
 import { logError } from '@src/utils'
@@ -154,16 +155,54 @@ export const proposalGetCredentialAttributes = async (options: { agent: MobileAg
   return attributes
 }
 
-export const getCredentialRevealedAttributes = async (options: { agent: MobileAgent; proofRecordId: string }) => {
-  const { agent, proofRecordId } = options
-  const formatData = await agent.didcomm.proofs.getFormatData(proofRecordId)
-  const revealedAttributes = formatData.presentation?.anoncreds?.requested_proof.revealed_attrs
-  const attributesIds = formatData.proposal?.anoncreds?.requested_attributes
+export const getCredentialRevealedAttributes = async (options: {
+  agent: MobileAgent
+  proofRecordId: string
+  credentialRecordId?: string
+}) => {
+  const { agent, proofRecordId, credentialRecordId } = options
   const attributes: Record<string, string> = {}
-  for (const attributeId in revealedAttributes) {
-    const item = revealedAttributes[attributeId]
-    const key = attributesIds?.[attributeId]?.name ?? 'unknown'
-    attributes[key] = item.raw
+  const formatData = await agent.didcomm.proofs.getFormatData(proofRecordId)
+  const presentation = formatData.presentation?.anoncreds
+  if (!presentation) return attributes
+
+  const { revealed_attrs: revealedAttributes, revealed_attr_groups: revealedGroups } = presentation.requested_proof
+  const requestedAttributes = {
+    ...formatData.proposal?.anoncreds?.requested_attributes,
+    ...formatData.request?.anoncreds?.requested_attributes,
+  }
+
+  let credentialDefinitionId: string | undefined
+  if (credentialRecordId && presentation.identifiers.length > 1) {
+    const credentialRecord = await agent.dependencyManager
+      .resolve(W3cCredentialRepository)
+      .findById(agent.context, credentialRecordId)
+    credentialDefinitionId = credentialRecord?.getTag('anonCredsCredentialDefinitionId') as string | undefined
+    if (!credentialDefinitionId) return attributes
+  }
+  const belongsToCredential = (subProofIndex: number) =>
+    !credentialDefinitionId || presentation.identifiers[subProofIndex]?.cred_def_id === credentialDefinitionId
+
+  for (const [attributeId, item] of Object.entries(revealedAttributes)) {
+    if (!belongsToCredential(item.sub_proof_index)) continue
+    attributes[requestedAttributes[attributeId]?.name ?? 'unknown'] = item.raw
+  }
+  for (const group of Object.values(revealedGroups ?? {})) {
+    if (!belongsToCredential(group.sub_proof_index)) continue
+    for (const [name, value] of Object.entries(group.values)) attributes[name] = value.raw
   }
   return attributes
+}
+
+export const getPresentedClaims = async (options: {
+  agent: MobileAgent
+  proofRecordId: string
+  credentialRecordId: string
+}) => {
+  try {
+    return options.proofRecordId ? await getCredentialRevealedAttributes(options) : {}
+  } catch (error) {
+    logError(`Error getting the claims presented in proof ${options.proofRecordId}`, error)
+    return {}
+  }
 }

@@ -148,6 +148,7 @@ const BaseCustomView: React.FC<BaseCustomMessageViewProps> = memo((props) => {
               agent={agent}
               proofRecordId={chatEntry.associatedRecordId}
               chatEntryId={chatEntry.id}
+              createdAt={chatEntry.createdAt}
             />
           )
         case ChatEntryType.VCOffer:

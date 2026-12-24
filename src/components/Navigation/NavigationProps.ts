@@ -1,6 +1,6 @@
 import { DidCommConnectionRecord, DidCommOutOfBandRecord, DidCommProofState } from '@credo-ts/didcomm'
 
-import { ChatEntryData, ServiceInfo } from '@src/model'
+import { ChatEntryData, ServiceInfo, VPResponsePresentedCredential } from '@src/model'
 import { CredentialMainInfo } from '@src/services/agent/display'
 
 type TypeParameters = 'oob' | 'd_m' | 'c_i'
@@ -44,8 +44,9 @@ export type NavigationStackParams = {
   CredentialDetails: { credentialRecordId: string }
   Developer: undefined
   CredentialPresented: {
-    verifier: ServiceInfo
-    credentials: CredentialMainInfo[]
+    verifier: { name: string; logoUrl?: string; did?: string }
+    credentials: VPResponsePresentedCredential[]
+    presentedAt?: number
   }
   ForwardConnection: {
     connection: DidCommConnectionRecord
