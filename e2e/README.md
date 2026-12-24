@@ -11,7 +11,7 @@ ENVFILE=.env.e2e-local ./android/gradlew -p android assembleDevE2e assembleStagi
 adb install -r android/app/build/outputs/apk/dev/e2e/app-dev-e2e.apk
 adb install -r android/app/build/outputs/apk/staging/e2e/app-staging-e2e.apk
 adb shell locksettings set-pin 1234
-maestro test --include-tags smoke e2e/maestro
+maestro test -e APP_A=io.twentysixty.mobileagent.dev -e APP_B=io.twentysixty.mobileagent.st --include-tags smoke e2e/maestro
 ```
 
 The flows type the PIN `1234` at the screen lock prompt, and they find some system dialogs by their English text, so the device must be in English.
@@ -30,7 +30,7 @@ install the apps:
 DNS_BIND_IP="$(ipconfig getifaddr en0)" e2e/stack/start.sh
 emulator -avd <your avd> -dns-server "$(ipconfig getifaddr en0)"
 node e2e/ci/adb-helper.mjs &
-maestro test --include-tags local e2e/maestro
+maestro test -e APP_A=io.twentysixty.mobileagent.dev -e APP_B=io.twentysixty.mobileagent.st --include-tags local e2e/maestro
 ```
 
 Maestro cannot send an Android intent, so L12 and L15 call `e2e/ci/adb-helper.mjs` from a `runScript`
@@ -52,6 +52,50 @@ We run the stack in CI. We have not run it end to end on a laptop.
 
 The test CA in `e2e/stack/certs` is for tests only. Its key is public, so never trust it anywhere
 else. It can only sign DNS names under `hologram.test`, and only the `e2e` build type trusts it.
+
+## Run on a Mac (iOS simulator)
+
+You need Xcode 26, Maestro 2.12.1, JDK 17 and
+`brew install minio minio-mc caddy zbar postgresql@17`.
+
+```sh
+export HOLOGRAM_E2E=1
+(cd ios && pod install)
+e2e/ci/build-ios.sh
+e2e/stack/start-native.sh
+```
+
+`HOLOGRAM_E2E=1` builds the apps without MLKit, which has no arm64 simulator build. **It also makes
+`pod install` rewrite the committed `ios/Podfile.lock` without MLKit, so do not commit that change:**
+run `git checkout ios/Podfile.lock`, then `pod install` again without the variable.
+
+`start-native.sh` runs the stack without Docker. It asks for `sudo`, to add the `hologram.test` names
+to `/etc/hosts` and to start Caddy on port 443. To stop the stack, kill the processes of
+`e2e/stack/.native/*.pid` (Caddy needs `sudo`).
+
+Boot a simulator, trust the test CA, enroll Face ID, load the media and install the apps:
+
+```sh
+export UDID=<your simulator>
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl keychain "$UDID" add-root-cert e2e/stack/certs/test-ca.crt
+xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+xcrun simctl addmedia "$UDID" e2e/maestro/fixtures/{avatar.png,image.jpg,video.mp4}
+xcrun simctl install "$UDID" e2e-apps/Dev.app
+xcrun simctl install "$UDID" e2e-apps/Staging.app
+for app in io.2060.mobileagent.dev io.2060.mobileagent.st; do
+  for service in camera microphone photos; do xcrun simctl privacy "$UDID" grant "$service" "$app"; done
+done
+FLOW_FILTER=l05 e2e/ci/run-flows-ios.sh local
+```
+
+`run-flows-ios.sh` passes the iOS app ids and starts `e2e/ci/sim-helper.mjs`, which sends the Face ID
+match, opens links and puts the QR code of an invitation in the pasteboard. To run a flow with
+Maestro alone, start `node e2e/ci/sim-helper.mjs &` and pass
+`-e APP_A=io.2060.mobileagent.dev -e APP_B=io.2060.mobileagent.st`.
+
+We run these steps in CI. We have not run them on a laptop.
 
 ## External suite
 
@@ -96,6 +140,7 @@ Maestro. To run one flow with Maestro alone, pass them yourself:
 
 ```sh
 maestro test -e RUN_ID=my-run \
+  -e APP_A=io.twentysixty.mobileagent.dev -e APP_B=io.twentysixty.mobileagent.st \
   -e CHATBOT_BACKEND=https://demo-chatbot-backend.dev.2060.io \
   -e PLAYGROUND_API=https://playground.testnet.verana.network/api/demo \
   e2e/maestro/external/<flow>.yaml
@@ -166,6 +211,16 @@ groups them by commit. A commit is flaky when it has a failed attempt and a pass
 run or in several. Cancelled and skipped attempts do not count. The script prints the commits that
 it measured, the flaky ones with their share, and the ones that only failed. It warns below 50
 commits, because the rate means little with so few. It needs a logged-in `gh`.
+
+To test the fix of a flow, run only that flow. Each of the four shards runs it once, so one run
+repeats it four times. Use `e2e-local.yml` for Android:
+
+```sh
+gh workflow run e2e-local-ios.yml --ref <branch> -f flows='l05|l08'
+```
+
+Add `-f debug_logs=true` to look for a bug. It turns on the debug logs of both apps in the flows
+that sign up two, and keeps the recordings, screens and logs of the flows that pass too.
 
 A flaky flow gets a fix, or we remove it. The `known-issue` tag is not for flaky flows: it is only
 for a flow that always fails because of a bug with a linked issue.

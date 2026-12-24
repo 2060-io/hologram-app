@@ -1,0 +1,28 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - longPressOn: { id: "${FIELD}" }
+      - tapOn: "Paste"
+# The iOS simulator can drop the long press, or close the menu when Paste is tapped while it still opens
+- repeat:
+    times: 3
+    while:
+      platform: iOS
+      notVisible: { id: "${FIELD}", text: "${TEXT}" }
+    commands:
+      - waitForAnimationToEnd
+      - longPressOn: { id: "${FIELD}" }
+      - runFlow:
+          when:
+            visible: "Paste"
+          commands:
+            - waitForAnimationToEnd
+            - tapOn:
+                text: "Paste"
+                optional: true
+      - extendedWaitUntil:
+          visible: { id: "${FIELD}", text: "${TEXT}" }
+          timeout: 5000
+          optional: true

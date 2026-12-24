@@ -87,7 +87,7 @@ const ChangeBackupPassword = ({ navigation }: Props) => {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={IS_IOS ? 'padding' : 'height'}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
         <View style={styles.subContainer}>
           {currentStep === PasswordSteps.TypePass && (
             <View style={styles.passwordsContainer}>

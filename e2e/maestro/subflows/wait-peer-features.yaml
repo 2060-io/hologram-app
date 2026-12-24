@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 # Attach appears only after the feature disclosure of the peer arrives, which needs turns of the two apps
 - repeat:
@@ -15,7 +15,7 @@ appId: io.twentysixty.mobileagent.dev
           timeout: 8000
           optional: true
       - runFlow:
-          file: switch-app.yaml
+          file: switch-to-chat.yaml
           env:
             APP_ID: ${APP_ID}
       - extendedWaitUntil:

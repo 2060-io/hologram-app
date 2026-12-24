@@ -1,0 +1,26 @@
+appId: ${APP_A}
+---
+- runFlow: get-started.yaml
+# The mediator answers slowly on a loaded macOS runner, so signup can time out once and is retried
+- repeat:
+    times: 2
+    while:
+      platform: iOS
+      notVisible: "Add a connection to start chatting"
+    commands:
+      # XCUITest can miss the 5 s error toast, but a failed signup also brings Get started back
+      - extendedWaitUntil:
+          visible: "Add a connection to start chatting|An error has occurred|Get started"
+          timeout: 90000
+      - extendedWaitUntil:
+          visible: "Add a connection to start chatting"
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible: { id: "signup-get-started" }
+          commands:
+            - runFlow: get-started.yaml
+- extendedWaitUntil:
+    visible: "Add a connection to start chatting"
+    timeout: 90000
