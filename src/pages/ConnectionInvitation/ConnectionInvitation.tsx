@@ -2,7 +2,7 @@ import { CommunicationChannels } from '@src/components'
 import { Avatar, Text } from '@src/components/common'
 import { useConnectionById } from '@src/hooks/agent'
 import { useTheme } from '@src/hooks/providers/ThemeProvider'
-import { getConnectionDisplayName } from '@src/utils/connectionUtils'
+import { getConnectionDisplayName, getInvitationLabel } from '@src/utils/connectionUtils'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -21,6 +21,7 @@ const ConnectionInvitation = ({ navigation, route }: ConnectionInvitationProps) 
   })
   const { outOfBandRecord, existingConnectionId } = route.params
   const invitation = outOfBandRecord?.outOfBandInvitation
+  const label = invitation ? getInvitationLabel(invitation) : undefined
   const parentConnectionId = outOfBandRecord.getTag('parentConnectionId') as string | undefined
   const connectionParent = useConnectionById(parentConnectionId)
   const invitationType = parentConnectionId ? 'subInvitation' : 'peer'
@@ -34,20 +35,18 @@ const ConnectionInvitation = ({ navigation, route }: ConnectionInvitationProps) 
       mainInfo={
         <View>
           <View style={styles.card}>
-            <Avatar uri={invitation?.imageUrl} label={invitation?.label} size="25%" withBorder={true} />
+            <Avatar uri={invitation?.imageUrl} label={label} size="25%" withBorder={true} />
             <Text fontFamily="EuclidCircularA-Medium" style={styles.invitationLabel}>
-              {invitation?.label}
+              {label}
             </Text>
             {invitationType === 'peer' && (
-              <Text style={styles.content}>
-                {t('invitation.peerInvitationDescription', { label: invitation?.label })}
-              </Text>
+              <Text style={styles.content}>{t('invitation.peerInvitationDescription', { label })}</Text>
             )}
             {invitationType === 'subInvitation' && (
               <Text style={styles.content}>
                 {t('invitation.subConnectionInvitationDescription')}{' '}
                 <Text fontFamily="EuclidCircularA-Bold" style={styles.fontFamilyBold}>
-                  {`${invitation?.label} `}{' '}
+                  {`${label} `}{' '}
                 </Text>
                 {t('invitation.subConnectionInvitationDescriptionAs')}{' '}
                 <Text fontFamily="EuclidCircularA-Bold" style={styles.fontFamilyBold}>
@@ -59,7 +58,7 @@ const ConnectionInvitation = ({ navigation, route }: ConnectionInvitationProps) 
           {!isAlreadyConnected && invitationType === 'peer' && (
             <View style={styles.card}>
               <Text style={styles.enabledChannelsText}>
-                {`${invitation?.label} ${t('invitation.enabledCommunicationChannelsDescription')}`}
+                {`${label} ${t('invitation.enabledCommunicationChannelsDescription')}`}
               </Text>
               <View style={styles.separator} />
               <CommunicationChannels channels={communicationChannels} setChannels={setCommunicationChannels} />

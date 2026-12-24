@@ -146,6 +146,12 @@ export const notAllowedConnectionsIdsToSendMessages = (connections: DidCommConne
     .map(({ id }) => id)
 }
 
+/**
+ * The name an invitation shows for its sender. A v2 invitation has no label: Credo and this app carry
+ * the name in the goal.
+ */
+export const getInvitationLabel = (invitation: DidCommOutOfBandInvitation) => invitation.label ?? invitation.goal
+
 export const findExistingConnection = async (
   agentContext: AgentContext,
   invitation: DidCommOutOfBandInvitation
