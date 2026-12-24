@@ -1,7 +1,7 @@
 appId: ${APP_A}
 tags: [local]
 ---
-# iOS hands didcomm:// to the last installed flavor, Staging, which drops links during its sign-up
+# iOS hands didcomm:// to the last installed flavor, Staging, which drops links during its sign-up: https://github.com/2060-io/hologram-app/issues/601
 - runFlow:
     when:
       platform: iOS
