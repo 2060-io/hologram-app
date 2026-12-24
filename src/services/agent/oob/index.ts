@@ -354,12 +354,23 @@ export const processInvitation = async (
     }
   }
 }
+/**
+ * Creates an invitation that routes through our mediator. Credo creates a v1 invitation whenever `routing` is
+ * given, so the version is chosen here: v2 when this agent supports it and the invitation carries no message
+ * (an attached message, such as a proof proposal, stays v1), otherwise v1. A v2 invitation has no label, so
+ * the label goes in `goal`, which Credo and this app read as the name of the sender.
+ */
 export const createInvitation = async (
   agent: MobileAgent,
   config?: Partial<Omit<CreateOutOfBandInvitationConfig, 'routing'>>
 ) => {
+  const supportsV2 = agent.context.dependencyManager.resolve(DidCommModuleConfig).isSupported('v2')
+  const hasMessages = Boolean(config?.messages?.length || config?.appendedAttachments?.length)
+  const didCommVersion = config?.didCommVersion ?? (supportsV2 && !hasMessages ? 'v2' : 'v1')
   const oobRecord = await agent.didcomm.oob.createInvitation({
     ...config,
+    didCommVersion,
+    goal: config?.goal ?? (didCommVersion === 'v2' ? config?.label : undefined),
     routing: await getMediationRouting(agent.context),
   })
   return oobRecord

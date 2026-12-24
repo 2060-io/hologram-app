@@ -4,6 +4,7 @@ import { RemoveOutOfBandRecordParameters } from '@src/hooks/agent/actions/types'
 import { createInvitation, getOutOfBandRecordById } from '@src/services/agent/oob'
 import { getStorageData, setStorageData, USER_INVITATION_OUT_OF_BAND_RECORD_ID } from '@src/services/localStorage'
 import { logError, logWarn } from '@src/utils'
+import { getInvitationLabel } from '@src/utils/connectionUtils'
 import { toast } from '@src/utils/toast'
 import React, { ElementType, useEffect, useRef, useState, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,7 +40,7 @@ const withUserInvitation = (UserInvitationComponent: ElementType<UserInvitationP
         currentInvitationOutOfBandRecordId.current = persistedOutOfBandRecordId
         const { outOfBandInvitation } = await getOutOfBandRecordById(agent, persistedOutOfBandRecordId)
         setInvitation({
-          displayName: outOfBandInvitation.label ?? 'Unlabeled',
+          displayName: getInvitationLabel(outOfBandInvitation) ?? 'Unlabeled',
           url: outOfBandInvitation.toUrl({ domain: Config.BASE_INVITATION_URL as string }),
         })
         return outOfBandInvitation
@@ -58,7 +59,7 @@ const withUserInvitation = (UserInvitationComponent: ElementType<UserInvitationP
             multiUseInvitation: true,
           })
           setInvitation({
-            displayName: newOutOfBandRecord.outOfBandInvitation.label ?? 'Unlabeled',
+            displayName: getInvitationLabel(newOutOfBandRecord.outOfBandInvitation) ?? 'Unlabeled',
             url: newOutOfBandRecord.outOfBandInvitation.toUrl({
               domain: Config.BASE_INVITATION_URL as string,
             }),
