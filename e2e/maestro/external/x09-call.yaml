@@ -1,6 +1,5 @@
 appId: io.twentysixty.mobileagent.dev
-# Known issue: https://github.com/2060-io/hologram-demos-deploy/issues/123
-tags: [external, svc-chatbot, known-issue]
+tags: [external, svc-chatbot]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
@@ -18,23 +17,10 @@ tags: [external, svc-chatbot, known-issue]
     timeout: 120000
 - takeScreenshot: x09-a-call-offer
 - tapOn: "(?i)join call"
-- extendedWaitUntil:
-    visible: "While using the app"
-    timeout: 10000
-    optional: true
-- repeat:
-    times: 3
-    while:
-      visible: "While using the app"
-    commands:
-      - tapOn: "While using the app"
-      - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: "End call|Connecting.*"
-    timeout: 60000
-    optional: true
 - takeScreenshot: x09-b-in-call
 - extendedWaitUntil:
-    visible: "Call was succesful"
+    visible: "Call was successful|Call failed"
     timeout: 240000
+- assertVisible: "Call was successful"
+- assertVisible: "Call Ended"
 - takeScreenshot: x09-c-success

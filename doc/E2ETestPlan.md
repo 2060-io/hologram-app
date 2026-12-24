@@ -352,7 +352,7 @@ The "C" codes refer to the chatbot changes in section 6.1.
 | X06 | Proof request before the credential is in the wallet (no credential). `/issue` (C6) → accept. `/proof` → share → "Verified: true". | 2060 chatbot |
 | X07 | `/invitation did=<service DID>` and `/invitation` for a sub-connection (C7). The app opens each invitation and connects. `/terminate` (C9): the app shows the terminated connection and cannot send. | 2060 chatbot |
 | X08 | Forward a service to a P2P contact. The contact (app B on the same emulator) connects to the service. | 2060 chatbot + app B |
-| X09 | `/call`: the app shows the incoming call and accepts it. The vision service of the bot joins. The bot sends "Call was succesful". (Android only. It depends on the dev WebRTC server and the vision service.) | 2060 chatbot |
+| X09 | `/call`: the app shows the incoming call and accepts it. The vision service of the bot joins. The bot sends "Call was successful". (Android only. It depends on the dev WebRTC server and the vision service.) | 2060 chatbot |
 | X10 | Accredited issuer: status "trusted", network TESTNET, offer with no warning, accept | Playground `demo-issuer-accredited` |
 | X11 | Issuer not accredited: "Accept anyway (unsafe)" | Playground `demo-issuer-unaccredited` |
 | X12 | Untrusted issuer: the app shows the untrusted state | Playground `demo-issuer-untrusted` |
