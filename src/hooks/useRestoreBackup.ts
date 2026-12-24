@@ -143,8 +143,12 @@ export const useRestoreBackup = ({ restoreProgress, setRestoreProgress, download
   }, [agent])
 
   const handleNotificationsPermission = async () => {
-    const areNotificationsAllowed = await requestNotificationsPermission()
-    if (areNotificationsAllowed) await updateNotificationInfo()
+    try {
+      const areNotificationsAllowed = await requestNotificationsPermission()
+      if (areNotificationsAllowed) await updateNotificationInfo()
+    } catch (error) {
+      logError('Error registering for push notifications', error)
+    }
   }
 
   const goToHomeScreen = async () => {

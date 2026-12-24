@@ -81,8 +81,12 @@ const ProfileCreation = ({ navigation }: Props) => {
   }, [agent])
 
   const handleNotificationsPermission = async () => {
-    const areNotificationsAllowed = await requestNotificationsPermission()
-    if (areNotificationsAllowed) await updateNotificationInfo()
+    try {
+      const areNotificationsAllowed = await requestNotificationsPermission()
+      if (areNotificationsAllowed) await updateNotificationInfo()
+    } catch (error) {
+      logError('Error registering for push notifications', error)
+    }
   }
 
   const signUp = async () => {
