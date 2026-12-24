@@ -1,4 +1,4 @@
-import { StackActions } from '@react-navigation/native'
+import { CommonActions } from '@react-navigation/native'
 import { StackScreenProps } from '@react-navigation/stack'
 import {
   ChatFilterOptions,
@@ -46,7 +46,7 @@ const SubChats: React.FC<Props> = ({ route, navigation }) => {
   const swipeRowReferences = useRef<SwipeRow<unknown>[]>([])
 
   const goToChat = (chatThreadId: string) => {
-    navigation.dispatch(StackActions.push('ChatStack', { screen: 'Chat', params: { chatThreadId } }))
+    navigation.dispatch(CommonActions.navigate('ChatStack', { screen: 'Chat', params: { chatThreadId } }))
   }
 
   const getChatThreads = (subChats: ChatThreadData[]) => {

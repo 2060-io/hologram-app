@@ -1,4 +1,4 @@
-import { StackActions } from '@react-navigation/native'
+import { CommonActions, StackActions } from '@react-navigation/native'
 import { StackScreenProps } from '@react-navigation/stack'
 import {
   ChatFilterOptions,
@@ -48,7 +48,7 @@ const Chats = ({ navigation }: Props) => {
   }
 
   const goToChat = (chatThreadId: string) => {
-    navigation.dispatch(StackActions.push('ChatStack', { screen: 'Chat', params: { chatThreadId } }))
+    navigation.dispatch(CommonActions.navigate('ChatStack', { screen: 'Chat', params: { chatThreadId } }))
   }
 
   const goToSubChats = (chatThreadId: string) => {
