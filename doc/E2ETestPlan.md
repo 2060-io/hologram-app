@@ -15,7 +15,7 @@ that the test needs.
 | **External suite** | Deployed demo services: the 2060 demo chatbot and the Verana playground "demo" cast | Dev mediator, dev MinIO, Verana testnet (playground) and devnet (chatbot) | On request, before a release | No |
 | **Manual checklist** | People and real devices | Real devices | Before a release | No (the release manager signs it) |
 
-No suite runs on a schedule. A suite runs only for a PR, on request, or before a release.
+Only the local suite on iOS runs on a schedule, once a day on main. The other suites run only for a PR, on request, or before a release.
 
 The main decisions are:
 
@@ -39,7 +39,7 @@ The main decisions are:
 
 | Topic | Decision |
 | --- | --- |
-| Schedule | No scheduled runs. The local suite runs for each PR. The external suite runs on request and before a release. |
+| Schedule | The local suite runs for each PR on Android. On iOS it runs once a day on main, and for the PRs that change native iOS files, the local stack or the iOS scripts. The external suite runs on request and before a release. |
 | Chatbot version | The deployed chatbot uses a fixed `v2.0.0-dev.N` tag, set in `charts/dev/demo-chatbot.yaml` of `hologram-demos-deploy`. The external suite thus also finds VS Agent regressions. The job summary records the versions. |
 | Verana target | The Verana playground "demo" cast on **testnet** only. We do not use verana-demos. |
 | Test switches in the app | Not preferred. We add a switch only when the spike shows that no other way works (section 5). |
@@ -399,7 +399,7 @@ sends.
 | --- | --- | --- | --- |
 | `ci.yml` (exists) | Each PR | Style, types | 3 min |
 | `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 45 min with an app build, 30 min with the cached app (4 emulators) |
-| `e2e-local-ios.yml` | PRs that change native iOS files or the flows (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`, `e2e/**`), on request | iOS simulator build, native stack, local suite | About 100 min with an app build, 60 min with the cached app (4 simulators) |
+| `e2e-local-ios.yml` | Once a day on main, PRs that change native iOS files, the local stack or the iOS scripts, on request | iOS simulator build, native stack, local suite | About 100 min with an app build, 60 min with the cached app (4 simulators) |
 | `e2e-external.yml` | On request (`workflow_dispatch`, or the label `e2e-external` on a PR) | Preflight, Android `devE2e` with `.env.e2e-dev`, external suite | 40–60 min |
 | `e2e-release.yml` | Called by the release workflows | Local suite (Android and iOS), L17 (upgrade), two-emulator live mode, external suite | 90–120 min |
 

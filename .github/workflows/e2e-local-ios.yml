@@ -1,15 +1,8 @@
 name: E2E local iOS
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'ios/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'patches/**'
-      - 'e2e/**'
-      - '.github/workflows/e2e-local-ios.yml'
+  schedule:
+    - cron: '0 3 * * *'
   pull_request:
     branches: [main]
     paths:
@@ -17,7 +10,10 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'patches/**'
-      - 'e2e/**'
+      - 'e2e/stack/**'
+      - 'e2e/ci/build-ios.sh'
+      - 'e2e/ci/run-flows-ios.sh'
+      - 'e2e/ci/sim-helper.mjs'
       - '.github/workflows/e2e-local-ios.yml'
   workflow_dispatch:
     inputs:
