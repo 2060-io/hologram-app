@@ -19,6 +19,7 @@ run() {
   timeout 1200 maestro --device "$serial" --driver-host-port "$driver_port" test \
     --format junit --output "$OUT/junit/$flow.xml" \
     --debug-output "$OUT/maestro/$flow" --test-output-dir "$OUT/maestro/$flow" --flatten-debug-output \
+    -e APP_A=io.twentysixty.mobileagent.dev -e APP_B=io.twentysixty.mobileagent.st -e DEBUG_LOGS=false \
     "e2e/maestro/live/$flow.yaml" || code=1
   adb -s "$serial" pull "/data/data/$pkg/files/hologramLogs" "$OUT/app-logs/$flow" >/dev/null 2>&1
   kill "$logcat" 2>/dev/null
