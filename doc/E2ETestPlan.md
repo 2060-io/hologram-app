@@ -401,10 +401,11 @@ sends.
 | `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 85 min with a cold build and about 75 min with warm caches, if each flow signs up and connects again (estimate, section 11.1) |
 | `e2e-local-ios.yml` | PRs that change native iOS files (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`), on request | iOS simulator build, native stack, local suite | 60–80 min |
 | `e2e-external.yml` | On request (`workflow_dispatch`, or the label `e2e-external` on a PR) | Preflight, Android `devE2e` with `.env.e2e-dev`, external suite | 40–60 min |
-| `e2e-release.yml` | Called by the release workflows, which also call `e2e-external.yml` | Local suite, L17 (upgrade), two-emulator live mode | 90–120 min |
+| `e2e-release.yml` | On request, on the commit to tag, before a stable release | Local suite, L17 (upgrade), two-emulator live mode | 90–120 min |
 
-The release workflows stop when the local suite fails. They do not stop when the external
-suite fails. The release manager reads the external report and decides.
+`prod-release.yml` does not wait for the E2E suites yet. The release manager runs `e2e-release.yml`
+on main and pushes the tag only when it is green. A failure of the external suite does not stop a
+release. The release manager reads the external report and decides.
 
 The repository is public, so the standard Linux and macOS runners cost nothing. A PR from a
 fork gets no secrets. The local suite needs no secrets.
@@ -473,7 +474,7 @@ The stack does not build them.
 | 3a. Chatbot changes | C1–C10 in the VS Agent repository and in the chatbot deployment | The chatbot supports the tests |
 | 3b. External suite (Android) | Catalogue, preflight, X01–X16, X18 | The external suite runs on request |
 | 4. iOS | Podfile toggle and stubs, E2E scheme, native stack on macOS, changes to the flows | The iOS local suite runs |
-| 5. Release job | `e2e-release.yml`, L17 (upgrade), X17 (push), two-emulator live mode | The release workflows call the suites |
+| 5. Release job | `e2e-release.yml`, L17 (upgrade), X17 (push), two-emulator live mode | The release manager runs it on the commit to tag. Later, `prod-release.yml` waits for it |
 | 6. Hardening | Required check, flake triage, job summary, new smoke test template | The local suite is a required check |
 
 Phase 3a does not depend on the app work. Another person can do it at the same time as
