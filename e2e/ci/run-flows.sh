@@ -100,6 +100,11 @@ for flow in "${FLOWS[@]}"; do
   timeout 900 maestro test "${MAESTRO_ENV[@]}" --format junit --output "$OUT/junit/$name.xml" \
     --debug-output "$OUT/maestro/$name" --test-output-dir "$OUT/maestro/$name" --flatten-debug-output "$flow" || CODE=1
 
+  # A failed upgrade flow can leave the last release on the emulator for the next flow
+  if flow_tags "$flow" | grep -qx upgrade; then
+    adb install -r e2e-apks/dev.apk >/dev/null && adb install -r e2e-apks/staging.apk >/dev/null
+  fi
+
   if [[ $(adb get-state 2>/dev/null) != device ]]; then
     echo "the emulator is gone after $name"
     free -m

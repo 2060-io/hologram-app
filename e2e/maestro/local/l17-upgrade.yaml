@@ -1,0 +1,149 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [upgrade]
+---
+- runScript:
+    file: ../scripts/install.js
+    env:
+      BUILD: previous
+- addMedia:
+    - ../fixtures/image.jpg
+- runFlow: ../subflows/signup-both.yaml
+- runFlow: ../subflows/connect-peers.yaml
+
+- tapOn: "Bob"
+- runFlow:
+    file: ../subflows/wait-peer-features.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      PEER_APP_ID: io.twentysixty.mobileagent.st
+- tapOn: { id: "composer-input" }
+- inputText: "before the update from Alice"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: { id: "message-state-(submitted|received|viewed)" }
+    timeout: 30000
+- runFlow:
+    file: ../subflows/send-gallery-media.yaml
+    env:
+      LABEL: "Photo taken on .*"
+- extendedWaitUntil:
+    visible: { id: "chat-image" }
+    timeout: 60000
+- extendedWaitUntil:
+    notVisible: { id: "message-state-created" }
+    timeout: 120000
+- takeScreenshot: l17-a-before
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    visible: "before the update from Alice"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: { id: "chat-image-(open|download)" }
+    timeout: 120000
+- runFlow:
+    when:
+      visible: { id: "chat-image-download" }
+    commands:
+      - tapOn: { id: "chat-image-download" }
+- extendedWaitUntil:
+    visible: { id: "chat-image-open" }
+    timeout: 120000
+- tapOn: { id: "composer-input" }
+- inputText: "before the update from Bob"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: { id: "message-state-(submitted|received|viewed)" }
+    timeout: 30000
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+- extendedWaitUntil:
+    visible: "before the update from Bob"
+    timeout: 60000
+
+- runScript:
+    file: ../scripts/install.js
+    env:
+      BUILD: current
+
+- runFlow:
+    file: ../subflows/open-after-upgrade.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+      PEER: Alice
+- extendedWaitUntil:
+    visible: { id: "chat-image-open" }
+    timeout: 60000
+- takeScreenshot: l17-b-after
+
+- runFlow:
+    file: ../subflows/open-after-upgrade.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      PEER: Bob
+- takeScreenshot: l17-a-after
+- tapOn: { id: "chat-image-open" }
+- extendedWaitUntil:
+    visible: { id: "chat-image-lightbox" }
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    notVisible: { id: "chat-image-lightbox" }
+    timeout: 15000
+- tapOn: { id: "composer-input" }
+- inputText: "after the update from Alice"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "after the update from Alice"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: { id: "message-state-created" }
+    timeout: 60000
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.st
+- extendedWaitUntil:
+    visible: "after the update from Alice"
+    timeout: 60000
+- tapOn: { id: "composer-input" }
+- inputText: "after the update from Bob"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "after the update from Bob"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: { id: "message-state-created" }
+    timeout: 60000
+- runFlow:
+    file: ../subflows/send-gallery-media.yaml
+    env:
+      LABEL: "Photo taken on .*"
+- extendedWaitUntil:
+    visible:
+      id: "chat-image"
+      below: "after the update from Bob"
+    timeout: 60000
+- extendedWaitUntil:
+    notVisible: { id: "message-state-created" }
+    timeout: 120000
+
+- runFlow:
+    file: ../subflows/switch-app.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+- extendedWaitUntil:
+    visible: "after the update from Bob"
+    timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: "chat-image-(open|download)"
+      below: "after the update from Bob"
+    timeout: 120000
+- takeScreenshot: l17-a-final

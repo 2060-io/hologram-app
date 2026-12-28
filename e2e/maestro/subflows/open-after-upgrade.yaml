@@ -1,0 +1,17 @@
+appId: io.twentysixty.mobileagent.dev
+---
+- launchApp:
+    appId: ${APP_ID}
+- extendedWaitUntil:
+    visible: "Hologram Locked|Authenticate to open .*"
+    timeout: 60000
+- runFlow: unlock.yaml
+- extendedWaitUntil:
+    visible: ${PEER}
+    timeout: 90000
+- tapOn: ${PEER}
+- extendedWaitUntil:
+    visible: "before the update from Alice"
+    timeout: 30000
+- assertVisible: "before the update from Bob"
+- assertVisible: { id: "composer-input" }

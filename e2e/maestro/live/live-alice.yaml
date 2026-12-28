@@ -1,0 +1,64 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [live]
+---
+- runFlow:
+    file: ../subflows/signup.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      NAME: Alice
+- tapOn: { id: "settings-tab" }
+- tapOn: { id: "settings-my-invitation" }
+- extendedWaitUntil:
+    visible: { id: "my-invitation-share" }
+    timeout: 20000
+- tapOn: { id: "my-invitation-share" }
+- waitForAnimationToEnd
+- tapOn: "Copy"
+- waitForAnimationToEnd
+- tapOn: { id: "my-invitation-close" }
+# Maestro cannot read the Android clipboard, so the link goes through a text field
+- tapOn: { id: "scan-tab" }
+- tapOn: { id: "scan-link-tab" }
+- longPressOn: { id: "scan-link-input" }
+- tapOn: "Paste"
+- copyTextFrom: { id: "scan-link-input" }
+- runScript:
+    file: ../scripts/put.js
+    env:
+      KEY: invitation
+      VALUE: ${maestro.copiedText}
+- tapOn: { id: "chats-tab" }
+- extendedWaitUntil:
+    visible: "Bob"
+    timeout: 240000
+- tapOn: "Bob"
+- extendedWaitUntil:
+    visible: { id: "composer-attach" }
+    timeout: 60000
+- runScript:
+    file: ../scripts/put.js
+    env:
+      KEY: alice-in-chat
+      VALUE: "yes"
+- runScript:
+    file: ../scripts/take.js
+    env:
+      KEY: bob-in-chat
+
+- tapOn: { id: "composer-input" }
+- inputText: "live one from Alice"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: { id: "message-state-viewed" }
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "live one from Bob"
+    timeout: 60000
+- takeScreenshot: live-alice
+- tapOn: { id: "composer-input" }
+- inputText: "live two from Alice"
+- tapOn: { id: "composer-send" }
+- extendedWaitUntil:
+    visible: "live two from Bob"
+    timeout: 60000
+- takeScreenshot: live-alice-final

@@ -138,8 +138,7 @@ needs no `repeat`:
 ## Add a flow
 
 1. Put the file in the directory of its suite, with the next id of the test plan as prefix:
-   `maestro/local/l18-<name>.yaml` or `maestro/external/x19-<name>.yaml` (L17 is reserved for the
-   upgrade flow, #545). Add a row to the table of the suite in
+   `maestro/local/l18-<name>.yaml` or `maestro/external/x19-<name>.yaml`. Add a row to the table of the suite in
    [the test plan](../doc/E2ETestPlan.md#7-test-suites).
 2. Set `appId` and the tags: `local` or `external`, and for an external flow the `svc-<id>` of each
    service that it needs. Add `svc-<id>-minimum-age` when the flow needs the minimum age of the
@@ -175,12 +174,14 @@ for a flow that always fails because of a bug with a linked issue.
 - `maestro/smoke`: checks that the two apps open. It needs no backend.
 - `maestro/local`: flows that need the local stack.
 - `maestro/external`: flows that need the deployed demo services.
+- `maestro/live`: two flows that run at the same time on two emulators, with `ci/run-live.sh`.
 - `maestro/scripts`: `runScript` files that call the adb helper, the chatbot and the playground.
 - `maestro/subflows`: shared steps. `APP_ID`, `PEER_APP_ID`, `NAME`, `LINK`, `APP_LABEL` and `MS` are their parameters.
 - `maestro/fixtures`: media for the flows. `SHA256SUMS` has their hashes. Maestro only reads media inside the directory that it runs, so they are under `maestro`.
 - `ci`: scripts for the CI job in `.github/workflows/e2e-android.yml`. `run-flows.sh` runs each flow on its own, with its screen recording and app logs, and splits the flows between the shards of the job. `FLOW_FILTER=<regex>` limits it to the matching flow files.
 - `services.json` and `preflight`: the catalogue of the external services, and the check that runs before their flows.
 - `stack`: the local stack.
+- `upgrade`: `<tag>.patch` adds the `e2e` build type and the test IDs to a release that does not have them. `ci/build-last-release.sh` applies it. Delete it when a newer release is out.
 
 ## The `e2e` build type
 
