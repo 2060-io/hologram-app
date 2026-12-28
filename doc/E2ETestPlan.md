@@ -70,7 +70,8 @@ The main decisions are:
 
 ### 3.2 Mediator (`didcomm-mediator`)
 
-- One container. With no `POSTGRES_HOST`, it uses an SQLite wallet and an in-memory queue.
+- With no `POSTGRES_HOST`, it uses an SQLite wallet and an in-memory queue. The local stack sets it,
+  because the dev and prod mediators run on the Postgres queue.
   It needs no Redis, no Firebase and no Verana.
 - It supports only did:web and did:webvh for its public DID. A fresh did:webvh wallet gets a
   random SCID, so CI must use **did:web** (for example `did:web:mediator.hologram.test`).

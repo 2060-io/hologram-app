@@ -22,7 +22,7 @@ Use a `google_apis` image: `e2e/ci/run-flows.sh` pulls the app logs with `adb ro
 
 ## Local stack
 
-`e2e/stack` runs the mediator, MinIO, hologram-server, Caddy and dnsmasq in Docker, for the flows
+`e2e/stack` runs the mediator, Postgres, MinIO, hologram-server, Caddy and dnsmasq in Docker, for the flows
 with the `local` tag. Start it, then start the emulator with the stack as its DNS server, before you
 install the apps:
 
