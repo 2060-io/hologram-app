@@ -59,6 +59,28 @@ CFG
   echo "avd created in $SECONDS s"
 }
 
+phone_unlocked() {
+  adb shell dumpsys window policy | grep -E '^ *showing=false' >/dev/null
+}
+
+# After a cold boot the keyguard comes back a few seconds after a dismiss, and a PIN set by then locks the phone
+dismiss_keyguard() {
+  local unlocked=0
+  for _ in $(seq 1 60); do
+    if phone_unlocked; then
+      unlocked=$((unlocked + 1))
+      ((unlocked == 6)) && return
+    else
+      unlocked=0
+      adb shell input keyevent KEYCODE_WAKEUP
+      adb shell wm dismiss-keyguard
+    fi
+    sleep 2
+  done
+  echo "the lock screen does not go away" >&2
+  exit 1
+}
+
 boot_avd() {
   start_emulator -no-snapshot-save
   wait_boot
@@ -68,9 +90,10 @@ boot_avd() {
   adb shell settings put secure show_ime_with_hard_keyboard 0
   # A pop-up notification of one app covers the header of the other and takes its taps
   adb shell settings put global heads_up_notifications_enabled 0
-  adb shell input keyevent KEYCODE_WAKEUP
-  adb shell wm dismiss-keyguard
+  dismiss_keyguard
   adb shell locksettings set-pin 1234
+  sleep 2
+  phone_unlocked || { echo "the phone is locked after the PIN was set" >&2; exit 1; }
 }
 
 case "${1:-}" in
