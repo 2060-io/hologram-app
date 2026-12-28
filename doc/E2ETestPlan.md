@@ -336,6 +336,7 @@ must decide if the flows that need a connection can share one (section 8).
 | L15 | Share text and an image from another app (`am start -a android.intent.action.SEND`) (Android only) | Share from other apps |
 | L16 | Screen lock: "instant" asks for the PIN when the app comes back. "Off" does not ask when the app comes back, but a cold start always asks. (Android only) | Privacy |
 | L17 | Upgrade: install the build of the last release, make data with L03–L07, install the new build over it, then exchange more messages (Android only, before a release) | Wallet restore with migration |
+| L19 | Offline: send two messages in airplane mode. After the reconnect, app B gets them in order. Delete the connection in airplane mode. After the reconnect, app B shows that it is terminated. (Android only) | Chat |
 
 ### 7.2 External suite (does not block a merge)
 

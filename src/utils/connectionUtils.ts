@@ -95,6 +95,9 @@ export const isTerminated = (connection: DidCommConnectionRecord) => {
   )
 }
 
+export const hasDisclosedFeatures = (connection: DidCommConnectionRecord) =>
+  Boolean(connection.metadata.get('features-protocol'))
+
 export const supportsMessageReceipts = (connection: DidCommConnectionRecord) =>
   connection.metadata.get('features-protocol')?.[DidCommMessageReceiptsMessage.type.protocolUri] !== undefined
 
