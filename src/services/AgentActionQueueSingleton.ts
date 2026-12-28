@@ -11,6 +11,7 @@ import {
   ActionExecutionStatus,
   AgentAction,
   AgentActionOptions,
+  AgentActionType,
   OutboundMessageContextData,
   RetryAgentAction,
 } from '@src/hooks/agent/actions/AgentAction'
@@ -112,7 +113,7 @@ export class AgentActionQueueSingleton {
         {
           onFailure: (job, error) => {
             if (error instanceof ActionExecutionError) {
-              this.retry(agent, error, job.payload.attempts)
+              this.retry(agent, error, job.payload.attempts, job.payload)
             } else {
               logError(`AgentAction ${job.payload.type} failed unrecoverably: ${error}`)
             }
@@ -207,7 +208,7 @@ export class AgentActionQueueSingleton {
     queue.start()
   }
 
-  private retry(agent: MobileAgent, error: ActionExecutionError, attempts: number) {
+  private retry(agent: MobileAgent, error: ActionExecutionError, attempts: number, action?: AgentAction) {
     const remainingAttempts = error.mediatorDown ? attempts : attempts - 1
     if (remainingAttempts < 1) {
       logError('retry message error. No more attempts left')
@@ -217,12 +218,22 @@ export class AgentActionQueueSingleton {
     logError(`message not sent, ${remainingAttempts} attempts left${error.mediatorDown ? ', mediator is down' : ''}`)
     // Synchronous enqueue: if we delay via setTimeout, the retry is
     // lost when the OS suspends/kills the process before it fires.
-    queue.addJob<RetryAgentAction>(
-      'RetryAgentAction',
-      { outboundMessageContextData: error.outboundMessageContextData, remainingAttempts } as RetryAgentAction,
-      { attempts: 0, timeout: RETRY_ACTION_JOB_TIMEOUT_MS, priority: 0 },
-      false
-    )
+    if (action?.type === AgentActionType.SendUserProfile) {
+      // A retry runs after the jobs queued meanwhile, so an old profile would replace a newer one
+      queue.addJob<AgentAction>(
+        'AgentAction',
+        { ...action, attempts: remainingAttempts },
+        { attempts: 0, timeout: AGENT_ACTION_JOB_TIMEOUT_MS, priority: 0 },
+        false
+      )
+    } else {
+      queue.addJob<RetryAgentAction>(
+        'RetryAgentAction',
+        { outboundMessageContextData: error.outboundMessageContextData, remainingAttempts } as RetryAgentAction,
+        { attempts: 0, timeout: RETRY_ACTION_JOB_TIMEOUT_MS, priority: 0 },
+        false
+      )
+    }
     if (error.mediatorDown) this.pauseUntilMediatorConnects(agent)
   }
 
