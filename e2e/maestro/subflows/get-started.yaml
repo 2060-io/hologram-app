@@ -1,0 +1,25 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # ProfileCreation has no keyboardShouldPersistTaps, so a tap with the keyboard open only closes the keyboard
+      - tapOn: "Welcome to Hologram!"
+      - tapOn: { id: "signup-get-started" }
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - repeat:
+          times: 3
+          while:
+            visible: { id: "signup-get-started" }
+          commands:
+            - tapOn: { id: "signup-get-started" }
+            - extendedWaitUntil:
+                notVisible: { id: "signup-get-started" }
+                timeout: 5000
+                optional: true

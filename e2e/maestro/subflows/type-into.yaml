@@ -1,0 +1,15 @@
+appId: ${APP_A}
+---
+- tapOn: { id: "${FIELD}" }
+- inputText: ${TEXT}
+# The iOS simulator can lose the tap that focuses the field, or drop keystrokes
+- repeat:
+    times: 3
+    while:
+      platform: iOS
+      notVisible: { id: "${FIELD}", text: "${TEXT}" }
+    commands:
+      - waitForAnimationToEnd
+      - tapOn: { id: "${FIELD}" }
+      - eraseText: 30
+      - inputText: ${TEXT}

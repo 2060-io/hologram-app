@@ -1,0 +1,21 @@
+appId: ${APP_A}
+---
+# MinIO gives the token check 5 s, and a slow iOS runner can miss that, so the app asks to upload again
+- repeat:
+    times: 3
+    while:
+      platform: iOS
+      visible: { id: "message-state-created" }
+    commands:
+      - extendedWaitUntil:
+          notVisible: { id: "message-state-created" }
+          timeout: 30000
+          optional: true
+      - runFlow:
+          when:
+            visible: { id: "chat-(media|voice-note)-retry" }
+          commands:
+            - tapOn: { id: "chat-(media|voice-note)-retry" }
+- extendedWaitUntil:
+    notVisible: { id: "message-state-created" }
+    timeout: 180000

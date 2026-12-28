@@ -39,11 +39,16 @@ known = known_file.read_text().split() if known_file.exists() else []
 images_file = out / "stack-images.txt"
 images = images_file.read_text().split() if images_file.exists() else []
 
+retried_file = out / "retried.txt"
+retried = sorted(set(retried_file.read_text().split())) if retried_file.exists() else []
+
 lines = [f"### {title}", ""]
 if images:
     lines += [f"**Local stack:** {', '.join(f'`{image}`' for image in images)}", ""]
 if known:
     lines += [f"**Known issues, not run:** {', '.join(known)}", ""]
+if retried:
+    lines += [f"**Run again after a driver drop:** {', '.join(retried)}", ""]
 if skipped is not None:
     failed = [name for name, result, _, _ in rows if result != "passed"]
     infra = [f"{flow} ({services})" for flow, services in skipped]

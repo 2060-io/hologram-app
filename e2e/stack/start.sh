@@ -7,16 +7,7 @@ cmp certs/test-ca.crt ../../android/app/src/e2e/res/raw/e2e_test_ca.pem || {
   exit 1
 }
 
-mkdir -p certs/generated
-openssl req -new -newkey rsa:2048 -nodes -keyout certs/generated/server.key \
-  -subj "/O=Hologram E2E/CN=mediator.hologram.test" -out certs/generated/server.csr
-openssl x509 -req -in certs/generated/server.csr -CA certs/test-ca.crt -CAkey certs/test-ca.key -CAcreateserial \
-  -days 30 -sha256 \
-  -extfile <(printf 'subjectAltName=DNS:mediator.hologram.test,DNS:s3.hologram.test\nextendedKeyUsage=serverAuth\n') \
-  -out certs/generated/server.crt
-chmod 644 certs/generated/server.key
-
-[ -f .env ] || echo "MINIO_ROOT_PASSWORD=$(openssl rand -hex 16)" > .env
+./gen-certs.sh
 
 for attempt in 1 2 3; do
   docker compose pull --quiet && break
@@ -25,14 +16,6 @@ for attempt in 1 2 3; do
 done
 
 docker compose up -d
-
-# FIXME: remove when didcomm-mediator#73 is fixed (https://github.com/2060-io/didcomm-mediator/issues/73)
-# did.json requested while the mediator provisions its store crashes it, so nothing may reach it before this line
-for i in $(seq 1 90); do
-  docker compose logs --no-color mediator 2>/dev/null | grep 'initialized OK' >/dev/null && break
-  [ "$i" -lt 90 ] || { docker compose logs --no-color mediator | tail -40; echo "mediator did not initialize" >&2; exit 1; }
-  sleep 2
-done
 
 CURL=(curl -sS --cacert certs/test-ca.crt --resolve mediator.hologram.test:443:127.0.0.1 --resolve s3.hologram.test:443:127.0.0.1)
 

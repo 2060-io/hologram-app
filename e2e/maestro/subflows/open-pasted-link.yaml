@@ -1,0 +1,23 @@
+appId: ${APP_A}
+---
+- runFlow:
+    file: paste-into.yaml
+    env:
+      FIELD: scan-link-input
+      TEXT: ".+"
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - tapOn: { id: "scan-link-open" }
+# The slow iOS simulator can drop a tap, so it retries until the invitation shows
+- repeat:
+    times: 3
+    while:
+      platform: iOS
+      notVisible: { id: "invitation-screen" }
+    commands:
+      - tapOn: { id: "scan-link-open" }
+      - extendedWaitUntil:
+          visible: { id: "invitation-screen" }
+          timeout: 20000
+          optional: true

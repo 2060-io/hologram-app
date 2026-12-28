@@ -1,0 +1,24 @@
+appId: ${APP_A}
+---
+- runFlow:
+    file: switch-app.yaml
+    env:
+      APP_ID: ${APP_ID}
+# iOS can kill a backgrounded app, and the relaunch opens on the chat list
+- runFlow:
+    when:
+      platform: iOS
+      visible: { id: "chats-list" }
+      notVisible: { id: "chat-screen" }
+    commands:
+      - tapOn: { id: "chat-row-.*" }
+      - extendedWaitUntil:
+          visible: { id: "chat-screen" }
+          timeout: 20000
+# The app locks 5 minutes after its last touch, which a slow iOS flow reaches while it only reads the chat
+- runFlow:
+    when:
+      platform: iOS
+      visible: { id: "chat-screen" }
+    commands:
+      - tapOn: { point: "1%,50%" }

@@ -1,12 +1,21 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - runFlow:
     file: signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       NAME: Alice
 - runFlow:
     file: signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
       NAME: Bob
+- runFlow:
+    when:
+      true: ${DEBUG_LOGS == 'true'}
+    commands:
+      - runFlow: enable-logs.yaml
+      - runFlow:
+          file: enable-logs.yaml
+          env:
+            APP_A: ${APP_B}

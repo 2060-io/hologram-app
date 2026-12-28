@@ -37,7 +37,7 @@ const LightboxModal = ({ visible, children, closeModal, renderHeader }: Props) =
 
   return (
     <Modal animationType="fade" transparent statusBarTranslucent={false} visible={visible} onRequestClose={closeModal}>
-      <Pressable style={styles.container} onTouchStart={onTouchStart} onTouchMove={detectSwipeDown}>
+      <Pressable accessible={false} style={styles.container} onTouchStart={onTouchStart} onTouchMove={detectSwipeDown}>
         <View style={{ ...styles.headerContainer, top: insets.top }}>{renderHeader()}</View>
         <View style={styles.contentContainer}>{children}</View>
       </Pressable>

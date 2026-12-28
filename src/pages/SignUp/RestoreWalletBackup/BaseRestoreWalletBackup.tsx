@@ -66,7 +66,7 @@ const BaseRestoreWalletBackup = ({
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <KeyboardAwareScrollView showsVerticalScrollIndicator={false} enableOnAndroid={true} extraScrollHeight={70}>
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
           {isCloudAvailable ? (
             <View style={styles.subContainer}>
               <AppLogo />

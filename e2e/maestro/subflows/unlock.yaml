@@ -1,18 +1,62 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 ---
 - runFlow:
     when:
-      visible: { id: "auth-retry" }
+      platform: Android
     commands:
-      - tapOn: { id: "auth-retry" }
+      - runFlow:
+          when:
+            visible: { id: "auth-retry" }
+          commands:
+            - tapOn: { id: "auth-retry" }
+      - runFlow:
+          when:
+            visible: { id: "auth-unlock" }
+          commands:
+            - tapOn: { id: "auth-unlock" }
+      - waitForAnimationToEnd
+      - inputText: "1234"
+      - pressKey: Enter
 - runFlow:
     when:
-      visible: { id: "auth-unlock" }
+      platform: iOS
     commands:
-      - tapOn: { id: "auth-unlock" }
-- waitForAnimationToEnd
-- inputText: "1234"
-- pressKey: Enter
+      # The simulator snapshot can miss the lock screen for a moment, so look twice
+      - repeat:
+          times: 2
+          commands:
+            - extendedWaitUntil:
+                visible: "Hologram Locked|Authenticate to open .*|Face ID"
+                timeout: 3000
+                optional: true
+            - repeat:
+                times: 4
+                while:
+                  visible: "Hologram Locked|Authenticate to open .*|Face ID"
+                commands:
+                  - runFlow:
+                      when:
+                        visible: "Do you want to allow .* to use Face ID\\?"
+                      commands:
+                        - tapOn: "OK"
+                  - runFlow:
+                      when:
+                        visible: "Face ID"
+                      commands:
+                        - runScript: ../scripts/face-id.js
+                        - extendedWaitUntil:
+                            notVisible: "Face ID"
+                            timeout: 5000
+                            optional: true
+                  - runFlow:
+                      when:
+                        visible: { id: "auth-unlock" }
+                      commands:
+                        - tapOn: { id: "auth-unlock" }
+                        - extendedWaitUntil:
+                            visible: "Face ID"
+                            timeout: 5000
+                            optional: true
 - extendedWaitUntil:
-    notVisible: { id: "auth-screen" }
+    notVisible: "Hologram Locked|Authenticate to open .*|Face ID"
     timeout: 20000

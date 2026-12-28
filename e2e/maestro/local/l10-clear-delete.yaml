@@ -1,17 +1,20 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
 - runFlow: ../subflows/connect-peers.yaml
 
-- tapOn: "Bob"
+- tapOn: ".*Bob.*"
 - runFlow:
     file: ../subflows/wait-peer-features.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
-      PEER_APP_ID: io.twentysixty.mobileagent.st
-- tapOn: { id: "composer-input" }
-- inputText: "message before clear"
+      APP_ID: ${APP_A}
+      PEER_APP_ID: ${APP_B}
+- runFlow:
+    file: ../subflows/type-into.yaml
+    env:
+      FIELD: composer-input
+      TEXT: "message before clear"
 - tapOn: { id: "composer-send" }
 - extendedWaitUntil:
     visible: { id: "message-state-(submitted|received|viewed)" }
@@ -19,6 +22,7 @@ tags: [local]
 - assertVisible: "message before clear"
 
 - tapOn: { id: "chat-header-name" }
+- waitForAnimationToEnd
 - tapOn: { id: "connection-details-clear-chat" }
 - waitForAnimationToEnd
 - tapOn: { id: "modal-confirm" }
@@ -32,6 +36,7 @@ tags: [local]
 - takeScreenshot: l10-a-cleared
 
 - tapOn: { id: "chat-header-name" }
+- waitForAnimationToEnd
 - tapOn: { id: "connection-details-delete" }
 - waitForAnimationToEnd
 - tapOn: { id: "modal-confirm" }
@@ -40,14 +45,14 @@ tags: [local]
     timeout: 20000
 - tapOn: { id: "chat-back" }
 - extendedWaitUntil:
-    visible: "This connection has been deleted"
+    visible: ".*This connection has been deleted.*"
     timeout: 60000
 - takeScreenshot: l10-a-deleted
 
 - runFlow:
-    file: ../subflows/switch-app.yaml
+    file: ../subflows/switch-to-chat.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.st
+      APP_ID: ${APP_B}
 - extendedWaitUntil:
     visible: "This connection has been terminated"
     timeout: 60000

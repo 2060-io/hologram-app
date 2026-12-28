@@ -1,4 +1,4 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow: ../subflows/signup-both.yaml
@@ -6,24 +6,28 @@ tags: [local]
 - assertVisible: { id: "chat-row-.*" }
 
 - tapOn: { id: "chats-filter" }
+- waitForAnimationToEnd
 - tapOn: { id: "chat-filter-services" }
 - extendedWaitUntil:
     visible: { id: "chats-empty" }
     timeout: 10000
 - assertVisible: "Chats - Services"
 - tapOn: { id: "chats-filter" }
+- waitForAnimationToEnd
 - tapOn: { id: "chat-filter-people" }
 - extendedWaitUntil:
     visible: { id: "chat-row-.*" }
     timeout: 10000
 - assertVisible: "Chats - People"
 - tapOn: { id: "chats-filter" }
+- waitForAnimationToEnd
 - tapOn: { id: "chat-filter-all" }
 - extendedWaitUntil:
     visible: { id: "chat-row-.*" }
     timeout: 10000
 
 - tapOn: { id: "chats-search" }
+- waitForAnimationToEnd
 - tapOn: { id: "chats-search-input" }
 - inputText: "zzz"
 - extendedWaitUntil:
@@ -51,6 +55,7 @@ tags: [local]
     visible: { id: "chats-empty" }
     timeout: 10000
 - tapOn: { id: "chats-filter" }
+- waitForAnimationToEnd
 - tapOn: { id: "chat-filter-archived" }
 - extendedWaitUntil:
     visible: { id: "chat-row-.*" }
@@ -68,6 +73,7 @@ tags: [local]
     visible: { id: "chats-empty" }
     timeout: 10000
 - tapOn: { id: "chats-filter" }
+- waitForAnimationToEnd
 - tapOn: { id: "chat-filter-all" }
 - extendedWaitUntil:
     visible: { id: "chat-row-.*" }

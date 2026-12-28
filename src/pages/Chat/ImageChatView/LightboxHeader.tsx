@@ -16,8 +16,18 @@ type LightboxHeaderProps = {
   onBack(): void
 }
 
-const Button = ({ iconName, onPress, color }: { iconName: string; onPress(): void; color: string }) => (
-  <TouchableOpacity onPress={onPress}>
+const Button = ({
+  iconName,
+  onPress,
+  color,
+  testID,
+}: {
+  iconName: string
+  onPress(): void
+  color: string
+  testID?: string
+}) => (
+  <TouchableOpacity testID={testID} onPress={onPress}>
     <Icon as="Ionicons" name={iconName} size={30} color={color} />
   </TouchableOpacity>
 )
@@ -48,7 +58,12 @@ const LightboxHeader = memo(({ fileMediaInfo, onBack, chatEntry }: LightboxHeade
   return (
     <View style={styles.rootHeaderLightbox}>
       <View style={styles.containerHeaderLeft}>
-        <Button iconName="arrow-back-circle-outline" onPress={onBack} color={iconColor} />
+        <Button
+          testID="chat-image-lightbox-back"
+          iconName="arrow-back-circle-outline"
+          onPress={onBack}
+          color={iconColor}
+        />
         <View style={styles.containerUserInfo}>
           <Text fontFamily="EuclidCircularA-Medium" style={styles.text}>
             {fileMediaInfo.sender?.name}

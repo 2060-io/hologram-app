@@ -1,13 +1,17 @@
-appId: io.twentysixty.mobileagent.dev
+appId: ${APP_A}
 tags: [local]
 ---
 - runFlow:
     file: ../subflows/signup.yaml
     env:
-      APP_ID: io.twentysixty.mobileagent.dev
+      APP_ID: ${APP_A}
       NAME: Alice
 
-- tapOn: { id: "settings-tab" }
+- runFlow:
+    file: ../subflows/open-tab.yaml
+    env:
+      TAB: settings-tab
+      SCREEN: settings-my-invitation
 - scrollUntilVisible:
     element: { id: "settings-delete-wallet" }
 - tapOn: { id: "settings-delete-wallet" }

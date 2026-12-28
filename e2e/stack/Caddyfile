@@ -1,9 +1,9 @@
 mediator.hologram.test:443 {
-	tls /certs/server.crt /certs/server.key
-	reverse_proxy mediator:4000
+	tls {$CERTS_DIR:/certs}/server.crt {$CERTS_DIR:/certs}/server.key
+	reverse_proxy {$MEDIATOR_UPSTREAM:mediator:4000}
 }
 
 s3.hologram.test:443 {
-	tls /certs/server.crt /certs/server.key
-	reverse_proxy minio:9000
+	tls {$CERTS_DIR:/certs}/server.crt {$CERTS_DIR:/certs}/server.key
+	reverse_proxy {$MINIO_UPSTREAM:minio:9000}
 }

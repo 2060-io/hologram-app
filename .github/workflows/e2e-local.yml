@@ -12,12 +12,21 @@ on:
       - 'doc/**'
       - '**/*.md'
   workflow_dispatch:
+    inputs:
+      flows:
+        description: Regex of the flow files to run, such as l05|l08. Every shard then runs all of them
+        type: string
+        default: ''
+      debug_logs:
+        description: Turn on the debug logs of both apps in the flows that sign up two, and keep the files of every flow
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-local-${{ github.ref }}
+  group: e2e-local-${{ github.ref }}-${{ inputs.flows }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -27,3 +36,5 @@ jobs:
       tags: smoke,local
       start-stack: true
       shards: '[1, 2, 3, 4]'
+      flows: ${{ inputs.flows || '' }}
+      debug_logs: ${{ inputs.debug_logs || false }}

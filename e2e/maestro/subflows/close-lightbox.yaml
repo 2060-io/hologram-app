@@ -1,0 +1,10 @@
+appId: ${APP_A}
+---
+- runFlow:
+    when: {platform: Android}
+    commands:
+      - back
+- runFlow:
+    when: {platform: iOS}
+    commands:
+      - tapOn: { id: "chat-image-lightbox-back" }

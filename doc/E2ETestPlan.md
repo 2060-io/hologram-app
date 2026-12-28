@@ -15,7 +15,7 @@ that the test needs.
 | **External suite** | Deployed demo services: the 2060 demo chatbot and the Verana playground "demo" cast | Dev mediator, dev MinIO, Verana testnet (playground) and devnet (chatbot) | On request, before a release | No |
 | **Manual checklist** | People and real devices | Real devices | Before a release | No (the release manager signs it) |
 
-No suite runs on a schedule. A suite runs only for a PR, on request, or before a release.
+Only the local suite on iOS runs on a schedule, once a day on main. The other suites run only for a PR, on request, or before a release.
 
 The main decisions are:
 
@@ -39,7 +39,7 @@ The main decisions are:
 
 | Topic | Decision |
 | --- | --- |
-| Schedule | No scheduled runs. The local suite runs for each PR. The external suite runs on request and before a release. |
+| Schedule | The local suite runs for each PR on Android. On iOS it runs once a day on main, and for the PRs that change native iOS files, the local stack or the iOS scripts. The external suite runs on request and before a release. |
 | Chatbot version | The deployed chatbot uses a fixed `v2.0.0-dev.N` tag, set in `charts/dev/demo-chatbot.yaml` of `hologram-demos-deploy`. The external suite thus also finds VS Agent regressions. The job summary records the versions. |
 | Verana target | The Verana playground "demo" cast on **testnet** only. We do not use verana-demos. |
 | Test switches in the app | Not preferred. We add a switch only when the spike shows that no other way works (section 5). |
@@ -70,15 +70,14 @@ The main decisions are:
 
 ### 3.2 Mediator (`didcomm-mediator`)
 
-- One container. With no `POSTGRES_HOST`, it uses an SQLite wallet and an in-memory queue.
+- With no `POSTGRES_HOST`, it uses an SQLite wallet and an in-memory queue. The local stack sets it,
+  because the dev and prod mediators run on the Postgres queue.
   It needs no Redis, no Firebase and no Verana.
 - It supports only did:web and did:webvh for its public DID. A fresh did:webvh wallet gets a
   random SCID, so CI must use **did:web** (for example `did:web:mediator.hologram.test`).
 - Without Firebase, it does not send pushes. Thus the local suite cannot test push.
 - It supports DIDComm v1 and v2, and HTTP and WebSocket on one port.
-- Its HTTP routes start before its store is ready. A request to `/.well-known/did.json` at this
-  time stops the container (`no such table: config`). Thus the stack waits for the log line
-  `initialized OK` before it sends a request.
+- Its HTTP routes answer 503 until its store is ready. The stack waits for the DID document.
 
 ### 3.3 Deployed demo services
 
@@ -325,7 +324,7 @@ must decide if the flows that need a connection can share one (section 8).
 | L04 | B opens the same link again: "You are already connected". A refreshes the invitation. B connects as a new contact. | Settings: invitation |
 | L05 | Text, in the two directions. Receipts (ticks). | Chat |
 | L06 | Image and video from the gallery, in the two directions. Download and preview on the receiver. | Chat |
-| L07 | Voice note (long press). The receiver gets it. The emulator records no host audio, so the flow does not examine the sound. | Chat |
+| L07 | Voice note (long press). The receiver gets it. The emulator records no host audio, so the flow does not examine the sound. On iOS the flow does not check the playback: the simulator records about 1 s, which can end before the check. | Chat |
 | L08 | Reaction, reply, copy, delete, report | Chat screen features |
 | L09 | Block: B cannot send. Unblock: B can send. | Connection details |
 | L10 | Clear the conversation. Delete the connection. | Connection details |
@@ -399,8 +398,8 @@ sends.
 | Workflow | Trigger | Jobs | Run time (estimate) |
 | --- | --- | --- | --- |
 | `ci.yml` (exists) | Each PR | Style, types | 3 min |
-| `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 85 min with a cold build and about 75 min with warm caches, if each flow signs up and connects again (estimate, section 11.1) |
-| `e2e-local-ios.yml` | PRs that change native iOS files (`ios/**`, `package.json`, `pnpm-lock.yaml`, `patches/**`), on request | iOS simulator build, native stack, local suite | 60–80 min |
+| `e2e-local.yml` | Each PR (no docs-only changes), on request | Android build (`devE2e` + `stagingE2e`), stack, local suite | About 45 min with an app build, 30 min with the cached app (4 emulators) |
+| `e2e-local-ios.yml` | Once a day on main, PRs that change native iOS files, the local stack or the iOS scripts, on request | iOS simulator build, native stack, local suite | About 100 min with an app build, 60 min with the cached app (4 simulators) |
 | `e2e-external.yml` | On request (`workflow_dispatch`, or the label `e2e-external` on a PR) | Preflight, Android `devE2e` with `.env.e2e-dev`, external suite | 40–60 min |
 | `e2e-release.yml` | Called by the release workflows | Local suite (Android and iOS), L17 (upgrade), two-emulator live mode, external suite | 90–120 min |
 
@@ -417,8 +416,8 @@ Facts from the spike for the jobs:
 - Set `ANDROID_AVD_HOME`. Runners set `XDG_CONFIG_HOME`, so `avdmanager` writes under `~/.config`
   and the emulator reads `~/.android`. Add `platform-tools` to `GITHUB_PATH`.
 - Give `adb wait-for-device` a timeout. Without one, the job hangs until its own timeout.
-- Save the AVD cache just after the snapshot is created. At the end of the job, the emulator is
-  running and holds locks in the AVD.
+- Do not cache the AVD. It takes 3.7 GB of the 10 GB of the repository, and a restore (64-186 s) is
+  not faster than a new AVD (113-132 s).
 - Run `maestro check-syntax` on the flows before the emulator starts. An invalid flow costs a
   full run.
 
