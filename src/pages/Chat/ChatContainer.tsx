@@ -6,7 +6,7 @@ import React, { ElementType } from 'react'
 export type WrapperChatProps = StackScreenProps<ChatStackParams, 'Chat', 'stack_navigator_main'>
 
 const ChatContainer = (ChatComponent: ElementType) => {
-  const WrapperChat = (props: WrapperChatProps) => {
+  const ChatThreadScreen = (props: WrapperChatProps) => {
     const { chatThreadId, redirectToHomeOnBack } = props.route.params
     const chatThread = useChatThreadWithParticipants(chatThreadId)
     const { chatEntries, loadChatEntries } = useChatEntries(chatThreadId)
@@ -22,6 +22,7 @@ const ChatContainer = (ChatComponent: ElementType) => {
       />
     )
   }
+  const WrapperChat = (props: WrapperChatProps) => <ChatThreadScreen key={props.route.params.chatThreadId} {...props} />
   return WrapperChat
 }
 

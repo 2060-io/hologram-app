@@ -41,6 +41,20 @@ tags: [local]
     timeout: 10000
 - assertVisible: { id: "chat-row-.*" }
 
+# Opening the chat from its contact details must not add a second copy of it
+- tapOn: { id: "chat-row-.*" }
+- tapOn: { id: "chat-header-name" }
+- tapOn: { id: "connection-action-text" }
+- extendedWaitUntil:
+    visible: { id: "composer-input" }
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: { id: "chat-back" }
+- extendedWaitUntil:
+    visible: { id: "chats-filter" }
+    timeout: 10000
+- waitForAnimationToEnd
+
 - swipe:
     from: { id: "chat-row-.*" }
     direction: LEFT
