@@ -9,6 +9,10 @@ on:
       version-number:
         type: string
         description: Semantic Version to be published (e.g. 2.5.0')
+
+permissions:
+  contents: read
+
 jobs:
   release:
     runs-on: ubuntu-latest

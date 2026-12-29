@@ -1,5 +1,5 @@
 import { useMobileAgent } from '@src/hooks/agent'
-import { unblockConnection } from '@src/utils/connectionUtils'
+import { useUnblockConnection } from '@src/hooks/agent/useUnblockConnection'
 import { toast } from '@src/utils/toast'
 import React, { useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ const BlockedConnectionMessageView: React.FC<BlockedConnectionMessageProps> = (p
   const [unlocking, startUnlockTransition] = useTransition()
   const { t } = useTranslation()
   const { agent } = useMobileAgent()
+  const unblockConnection = useUnblockConnection()
 
   const unblock = async () => {
     if (!connectionId || !agent) return

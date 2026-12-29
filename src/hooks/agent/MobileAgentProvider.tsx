@@ -81,7 +81,7 @@ export const MobileAgentProvider: React.FC<Props> = ({ children }) => {
         agent.events.off(MediatorEventTypes.MediatorDisconnected, disconnectedListener)
       }
     }
-  }, [agent])
+  }, [agent, isNetworkConnected])
 
   useEffect(() => {
     if (!isNetworkConnected) handleMediatorConnectionUpdate(false)
