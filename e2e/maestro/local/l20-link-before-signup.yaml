@@ -1,0 +1,27 @@
+appId: io.twentysixty.mobileagent.dev
+tags: [local]
+---
+- runFlow:
+    file: ../subflows/open-signup.yaml
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+- runScript:
+    file: ../scripts/view.js
+    env:
+      APP_ID: io.twentysixty.mobileagent.dev
+      LINK: "didcomm://?oob=eyJAdHlwZSI6Imh0dHBzOi8vZGlkY29tbS5vcmcvb3V0LW9mLWJhbmQvMS4xL2ludml0YXRpb24iLCJAaWQiOiJlMmUtbDEyLWRpZGNvbW0iLCJsYWJlbCI6IkRlZXAgTGluayBEaWRjb21tIiwiaGFuZHNoYWtlX3Byb3RvY29scyI6WyJodHRwczovL2RpZGNvbW0ub3JnL2RpZGV4Y2hhbmdlLzEuMCJdLCJzZXJ2aWNlcyI6WyJkaWQ6d2ViOm1lZGlhdG9yLmhvbG9ncmFtLnRlc3QiXX0"
+- waitForAnimationToEnd
+- assertVisible: { id: "profile-name-input" }
+- tapOn: { id: "profile-name-input" }
+- inputText: Alice
+- tapOn: "Welcome to Hologram!"
+- tapOn: { id: "signup-get-started" }
+- extendedWaitUntil:
+    visible: { id: "invitation-screen" }
+    timeout: 90000
+- assertVisible: "Deep Link Didcomm"
+- takeScreenshot: l20-link-before-signup
+- tapOn: { id: "invitation-refuse" }
+- extendedWaitUntil:
+    visible: "Add a connection to start chatting"
+    timeout: 20000

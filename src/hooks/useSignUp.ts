@@ -1,6 +1,7 @@
 import { DidCommMediatorPickupStrategy } from '@credo-ts/didcomm'
 import { DidCommUserProfileData } from '@credo-ts/didcomm-user-profile'
-import { CommonActions, useNavigation } from '@react-navigation/native'
+import { NavigationProp, useNavigation } from '@react-navigation/native'
+import { NavigationStackParams } from '@src/components/Navigation/NavigationProps'
 import { useMobileAgent, useUserProfile } from '@src/hooks/agent'
 import { ServiceStatus } from '@src/model'
 import { isRegistered } from '@src/services/agent'
@@ -9,13 +10,14 @@ import RealmSingleton from '@src/services/RealmSingleton'
 import { getServiceInfo } from '@src/services/trustResolution'
 import { log, logError } from '@src/utils'
 import { MEDIATOR_CONNECTION_ALIAS } from '@src/utils/connectionUtils'
+import { resetToHome } from '@src/utils/navigationUtils'
 import { useCallback, useState } from 'react'
 import Config from 'react-native-config'
 import { updateThreadFromServiceInfo } from './agent/chat/services'
 import { useConfig } from './providers/ConfigProvider'
 
 export const useSignUp = () => {
-  const navigation = useNavigation()
+  const navigation = useNavigation<NavigationProp<NavigationStackParams>>()
   const { agent, handleChangeAgentState } = useMobileAgent()
   const { updateUserProfileData } = useUserProfile()
   const [displayName, setDisplayName] = useState('')
@@ -51,7 +53,7 @@ export const useSignUp = () => {
         : DidCommMediatorPickupStrategy.PickUpV2LiveMode
     )
     updateUserProfileData({ displayName: displayName.trim(), displayPicture })
-    navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }))
+    resetToHome(navigation)
     const isSignedUp = await isRegistered(agent)
     handleChangeAgentState({ isSignedUp })
   }, [agent, displayName, displayPicture])
