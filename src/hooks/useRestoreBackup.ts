@@ -1,4 +1,5 @@
-import { CommonActions, useNavigation } from '@react-navigation/native'
+import { NavigationProp, useNavigation } from '@react-navigation/native'
+import { NavigationStackParams } from '@src/components/Navigation/NavigationProps'
 import { AgentActionType, useAgentActionQueue } from '@src/hooks/agent'
 import { SavePushNotificationDeviceInfoParameters } from '@src/hooks/agent/actions/types'
 import { useMobileAgent } from '@src/hooks/agent/MobileAgentProvider'
@@ -6,6 +7,7 @@ import { useLocalRealm } from '@src/hooks/providers/RealmProvider'
 import { useWallet } from '@src/hooks/useWallet'
 import { createAndStoreEncryptedKey, KeyChainService } from '@src/services/keys'
 import { logError } from '@src/utils'
+import { resetToHome } from '@src/utils/navigationUtils'
 import { getFcmDeviceToken, requestNotificationsPermission } from '@src/utils/pushNotificationsUtils'
 import { deleteDir, makeDirectory, walletDirectoryPath } from '@src/utils/RNFS'
 import * as BackupUtils from '@src/utils/walletBackUpUtils'
@@ -21,7 +23,7 @@ type Props = {
 
 export const useRestoreBackup = ({ restoreProgress, setRestoreProgress, downloadBackup }: Props) => {
   const { t } = useTranslation()
-  const navigation = useNavigation()
+  const navigation = useNavigation<NavigationProp<NavigationStackParams>>()
   const { agent } = useMobileAgent()
   const { openWallet } = useWallet()
   const { importAndOpenRealm } = useLocalRealm()
@@ -148,7 +150,7 @@ export const useRestoreBackup = ({ restoreProgress, setRestoreProgress, download
   }
 
   const goToHomeScreen = async () => {
-    navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }))
+    resetToHome(navigation)
   }
 
   return {
